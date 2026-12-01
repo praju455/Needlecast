@@ -33,6 +33,7 @@ Open [the dashboard](http://127.0.0.1:3000) or [the API documentation](http://12
 - [Development and deployment](#development-and-deployment)
 - [Implementation roadmap](docs/roadmap/README.md)
 - [Research references](#research-references)
+- [License](#license)
 
 ## Problem and scope
 
@@ -189,7 +190,7 @@ The planned storage interface keeps file access behind a configurable backend. P
 | **Shadow evaluation** · planned | Measure drift, latency, review volume, and cost with no effect on customer-facing decisions. |
 | **Controlled deployment** · planned | Verify access controls, audit records, operational limits, and rollback before broader use. |
 
-See the [implementation roadmap](docs/roadmap/README.md), [component status](docs/01-overview.md), and [documentation index](docs/index.md). License selection is a TODO for the project owner.
+See the [implementation roadmap](docs/roadmap/README.md), [component status](docs/01-overview.md), and [documentation index](docs/index.md).
 
 ## Research references
 
@@ -204,3 +205,7 @@ See the [implementation roadmap](docs/roadmap/README.md), [component status](doc
 | [Barren plateaus in quantum neural network training landscapes](https://arxiv.org/abs/1803.11173) | Why the HQNN evaluation includes gradient diagnostics. |
 | [Fraud Dataset Benchmark and Applications](https://arxiv.org/abs/2208.14417) | Dataset provenance and fraud benchmark methodology. |
 | [Turning the Tables: Biased, Imbalanced, Dynamic Tabular Datasets for ML Evaluation](https://arxiv.org/abs/2211.13358) | Background on the Bank Account Fraud datasets for future robustness testing. |
+
+## License
+
+Needlecast is licensed under the [MIT License](LICENSE).
