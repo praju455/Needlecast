@@ -152,12 +152,35 @@ The evaluation will report the tradeoff between fraud recall and the share of tr
 
 The FastAPI scaffold runs on Uvicorn and validates requests with Pydantic. It serves the bundled placeholder fixtures, deterministically simulates scoring, and queues simulated experiments. The planned live service will load a validated model bundle and run bounded inference. An artifact bundle includes the dataset and split IDs, transform and model versions, configuration, seeds, code revision, checksums, metrics, and circuit diagnostics. A failed publication leaves the previous validated bundle available.
 
-| Scaffolded interface | Purpose |
-| --- | --- |
-| `POST /api/score` | Validate the input feature schema and return the stage-by-stage trace. |
-| `GET /api/datasets` and `GET /api/pipeline/reduction` | Show dataset provenance, split statistics, and feature-reduction settings. |
-| `GET /api/models/*` and `GET /api/diagnostics/*` | Serve comparisons, ablations, circuits, kernel heatmaps, gradients, and noise measurements. |
-| `POST /api/jobs/run` and `GET /api/jobs/{id}` | Queue an authorized offline experiment and retrieve its status. |
+### API endpoints
+
+The local backend runs at `http://127.0.0.1:8000`. Try requests in [Swagger UI](http://127.0.0.1:8000/docs) or inspect the [OpenAPI specification](backend/openapi.json).
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Return the API status and version. |
+| POST | `/api/score` | Validate transaction features and return simulated scores, the routing decision, and the scoring trace. |
+| GET | `/api/datasets` | Read sample dataset provenance and split statistics. |
+| GET | `/api/pipeline/reduction` | Read sample feature-reduction settings. |
+| GET | `/api/models/comparison` | Read sample model comparison metrics and curves. |
+| GET | `/api/models/ablations` | Read sample results for matched ablation runs. |
+| GET | `/api/diagnostics/circuits` | Read sample circuit statistics and diagram links. |
+| GET | `/api/diagnostics/kernel` | Read sample quantum kernel matrices and diagnostics. |
+| GET | `/api/diagnostics/hqnn` | Read sample hybrid neural network diagnostics. |
+| GET | `/api/diagnostics/noise` | Read sample comparisons across noise settings and shot counts. |
+| GET | `/api/circuit-assets/{name}` | Download a sample circuit diagram as an SVG. |
+| POST | `/api/jobs/run` | Queue a simulated experiment and return an HTTP 202 response with a job ID and status URL. |
+| GET | `/api/jobs/{id}` | Retrieve the simulated job’s status, progress, and result link when available. |
+
+Run `make sample-artifacts` to generate the dataset, reduction, model, and diagnostics fixtures. Those JSON endpoints accept an optional `run_id` query parameter to select the available sample run.
+
+To try a simulated transaction after starting the API, run the following command.
+
+```bash
+curl -sS http://127.0.0.1:8000/api/score \
+  -H 'Content-Type: application/json' \
+  -d '{"feature_schema_id":"sample-v1","transaction":{"amount":42.50},"mode":"stub"}'
+```
 
 The Next.js dashboard presents sample dataset provenance, feature reduction, comparisons, diagnostics, and scoring traces. With the chart integration installed, Apache ECharts displays the underlying curves, heatmaps, and bars. Every page carries a placeholder banner. See the [placeholder data policy](docs/stub-data-policy.md).
 
