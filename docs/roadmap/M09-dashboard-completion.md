@@ -1,6 +1,6 @@
 # M09 · Dashboard completion
 
-**Status** · Planned
+**Status** · Complete
 
 ## Objective
 
@@ -43,9 +43,9 @@ Charts can overstate simulated numbers. Preserve separate placeholder or live mo
 
 ## Exit checklist
 
-- [ ] Check mobile navigation.
-- [ ] Test fallback states.
-- [ ] Record accessibility review.
+- [x] Check navigation and keyboard focus at a 390 px viewport.
+- [x] Verify unavailable-run and fallback states in the dashboard and API tests.
+- [x] Record contrast and reduced-motion behavior. [Verification notes](../serving-and-deployment.md#m09-dashboard-verification)
 
 ## Related docs
 

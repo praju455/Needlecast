@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PlaceholderBanner } from "@/components/common/placeholder-banner";
+import { EvidenceSource } from "@/components/common/evidence-source";
 import { Navigation, ThemeToggle } from "@/components/layout/navigation";
 
 import "./globals.css";
@@ -22,9 +22,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </header>
         <div className="workspace">
           <Navigation />
-          <main id="workspace-content">
-            <PlaceholderBanner />
-            {children}
+          <main id="workspace-content" tabIndex={-1}>
+            <EvidenceSource>{children}</EvidenceSource>
             <footer>Needlecast <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span></footer>
           </main>
         </div>

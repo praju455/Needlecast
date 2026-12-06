@@ -49,3 +49,38 @@ describe("typed API client", () => {
     }));
   });
 });
+
+describe("published scoring trace", () => {
+  const scoreResult: ScoreResponse = {
+    request_id: "trace-001",
+    mode: "live",
+    bundle_id: "ulb-classical",
+    policy_id: "policy",
+    classical: { model_id: "xgboost", score: 0.71, elapsed_ms: 0.3 },
+    quantum: null,
+    final_score: 0.71,
+    threshold: 0.65,
+    decision: "review",
+    route: "classical_fallback",
+    fallback_reason: "quantum_timeout",
+    stages: [{ name: "Quantum re-score", invoked: true, score: null, latency_ms: 20, notes: "Timeout" }],
+    evidence: { shap: [{ feature: "V4", margin_contribution: -0.25 }], support_similarities: [] },
+  };
+
+  it("shows the actual bundle, timeout, applied threshold, and contribution", () => {
+    render(<ScoreTrace result={scoreResult} />);
+    expect(screen.getByText("ulb-classical")).toBeTruthy();
+    expect(screen.getByText("Quantum stage timed out. Applied the classical threshold.")).toBeTruthy();
+    expect(screen.getByText(/65% threshold/)).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "-0.250" })).toBeTruthy();
+    expect(screen.queryByText("Nearest QSVM support matches")).toBeNull();
+  });
+
+  it("shows rank-only support matches and a disabled review threshold", () => {
+    render(<ScoreTrace result={{ ...scoreResult, route: "quantum_rescored", fallback_reason: null, threshold: null,
+      evidence: { support_similarities: [0.9, 0.8, 0.7] } }} />);
+    expect(screen.getByText(/Review disabled for this route/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Nearest QSVM support matches" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "90%" })).toBeTruthy();
+  });
+});

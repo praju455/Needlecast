@@ -4,7 +4,7 @@ Hybrid quantum–classical credit card fraud detection
 
 Needlecast is a research project that tests whether a quantum model can improve fraud decisions on transactions a classical model finds difficult to classify. A classical model screens every transaction. A quantum support vector machine (QSVM) re-scores only the cases inside an uncertainty band. A cost-based policy then decides which transactions to flag for review.
 
-**Project stage — Offline kernel comparison.** Needlecast has frozen chronological ULB splits and measured classical baselines and a simulated QSVM on matched training samples. The API and dashboard still use deterministic placeholder data. [Model training and results](docs/model-training.md)
+**Project stage — Local release candidate.** Needlecast serves validated ULB scoring and published benchmark results through FastAPI and Next.js. [Model training and results](docs/model-training.md) · [Release notes](docs/release.md)
 
 ## Quick start
 
@@ -113,7 +113,7 @@ An exact kernel matrix for $n$ training examples has $n^2$ entries, and adding a
 
 ### Hybrid quantum neural network
 
-The **HQNN** is an offline comparison model. It passes features through a classical encoder, a trainable quantum circuit, and a classical classifier head. The initial search uses 4–8 qubits and 2–3 circuit layers. Test class-weighted loss and optional data re-uploading, which reintroduces the inputs at multiple circuit layers. Compare with a classical multilayer perceptron on the same samples. [PennyLane TorchLayer](https://docs.pennylane.ai/en/stable/code/api/pennylane.qnn.TorchLayer.html)
+The **HQNN** is an offline comparison model. The first experiment uses a classical encoder, a four-qubit circuit with two trainable layers, and a classical classifier head. The matched multilayer perceptron achieved higher mean average precision and fraud recall with both weighted binary cross-entropy and weighted focal loss. [M06 protocol and results](docs/model-training.md#m06--compare-the-hqnn-and-classical-neural-network)
 
 ### Quantum diagnostics
 
@@ -130,9 +130,9 @@ The [ULB diagnostics](docs/roadmap/M05-quantum-diagnostics.md#ulb-diagnostics-re
 
 ![Uncertainty band routing with classical bypass, bounded quantum re-scoring, and fallback](docs/diagrams/img/D04-cascade-routing.svg)
 
-A calibrated classical score inside the validation-selected interval enters the quantum stage. For an illustrative band of `[0.40, 0.60]`, a score of `0.48` is eligible and a score of `0.85` bypasses re-scoring. Those values explain the rule. The operating band, threshold, and share routed will be measured during validation.
+A calibrated classical score inside the inclusive validation-selected interval enters the quantum stage. Validation chooses the interval and thresholds under review and false-positive limits.
 
-If the quantum model returns a score on time, a calibrated logistic combiner uses both stages. A timeout or unavailable second score triggers a separately validated classical fallback. The decision threshold minimizes validation cost subject to review capacity. The planned cost model uses estimated transaction exposure for each missed fraud and review cost plus customer friction for each false alert. Report aggregate and per-transaction cost in INR, with documented conversion and sensitivity to the assumptions.
+If the quantum model returns a score on time, a logistic combiner uses both stages. A timeout or unavailable second score triggers the separately validated XGBoost-only policy. The illustrative cost model uses transaction exposure for each missed fraud and review cost plus customer friction for each false alert.
 
 The scoring trace records the model versions, scores, route, threshold, decision, and any fallback reason. The proposed analyst interface uses **SHAP** contributions for compatible classical models and similarities to authorized, de-identified support examples when the QSVM provides a score. These provide evidence for human review. [SHAP documentation](https://shap.readthedocs.io/en/latest/)
 
@@ -150,13 +150,13 @@ The scoring trace records the model versions, scores, route, threshold, decision
 | **Expected cost and workload** | How much estimated loss and review effort does each policy produce? |
 | **Latency, memory, and routing** | What does the second stage cost operationally, how much traffic reaches it, and how often does fallback occur? |
 
-The initial ULB results measure classical ranking and alert performance. The planned cascade evaluation will measure the tradeoff between fraud recall and the share of traffic sent for re-scoring, along with latency and estimated cost.
+On the ULB test window, the selected cascade increased mean average precision from 0.7913 to 0.7959 and routed 0.69% of transactions. At the frozen operating point, both policies caught 56 of 75 fraud cases across every seed. The selected cascade incurred ₹7 more in mean illustrative cost under the reference assumptions. [M07 results](docs/model-training.md#m07-held-out-results)
 
 ## API and dashboard
 
 ![Serving sequence from score submission to the recorded classical or quantum route](docs/diagrams/img/D21-scoring-sequence.svg)
 
-The FastAPI scaffold runs on Uvicorn and validates requests with Pydantic. It serves the bundled placeholder fixtures, deterministically simulates scoring, and queues simulated experiments. The planned live service will load a validated model bundle and run bounded inference. An artifact bundle includes the dataset and split IDs, transform and model versions, configuration, seeds, code revision, checksums, metrics, and circuit diagnostics. A failed publication leaves the previous validated bundle available.
+FastAPI runs on Uvicorn and validates requests with Pydantic. Live scoring loads one checksummed M07 bundle per request. PostgreSQL stores the active run and queued experiment jobs. The activation command validates every asset before switching runs. Sample scoring and diagnostics are available for the demo.
 
 ### API endpoints
 
@@ -165,7 +165,9 @@ The local backend runs at `http://127.0.0.1:8000`. Try requests in [Swagger UI](
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/health` | Return the API status and version. |
-| POST | `/api/score` | Validate transaction features and return simulated scores, the routing decision, and the scoring trace. |
+| POST | `/api/score` | Validate transaction features and return the score, routing decision, and trace for the requested mode. |
+| GET | `/api/runs/{id}` | Read approved run metadata and the required feature schema. Use `active` for the current run. |
+| GET | `/api/runs/{id}/evidence` | Read measured benchmark, split, transform, and available diagnostics for a published run. |
 | GET | `/api/datasets` | Read sample dataset provenance and split statistics. |
 | GET | `/api/pipeline/reduction` | Read sample feature-reduction settings. |
 | GET | `/api/models/comparison` | Read sample model comparison metrics and curves. |
@@ -175,8 +177,8 @@ The local backend runs at `http://127.0.0.1:8000`. Try requests in [Swagger UI](
 | GET | `/api/diagnostics/hqnn` | Read sample hybrid neural network diagnostics. |
 | GET | `/api/diagnostics/noise` | Read sample comparisons across noise settings and shot counts. |
 | GET | `/api/circuit-assets/{name}` | Download a sample circuit diagram as an SVG. |
-| POST | `/api/jobs/run` | Queue a simulated experiment and return an HTTP 202 response with a job ID and status URL. |
-| GET | `/api/jobs/{id}` | Retrieve the simulated job’s status, progress, and result link when available. |
+| POST | `/api/jobs/run` | Queue an experiment and return HTTP 202 with a job ID and status URL. Live jobs require an authorized operator token. |
+| GET | `/api/jobs/{id}` | Retrieve job status, progress, and a result link when available. |
 
 Run `make sample-artifacts` to generate the dataset, reduction, model, and diagnostics fixtures. Those JSON endpoints accept an optional `run_id` query parameter to select the available sample run.
 
@@ -188,7 +190,7 @@ curl -sS http://127.0.0.1:8000/api/score \
   -d '{"feature_schema_id":"sample-v1","transaction":{"amount":42.50},"mode":"stub"}'
 ```
 
-The Next.js dashboard presents sample dataset provenance, feature reduction, comparisons, diagnostics, and scoring traces. With the chart integration installed, Apache ECharts displays the underlying curves, heatmaps, and bars. Every page carries a placeholder banner. See the [placeholder data policy](docs/stub-data-policy.md).
+Use the dashboard’s **Data source** control to choose the sample demo or a published run. Published mode displays ULB benchmark curves, split counts, feature reduction, and available diagnostics. Scoring uses the active run and shows its bundle, decision route, threshold, fallback, and TreeSHAP evidence. Charts have data tables. See the [dashboard verification notes](docs/serving-and-deployment.md#m09-dashboard-verification).
 
 ## Technology stack
 
@@ -215,7 +217,7 @@ The planned storage interface keeps file access behind a configurable backend. P
 | --- | --- |
 | **Design and foundation** · scaffolded (stub) | Document the design and demonstrate the contracts with placeholder data. |
 | **Offline prototype** · planned | Reproduce dataset splits, train baselines, run matched quantum comparisons, and publish versioned results. |
-| **Scoring service and dashboard** · planned | Serve a validated bundle, display scoring traces, and exercise timeouts and fallback. |
+| **Scoring service and dashboard** · implemented | Serve a validated bundle, explore published results, and show scoring traces with timeout and fallback evidence. |
 | **Shadow evaluation** · planned | Measure drift, latency, review volume, and cost with no effect on customer-facing decisions. |
 | **Controlled deployment** · planned | Verify access controls, audit records, operational limits, and rollback before broader use. |
 

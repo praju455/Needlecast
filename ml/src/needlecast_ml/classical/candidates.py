@@ -41,11 +41,8 @@ class Candidate:
         return cls(estimator.fit, scores, parameters)
 
 
-def initial_candidates(
-    xgb_classifier: Callable[..., Classifier], seed: int, scale_pos_weight: float
-) -> dict[str, list[Candidate]]:
-    logistic: Parameters = {"solver": "lbfgs", "max_iter": 1000, "class_weight": "balanced"}
-    xgb: Parameters = {
+def xgboost_parameters(seed: int, scale_pos_weight: float, depth: int) -> Parameters:
+    return {
         "objective": "binary:logistic",
         "tree_method": "hist",
         "n_estimators": 150,
@@ -55,7 +52,15 @@ def initial_candidates(
         "scale_pos_weight": scale_pos_weight,
         "n_jobs": 2,
         "random_state": seed,
+        "max_depth": depth,
     }
+
+
+def initial_candidates(
+    xgb_classifier: Callable[..., Classifier], seed: int, scale_pos_weight: float
+) -> dict[str, list[Candidate]]:
+    logistic: Parameters = {"solver": "lbfgs", "max_iter": 1000, "class_weight": "balanced"}
+    xgb_settings = [xgboost_parameters(seed, scale_pos_weight, depth) for depth in (3, 5)]
     return {
         "logistic_regression": [
             Candidate.classifier(
@@ -65,10 +70,7 @@ def initial_candidates(
             for c in (0.1, 1.0, 10.0)
         ],
         "xgboost": [
-            Candidate.classifier(
-                xgb_classifier(**xgb, max_depth=depth), {**xgb, "max_depth": depth}
-            )
-            for depth in (3, 5)
+            Candidate.classifier(xgb_classifier(**params), params) for params in xgb_settings
         ],
     }
 

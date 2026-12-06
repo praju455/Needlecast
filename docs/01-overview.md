@@ -11,7 +11,11 @@ Needlecast is a hybrid fraud-detection research project. The classical screen ha
 | Train-only ULB feature reduction and ordered angle scaling | Measured offline | [M03 reducer sweep](roadmap/M03-feature-reduction.md#matched-ulb-results) |
 | Exact-simulation QSVM and matched kernel comparison | Measured offline | [M04 kernel results](roadmap/M04-qsvm-core.md#matched-ulb-kernel-comparison) |
 | Ideal circuit and kernel diagnostics | Measured offline | [M05 ULB results](roadmap/M05-quantum-diagnostics.md#ulb-diagnostics-results) |
-| HQNN and cascade | Planned | [M06 through M07](roadmap/README.md#milestones) |
-| Artifact-backed inference, PostgreSQL metadata, and controlled operation | Planned | [M08 through M11](roadmap/README.md#milestones) |
+| HQNN and matched classical neural network | Measured offline | [M06 ULB results](model-training.md#m06--compare-the-hqnn-and-classical-neural-network) |
+| XGBoost and QSVM cascade | Measured offline | [M07 ULB results](model-training.md#m07-held-out-results) |
+| Artifact-backed inference and durable run and job metadata | Implemented | [M08 serving](roadmap/M08-serving.md) |
+| Artifact-backed dashboard and live scoring traces | Implemented | [M09 verification](serving-and-deployment.md#m09-dashboard-verification) |
+| ULB robustness and PaySim scale | Measured offline | [M10 results](roadmap/M10-robustness-and-scale.md#ulb-drift-and-outages) |
+| Controlled release and rollout checks | Local candidate verified | [M11 release record](release.md#local-release-evidence) |
 
 For usage, see the [developer guide](21-developer-guide.md) and the [placeholder data policy](stub-data-policy.md).

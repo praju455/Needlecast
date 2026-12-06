@@ -48,10 +48,21 @@ def frozen_threshold_metrics(
     labels: ArrayLike, scores: ArrayLike, threshold: float | None
 ) -> dict[str, float | int]:
     """Evaluate a threshold chosen on validation. A missing threshold means no alerts."""
-    y, p = _binary_scores(labels, scores)
+    p = np.asarray(scores, dtype=float)
     if threshold is not None and not 0 <= threshold <= 1:
         raise ValueError("Threshold must be in [0, 1].")
-    alerts = np.zeros(y.shape, dtype=bool) if threshold is None else p >= threshold
+    alerts = np.zeros(p.shape, dtype=bool) if threshold is None else p >= threshold
+    return decision_metrics(labels, p, alerts)
+
+
+def decision_metrics(
+    labels: ArrayLike, scores: ArrayLike, decisions: ArrayLike
+) -> dict[str, float | int]:
+    """Evaluate ranking and decisions made by one or several frozen thresholds."""
+    y, p = _binary_scores(labels, scores)
+    alerts = np.asarray(decisions)
+    if alerts.shape != y.shape or alerts.dtype.kind != "b":
+        raise ValueError("Decisions must be aligned boolean flags.")
     fraud = y == 1
     tp = int(np.count_nonzero(alerts & fraud))
     fp = int(np.count_nonzero(alerts & ~fraud))

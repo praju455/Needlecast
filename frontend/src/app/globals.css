@@ -72,7 +72,16 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 td, th { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--rule); }
 th { color: var(--muted); font-size: 0.83rem; }
 label { display: grid; gap: 0.3rem; }
-input, select { border: 1px solid var(--rule); border-radius: 0.4rem; background: var(--card); padding: 0.5rem; color: var(--ink); }
+input, select, textarea { border: 1px solid var(--rule); border-radius: 0.4rem; background: var(--card); padding: 0.5rem; color: var(--ink); min-width: 0; }
+textarea { width: 100%; font: 0.92rem/1.6 ui-monospace, monospace; resize: vertical; }
+.source-controls, .source-form { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: end; }
+.source-controls { margin-bottom: 0.75rem; }
+.notice-live { background: var(--wash); color: var(--accent); border-color: var(--rule); overflow-wrap: anywhere; }
+.run-meta, .trace-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.15rem; overflow-wrap: anywhere; }
+.trace-meta dt { color: var(--muted); }
+.trace-meta dd { font-weight: 650; }
+.run-guidance { margin: 0.5rem 0; }
+.overflow-wrap { overflow-wrap: anywhere; }
 .actions { margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
 .trace { display: grid; gap: 0.5rem; margin: 0.8rem 0; padding: 0; list-style: none; }
 .trace li { border: 1px solid var(--rule); border-radius: 0.5rem; padding: 0.65rem 0.8rem; }

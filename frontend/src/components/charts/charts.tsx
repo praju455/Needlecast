@@ -18,12 +18,12 @@ function Chart({ title, description, option, table }: {
     <figure className="section-card">
       <figcaption><h2>{title}</h2><p className="muted">{description}</p></figcaption>
       <div aria-label={title} role="img">
-        <ECharts option={{ aria: { enabled: true }, color: ["#238d78", "#846bce", "#18374b"], ...option }}
+        <ECharts option={{ animation: false, aria: { enabled: true }, color: ["#238d78", "#846bce", "#18374b"], ...option }}
           style={{ height: "300px", width: "100%" }} notMerge />
       </div>
       <details open={process.env.NEXT_PUBLIC_CHARTS_AVAILABLE === "false" ? true : undefined}>
         <summary>View data</summary>
-        <div className="table-scroll">{table}</div>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label={`${title} data`}>{table}</div>
       </details>
     </figure>
   );
@@ -84,17 +84,17 @@ export function LineBandChart({ title, description, points, xLabel, yLabel }: {
   );
 }
 
-export function PRCurveChart({ points }: { points: Point[] }) {
-  return <LineBandChart title="Precision–recall" description="Illustrative curve and interval."
+export function PRCurveChart({ points, description = "Illustrative curve and interval." }: { points: Point[]; description?: string }) {
+  return <LineBandChart title="Precision–recall" description={description}
     points={points} xLabel="Recall" yLabel="Precision" />;
 }
 
-export function HeatmapChart({ matrix }: { matrix: number[][] }) {
+export function HeatmapChart({ matrix, description = "Synthetic pairwise similarities from 0 to 1. The table samples the first eight rows and columns.", tableSize = 8 }: { matrix: number[][]; description?: string; tableSize?: number }) {
   const axes = matrix.map((_, i) => i);
   const values = matrix.flatMap((row, y) => row.map((value, x) => [x, y, value]));
-  const sample = matrix.slice(0, 8).map(row => row.slice(0, 8));
+  const sample = matrix.slice(0, tableSize).map(row => row.slice(0, tableSize));
   return (
-    <Chart title="Class-sorted kernel" description="Synthetic pairwise similarities from 0 to 1. The table samples the first eight rows and columns."
+    <Chart title="Class-sorted kernel" description={description}
       option={{
         grid: { left: 40, right: 35, bottom: 42, top: 15 },
         xAxis: { type: "category", data: axes },
@@ -103,7 +103,7 @@ export function HeatmapChart({ matrix }: { matrix: number[][] }) {
         tooltip: {},
         series: [{ type: "heatmap", data: values }],
       }}
-      table={<DataTable headers={["Row", ...axes.slice(0, 8).map(String)]}
+      table={<DataTable headers={["Row", ...axes.slice(0, tableSize).map(String)]}
         rows={sample.map((row, i) => [i, ...row])} />} />
   );
 }

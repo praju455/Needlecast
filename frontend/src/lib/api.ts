@@ -7,6 +7,8 @@ export type ScoreRequest =
   paths["/api/score"]["post"]["requestBody"]["content"]["application/json"];
 export type ScoreResponse =
   paths["/api/score"]["post"]["responses"][200]["content"]["application/json"];
+export type RunEvidence = ReadResponse<"/api/runs/{id}/evidence">;
+export type PublishedRun = ReadResponse<"/api/runs/{id}">;
 
 export class ApiError extends Error {
   constructor(message: string, readonly code: string, readonly requestId?: string) {
@@ -35,6 +37,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function readApi<P extends Gets>(path: P) {
   return request<ReadResponse<P>>(path);
+}
+
+export function readEvidence(id: string) {
+  return request<RunEvidence>(`/api/runs/${encodeURIComponent(id)}/evidence`);
+}
+
+export function readActiveRun() {
+  return request<PublishedRun>("/api/runs/active");
 }
 
 export function score(payload: ScoreRequest) {

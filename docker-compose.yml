@@ -3,6 +3,9 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        SOURCE_REVISION: ${SOURCE_REVISION:-unrecorded}
+    image: needlecast/backend:${NEEDLECAST_IMAGE_TAG:-local}
     environment:
       ARTIFACT_DIR: /app/ml/artifacts/sample
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
@@ -20,6 +23,8 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         BACKEND_URL: http://backend:8000
+        SOURCE_REVISION: ${SOURCE_REVISION:-unrecorded}
+    image: needlecast/frontend:${NEEDLECAST_IMAGE_TAG:-local}
     depends_on:
       backend:
         condition: service_healthy

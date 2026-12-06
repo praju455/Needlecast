@@ -1,6 +1,6 @@
 # M11 · Hardening and release
 
-**Status** · Planned
+**Status** · Local candidate and rollback verified. Container and release approval gates pending.
 
 ## Objective
 
@@ -41,9 +41,13 @@ Configuration and artifact values can diverge between environments. Record known
 
 ## Exit checklist
 
-- [ ] Confirm documented license decision.
-- [ ] Record release evidence.
-- [ ] Rehearse rollback and confirm tags.
+- [x] Record the existing MIT license and benchmark scope.
+- [x] Record the local package manifest and isolated rollback evidence.
+- [x] Verify the PostgreSQL driver, activation audit, and restricted runtime role in an isolated rehearsal.
+- [ ] Verify container images and the target deployment environment.
+- [ ] Sign off and tag the verified revision.
+
+[Release candidate notes and operator checklist](../release.md)
 
 ## Related docs
 

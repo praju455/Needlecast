@@ -1,7 +1,7 @@
 FROM node:24-bookworm-slim AS dependencies
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --legacy-peer-deps && npm run setup:integrations
+RUN npm ci --legacy-peer-deps
 
 FROM node:24-bookworm-slim AS build
 ARG BACKEND_URL=http://backend:8000
@@ -14,6 +14,8 @@ WORKDIR /app/frontend
 RUN npm run build
 
 FROM node:24-bookworm-slim AS runner
+ARG SOURCE_REVISION=unrecorded
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /app/frontend/.next/standalone ./

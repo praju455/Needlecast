@@ -1,4 +1,4 @@
-"""Define the M00 HTTP contract for health, scoring, jobs, and errors."""
+"""Define the versioned HTTP contracts for live scoring and sample fixtures."""
 
 from typing import Annotated, Literal
 
@@ -6,6 +6,7 @@ from needlecast_ml.evaluation.artifacts import DISCLAIMER, Probability, Record
 from pydantic import Field
 
 Mode = Literal["stub", "live"]
+FallbackReason = Literal["quantum_timeout", "quantum_unavailable"]
 
 
 class ModeEnvelope(Record):
@@ -16,6 +17,18 @@ class ModeEnvelope(Record):
 class Health(ModeEnvelope):
     status: Literal["ok"] = "ok"
     version: str
+
+
+class PublishedRun(Record):
+    mode: Literal["live"] = "live"
+    run_id: str
+    policy_id: str
+    feature_schema_id: str
+    feature_names: list[str]
+    dataset_sha256: str
+    split_manifest_sha256: str
+    seed: int
+    quantum_routing_enabled: bool
 
 
 class Error(ModeEnvelope):
@@ -30,6 +43,12 @@ class ScoreRequest(Record):
         Field(min_length=1, max_length=32)
     )
     mode: Mode = "stub"
+    explain: bool = False
+
+
+class FeatureContribution(Record):
+    feature: str
+    margin_contribution: float
 
 
 class ScoredModel(Record):
@@ -49,6 +68,8 @@ class TraceStage(Record):
 class Evidence(Record):
     classical: list[str] = Field(default_factory=list)
     quantum: list[str] = Field(default_factory=list)
+    shap: list[FeatureContribution] = Field(default_factory=list)
+    support_similarities: list[Probability] = Field(default_factory=list)
 
 
 class ScoreResponse(ModeEnvelope):
@@ -59,10 +80,10 @@ class ScoreResponse(ModeEnvelope):
     classical: ScoredModel
     quantum: ScoredModel | None
     final_score: Probability
-    threshold: Probability
+    threshold: Probability | None
     decision: Literal["clear", "review"]
     route: Literal["classical_only", "quantum_rescored", "classical_fallback"]
-    fallback_reason: str | None = None
+    fallback_reason: FallbackReason | None = None
     evidence: Evidence = Field(default_factory=Evidence)
     stages: list[TraceStage]
 

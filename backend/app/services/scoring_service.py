@@ -8,7 +8,13 @@ from typing import Protocol
 from needlecast_ml.cascade.cost_model import choose_threshold, review_decision
 from needlecast_ml.cascade.uncertain_band import in_uncertain_band
 
-from backend.app.schemas.api import ScoredModel, ScoreRequest, ScoreResponse, TraceStage
+from backend.app.schemas.api import (
+    FallbackReason,
+    ScoredModel,
+    ScoreRequest,
+    ScoreResponse,
+    TraceStage,
+)
 from backend.app.services.errors import ServiceError
 
 LOWER = 0.35
@@ -60,7 +66,7 @@ class StubScoringService:
         classical = _score(payload, "classical")
         routed = in_uncertain_band(classical, LOWER, UPPER)
         quantum = None
-        fallback_reason = None
+        fallback_reason: FallbackReason | None = None
         quantum_notes = "Outside the uncertainty band."
         if routed:
             try:

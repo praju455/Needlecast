@@ -1,6 +1,6 @@
 # M08 · Serving
 
-**Status** · Planned
+**Status** · Complete
 
 ## Objective
 
@@ -16,8 +16,8 @@ A dashboard observation needs a single traceable model bundle and a stable bound
 
 ## Detailed task checklist
 
-1. **M** · `backend/app/services/artifact_store.py` · Load and atomically activate checksummed bundles. Add PostgreSQL run and job metadata via SQLAlchemy and Alembic.
-2. **M** · `backend/app/services/scoring_service.py` · Add artifact-backed scoring with a hard deadline, classical fallback, and score evidence.
+1. **M** · `backend/app/services/model_bundles.py` · Validate and load checksummed bundles. Activate the bundle in the PostgreSQL catalog with one transaction.
+2. **M** · `backend/app/services/live_scoring.py` · Score with a bounded QSVM wait, classical fallback, and score evidence.
 3. **M** · `backend/app/services/job_service.py` · Authorize preset jobs and persist idempotency keys outside request training paths.
 
 ![Stable HTTP contract with alternate placeholder and artifact-backed services](../diagrams/img/R04-stub-to-real.svg)
@@ -45,9 +45,9 @@ A partial release can mix incompatible transforms and models. Validate everythin
 
 ## Exit checklist
 
-- [ ] Verify allowed run lookups.
-- [ ] Rehearse rollback.
-- [ ] Measure service deadlines.
+- [x] Verify active and retained run lookups and reject unpublished IDs.
+- [x] Rehearse rollback after a rejected bundle with a corrupted asset.
+- [x] Measure service deadlines with the real ULB bundle. [Local checks](../serving-and-deployment.md#m08-verification)
 
 ## Related docs
 

@@ -8,10 +8,12 @@ from xml.etree import ElementTree
 import numpy as np
 from jsonschema import Draft202012Validator
 
+from needlecast_ml.cascade.report import CascadeBundle, CascadeReport
 from needlecast_ml.evaluation.artifacts import ARTIFACTS, DISCLAIMER, ArtifactKind, Record
 from needlecast_ml.evaluation.baseline_report import MatchedBaselineReport
 from needlecast_ml.features.experiment import FittedFeatureReport
 from needlecast_ml.quantum.diagnostics import QuantumDiagnosticsReport
+from needlecast_ml.quantum.hqnn_report import HQNNReport
 
 
 def write_json(path: Path, data: Mapping) -> None:
@@ -28,6 +30,9 @@ def write_schemas(schema_dir: Path) -> None:
             "matched-baselines": MatchedBaselineReport,
             "fitted-features": FittedFeatureReport,
             "quantum-diagnostics": QuantumDiagnosticsReport,
+            "hqnn-training": HQNNReport,
+            "cascade-policy": CascadeBundle,
+            "cascade-comparison": CascadeReport,
         }
     )
     for kind, contract in contracts.items():

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEvidenceSource } from "@/components/common/evidence-source";
+import { PublishedPage } from "@/components/run/published";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -7,6 +9,11 @@ import { useArtifact } from "@/hooks/use-artifact";
 import { count, percent } from "@/lib/format";
 
 export default function Overview() {
+  const { mode } = useEvidenceSource();
+  return mode === "live" ? <PublishedPage section="overview" /> : <SamplePage />;
+}
+
+function SamplePage() {
   const datasets = useArtifact("/api/datasets");
   const comparison = useArtifact("/api/models/comparison");
   const rows = datasets.data?.data.datasets[0]?.splits;

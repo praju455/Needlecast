@@ -601,6 +601,54 @@
         "title": "Artifact[Reduction]",
         "type": "object"
       },
+      "BenchmarkPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "metrics": {
+            "$ref": "#/components/schemas/OperatingMetrics"
+          },
+          "precision_recall": {
+            "$ref": "#/components/schemas/PrecisionRecallCurve"
+          },
+          "routing_budget": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Routing Budget",
+            "type": "number"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "boolean"
+          },
+          "test_cost_inr": {
+            "title": "Test Cost Inr",
+            "type": "number"
+          },
+          "test_roc_recall_at_fpr_cap": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Test Roc Recall At Fpr Cap",
+            "type": "number"
+          },
+          "test_routed_share": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Test Routed Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "routing_budget",
+          "selected",
+          "metrics",
+          "test_roc_recall_at_fpr_cap",
+          "test_routed_share",
+          "test_cost_inr",
+          "precision_recall"
+        ],
+        "title": "BenchmarkPolicy",
+        "type": "object"
+      },
       "Circuit": {
         "additionalProperties": false,
         "properties": {
@@ -638,6 +686,40 @@
           "transpiled_depth"
         ],
         "title": "Circuit",
+        "type": "object"
+      },
+      "CircuitSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "title": "Depth",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "transpiled_depth": {
+            "title": "Transpiled Depth",
+            "type": "integer"
+          },
+          "two_qubit_gates": {
+            "title": "Two Qubit Gates",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "width",
+          "depth",
+          "transpiled_depth",
+          "two_qubit_gates"
+        ],
+        "title": "CircuitSummary",
         "type": "object"
       },
       "Circuits": {
@@ -908,9 +990,44 @@
             },
             "title": "Quantum",
             "type": "array"
+          },
+          "shap": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureContribution"
+            },
+            "title": "Shap",
+            "type": "array"
+          },
+          "support_similarities": {
+            "items": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "title": "Support Similarities",
+            "type": "array"
           }
         },
         "title": "Evidence",
+        "type": "object"
+      },
+      "FeatureContribution": {
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "margin_contribution": {
+            "title": "Margin Contribution",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "margin_contribution"
+        ],
+        "title": "FeatureContribution",
         "type": "object"
       },
       "HQNN": {
@@ -1167,6 +1284,46 @@
         "title": "Kernel",
         "type": "object"
       },
+      "KernelSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment": {
+            "title": "Alignment",
+            "type": "number"
+          },
+          "concentration": {
+            "items": {
+              "$ref": "#/components/schemas/Trend"
+            },
+            "title": "Concentration",
+            "type": "array"
+          },
+          "matrix": {
+            "items": {
+              "items": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Matrix",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "matrix",
+          "concentration",
+          "alignment"
+        ],
+        "title": "KernelSummary",
+        "type": "object"
+      },
       "Metric": {
         "additionalProperties": false,
         "properties": {
@@ -1233,6 +1390,203 @@
         "title": "Noise",
         "type": "object"
       },
+      "NoiseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "ideal_recall": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ideal Recall",
+            "type": "number"
+          },
+          "paired_rows": {
+            "title": "Paired Rows",
+            "type": "integer"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ShotSummary"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed",
+          "paired_rows",
+          "ideal_recall",
+          "scenarios"
+        ],
+        "title": "NoiseSummary",
+        "type": "object"
+      },
+      "OperatingMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "minimum": 0.0,
+            "title": "Alerts",
+            "type": "integer"
+          },
+          "average_precision": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Average Precision",
+            "type": "number"
+          },
+          "f1": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "F1",
+            "type": "number"
+          },
+          "false_negatives": {
+            "minimum": 0.0,
+            "title": "False Negatives",
+            "type": "integer"
+          },
+          "false_positive_rate": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "False Positive Rate",
+            "type": "number"
+          },
+          "false_positives": {
+            "minimum": 0.0,
+            "title": "False Positives",
+            "type": "integer"
+          },
+          "mcc": {
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Mcc",
+            "type": "number"
+          },
+          "recall": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Recall",
+            "type": "number"
+          },
+          "true_negatives": {
+            "minimum": 0.0,
+            "title": "True Negatives",
+            "type": "integer"
+          },
+          "true_positives": {
+            "minimum": 0.0,
+            "title": "True Positives",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "average_precision",
+          "recall",
+          "false_positive_rate",
+          "f1",
+          "mcc",
+          "alerts",
+          "true_positives",
+          "false_positives",
+          "false_negatives",
+          "true_negatives"
+        ],
+        "title": "OperatingMetrics",
+        "type": "object"
+      },
+      "PrecisionRecallCurve": {
+        "additionalProperties": false,
+        "properties": {
+          "precision": {
+            "items": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "minItems": 2,
+            "title": "Precision",
+            "type": "array"
+          },
+          "recall": {
+            "items": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "minItems": 2,
+            "title": "Recall",
+            "type": "array"
+          }
+        },
+        "required": [
+          "precision",
+          "recall"
+        ],
+        "title": "PrecisionRecallCurve",
+        "type": "object"
+      },
+      "PublishedRun": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_sha256": {
+            "title": "Dataset Sha256",
+            "type": "string"
+          },
+          "feature_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Feature Names",
+            "type": "array"
+          },
+          "feature_schema_id": {
+            "title": "Feature Schema Id",
+            "type": "string"
+          },
+          "mode": {
+            "const": "live",
+            "default": "live",
+            "title": "Mode",
+            "type": "string"
+          },
+          "policy_id": {
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "quantum_routing_enabled": {
+            "title": "Quantum Routing Enabled",
+            "type": "boolean"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "split_manifest_sha256": {
+            "title": "Split Manifest Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "policy_id",
+          "feature_schema_id",
+          "feature_names",
+          "dataset_sha256",
+          "split_manifest_sha256",
+          "seed",
+          "quantum_routing_enabled"
+        ],
+        "title": "PublishedRun",
+        "type": "object"
+      },
       "Reduction": {
         "additionalProperties": false,
         "properties": {
@@ -1280,9 +1634,126 @@
         "title": "Reduction",
         "type": "object"
       },
+      "RunEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark": {
+            "items": {
+              "$ref": "#/components/schemas/BenchmarkPolicy"
+            },
+            "title": "Benchmark",
+            "type": "array"
+          },
+          "circuits": {
+            "items": {
+              "$ref": "#/components/schemas/CircuitSummary"
+            },
+            "title": "Circuits",
+            "type": "array"
+          },
+          "explained_variance": {
+            "items": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "title": "Explained Variance",
+            "type": "array"
+          },
+          "hqnn_gradients": {
+            "items": {
+              "$ref": "#/components/schemas/Trend"
+            },
+            "title": "Hqnn Gradients",
+            "type": "array"
+          },
+          "kernel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KernelSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "const": "live",
+            "default": "live",
+            "title": "Mode",
+            "type": "string"
+          },
+          "noise": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoiseSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qubits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Qubits",
+            "type": "array"
+          },
+          "reducer": {
+            "title": "Reducer",
+            "type": "string"
+          },
+          "run": {
+            "$ref": "#/components/schemas/PublishedRun"
+          },
+          "splits": {
+            "items": {
+              "$ref": "#/components/schemas/SplitSummary"
+            },
+            "title": "Splits",
+            "type": "array"
+          },
+          "test_fraud": {
+            "title": "Test Fraud",
+            "type": "integer"
+          },
+          "test_transactions": {
+            "title": "Test Transactions",
+            "type": "integer"
+          },
+          "validation_fpr_cap": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validation Fpr Cap",
+            "type": "number"
+          }
+        },
+        "required": [
+          "run",
+          "test_transactions",
+          "test_fraud",
+          "validation_fpr_cap",
+          "splits",
+          "reducer",
+          "qubits",
+          "explained_variance",
+          "benchmark",
+          "circuits",
+          "kernel",
+          "hqnn_gradients"
+        ],
+        "title": "RunEvidence",
+        "type": "object"
+      },
       "ScoreRequest": {
         "additionalProperties": false,
         "properties": {
+          "explain": {
+            "default": false,
+            "title": "Explain",
+            "type": "boolean"
+          },
           "feature_schema_id": {
             "maxLength": 100,
             "minLength": 1,
@@ -1353,6 +1824,10 @@
           "fallback_reason": {
             "anyOf": [
               {
+                "enum": [
+                  "quantum_timeout",
+                  "quantum_unavailable"
+                ],
                 "type": "string"
               },
               {
@@ -1417,10 +1892,17 @@
             "type": "array"
           },
           "threshold": {
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Threshold",
-            "type": "number"
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
           }
         },
         "required": [
@@ -1469,6 +1951,78 @@
           "elapsed_ms"
         ],
         "title": "ScoredModel",
+        "type": "object"
+      },
+      "ShotSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "depolarization": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Depolarization",
+            "type": "number"
+          },
+          "kernel_rmse": {
+            "title": "Kernel Rmse",
+            "type": "number"
+          },
+          "mean_review_flips": {
+            "title": "Mean Review Flips",
+            "type": "number"
+          },
+          "recall": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Recall",
+            "type": "number"
+          },
+          "shots": {
+            "title": "Shots",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shots",
+          "depolarization",
+          "kernel_rmse",
+          "recall",
+          "mean_review_flips"
+        ],
+        "title": "ShotSummary",
+        "type": "object"
+      },
+      "SplitSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "end_seconds": {
+            "title": "End Seconds",
+            "type": "number"
+          },
+          "fraud_transactions": {
+            "title": "Fraud Transactions",
+            "type": "integer"
+          },
+          "start_seconds": {
+            "title": "Start Seconds",
+            "type": "number"
+          },
+          "transactions": {
+            "title": "Transactions",
+            "type": "integer"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "window",
+          "transactions",
+          "fraud_transactions",
+          "start_seconds",
+          "end_seconds"
+        ],
+        "title": "SplitSummary",
         "type": "object"
       },
       "TraceStage": {
@@ -1576,7 +2130,7 @@
     }
   },
   "info": {
-    "description": "Needlecast placeholder API.",
+    "description": "Needlecast scoring and experiment API.",
     "title": "Needlecast",
     "version": "0.1.0"
   },
@@ -1657,7 +2211,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -1726,7 +2280,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -1795,7 +2349,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -1864,7 +2418,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -1933,7 +2487,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -1983,6 +2537,23 @@
               ],
               "title": "Idempotency-Key"
             }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
           }
         ],
         "requestBody": {
@@ -2006,6 +2577,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "An authorized job token is required."
+          },
           "409": {
             "content": {
               "application/json": {
@@ -2024,7 +2605,7 @@
                 }
               }
             },
-            "description": "The request did not match the placeholder contract."
+            "description": "The request did not match the API contract."
           },
           "503": {
             "content": {
@@ -2055,6 +2636,23 @@
               "title": "Id",
               "type": "string"
             }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
           }
         ],
         "responses": {
@@ -2068,6 +2666,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "An authorized job token is required."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2076,7 +2684,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -2087,6 +2695,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
           }
         },
         "summary": "Read Job",
@@ -2135,7 +2753,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -2204,7 +2822,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -2273,7 +2891,7 @@
                 }
               }
             },
-            "description": "The requested sample resource is unavailable."
+            "description": "The requested resource is unavailable."
           },
           "422": {
             "content": {
@@ -2299,6 +2917,130 @@
         "summary": "Read feature reduction",
         "tags": [
           "Pipeline"
+        ]
+      }
+    },
+    "/api/runs/{id}": {
+      "get": {
+        "operationId": "published_run_api_runs__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The requested resource is unavailable."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Published Run",
+        "tags": [
+          "Scoring"
+        ]
+      }
+    },
+    "/api/runs/{id}/evidence": {
+      "get": {
+        "operationId": "run_evidence_api_runs__id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunEvidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The requested resource is unavailable."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Run Evidence",
+        "tags": [
+          "Scoring"
         ]
       }
     },
@@ -2334,7 +3076,7 @@
                 }
               }
             },
-            "description": "The request did not match the placeholder contract."
+            "description": "The request did not match the API contract."
           },
           "503": {
             "content": {
@@ -2366,6 +3108,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
           }
         },
         "summary": "Health",

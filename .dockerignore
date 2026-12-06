@@ -8,3 +8,8 @@
 **/.mypy_cache
 docs
 datasets
+artifacts
+generated_images
+output
+**/.DS_Store
+**/.env.*

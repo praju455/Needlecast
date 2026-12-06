@@ -1,33 +1,65 @@
-"""Create the M00 FastAPI scaffold and mount its placeholder routes."""
+"""Configure FastAPI with sample fixtures and optional live scoring."""
 
 import json
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import create_engine
 from starlette.exceptions import HTTPException
 
 from backend.app.config import VERSION, ApiSettings
-from backend.app.routers import datasets, diagnostics, health, jobs, models, pipeline, score
+from backend.app.routers import datasets, diagnostics, health, jobs, models, pipeline, runs, score
 from backend.app.schemas.api import Error
 from backend.app.services.artifact_store import LocalArtifactStore
+from backend.app.services.database import RunCatalog
 from backend.app.services.errors import ServiceError
-from backend.app.services.job_service import InMemoryJobStore
+from backend.app.services.job_service import InMemoryJobStore, PostgresJobStore
+from backend.app.services.live_scoring import LiveScoringService, QuantumWorkers
+from backend.app.services.model_bundles import ModelBundles
 from backend.app.services.scoring_service import StubScoringService
 
 
 def create_app(settings: ApiSettings | None = None) -> FastAPI:
     settings = settings or ApiSettings()
+    engine = (
+        create_engine(settings.database_url.get_secret_value(), pool_pre_ping=True)
+        if settings.database_url
+        else None
+    )
+    workers = QuantumWorkers(settings.quantum_workers) if engine is not None else None
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            if workers is not None:
+                workers.close()
+            if engine is not None:
+                engine.dispose()
+
     service = FastAPI(
-        title="Needlecast", version=VERSION, description="Needlecast placeholder API."
+        title="Needlecast",
+        version=VERSION,
+        description="Needlecast scoring and experiment API.",
+        lifespan=lifespan,
     )
     service.state.artifacts = LocalArtifactStore(settings.artifact_dir)
-    service.state.scorer = StubScoringService()
-    service.state.jobs = InMemoryJobStore()
+    if engine is not None and workers is not None:
+        bundles = ModelBundles(settings.bundle_dir, RunCatalog(engine))
+        service.state.bundles = bundles
+        service.state.scorer = LiveScoringService(bundles, workers)
+        service.state.jobs = PostgresJobStore(engine, settings.job_api_token)
+    else:
+        service.state.bundles = None
+        service.state.scorer = StubScoringService()
+        service.state.jobs = InMemoryJobStore()
     log = logging.getLogger("uvicorn.error").getChild("needlecast")
     log.setLevel(settings.log_level)
     if settings.allowed_origins:
@@ -35,7 +67,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.allowed_origins,
             allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type", "Idempotency-Key"],
+            allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
             expose_headers=["X-Request-ID"],
         )
 
@@ -63,6 +95,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
                     "method": request.method,
                     "route": getattr(route, "path", None),
                     "status": response.status_code,
+                    **getattr(request.state, "score_audit", {}),
                 }
             )
         )
@@ -88,7 +121,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
             request, error.status_code, "http_error", "The requested operation is unavailable."
         )
 
-    for module in (health, datasets, pipeline, models, diagnostics, score, jobs):
+    for module in (health, datasets, pipeline, models, diagnostics, score, jobs, runs):
         service.include_router(module.router)
     return service
 

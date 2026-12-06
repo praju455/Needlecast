@@ -1,0 +1,32 @@
+services:
+  backend:
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set the runtime PostgreSQL URL}
+      BUNDLE_DIR: /app/bundles
+      JOB_API_TOKEN: ${JOB_API_TOKEN:-}
+      QUANTUM_WORKERS: ${QUANTUM_WORKERS:-2}
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${NEEDLECAST_RELEASE_DIR:?Set the staged bundle directory}
+        target: /app/bundles
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+  frontend:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

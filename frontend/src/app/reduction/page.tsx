@@ -1,12 +1,19 @@
 "use client";
 
 import { BarChart, DataTable } from "@/components/charts/charts";
+import { useEvidenceSource } from "@/components/common/evidence-source";
+import { PublishedPage } from "@/components/run/published";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { Card } from "@/components/ui/card";
 import { useArtifact } from "@/hooks/use-artifact";
 
 export default function ReductionPage() {
+  const { mode } = useEvidenceSource();
+  return mode === "live" ? <PublishedPage section="reduction" /> : <SamplePage />;
+}
+
+function SamplePage() {
   const { data, error, isLoading } = useArtifact("/api/pipeline/reduction");
   const model = data?.data;
   return (

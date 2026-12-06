@@ -41,11 +41,6 @@ def validate_artifacts(directory: Path | None = None) -> None:
     typer.echo("Validated eight placeholder artifact schemas")
 
 
-def _planned(milestone: str) -> None:
-    typer.echo(f"Experiment runner is planned for {milestone}.", err=True)
-    raise typer.Exit(code=2)
-
-
 @app.command()
 def prepare_ulb(
     csv_path: Path,
@@ -182,13 +177,149 @@ def run_diagnostics(
 
 
 @app.command()
-def run_hqnn() -> None:
-    _planned("M06")
+def run_hqnn(
+    csv_path: Path,
+    manifest: Path = typer.Option(..., help="Frozen ULB split manifest from prepare-ulb."),
+    features: Path = typer.Option(..., help="Fitted feature report from M03."),
+    output: Path = typer.Option(..., help="New directory for neural weights and results."),
+    fpr_limit: float = typer.Option(0.001, help="Maximum false-positive rate on validation."),
+) -> None:
+    """Compare matched HQNN and MLP models on the frozen ULB data."""
+    try:
+        from needlecast_ml.quantum.hqnn_experiment import run_ulb_hqnn
+
+        if output.exists():
+            raise ValueError(f"The output directory already exists at {output}. Use a new path.")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=output.parent) as directory:
+            staging = Path(directory) / "hqnn"
+            staging.mkdir()
+            report = run_ulb_hqnn(csv_path, manifest, features, staging, fpr_limit=fpr_limit)
+            (staging / "report.json").write_text(report.model_dump_json() + "\n", encoding="utf-8")
+            staging.rename(output)
+    except ModuleNotFoundError as error:
+        typer.echo(
+            f"Missing HQNN dependency ({error.name}). Install ml/requirements/hqnn.txt.", err=True
+        )
+        raise typer.Exit(code=1) from error
+    except (ValueError, OSError, StopIteration) as error:
+        typer.echo(f"HQNN run failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Saved matched HQNN and MLP results and weights to {output}")
 
 
 @app.command()
-def run_cascade() -> None:
-    _planned("M07")
+def run_cascade(
+    csv_path: Path,
+    manifest: Path = typer.Option(..., help="Frozen ULB manifest from M01."),
+    features: Path = typer.Option(..., help="Fitted transform report from M03."),
+    kernels: Path = typer.Option(
+        ..., help="Matched kernel report and adjacent QSVM assets from M04."
+    ),
+    output: Path = typer.Option(..., help="New directory for frozen policies and the test report."),
+) -> None:
+    """Compare the full-data classical screen with the frozen XGBoost and QSVM cascade."""
+    try:
+        from needlecast_ml.cascade.experiment import run_ulb_cascade
+
+        if output.exists():
+            raise ValueError(f"The output directory already exists at {output}. Use a new path.")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=output.parent) as directory:
+            staging = Path(directory) / "cascade"
+            staging.mkdir()
+            report = run_ulb_cascade(csv_path, manifest, features, kernels, staging)
+            (staging / "report.json").write_text(
+                json.dumps(report, allow_nan=False) + "\n", encoding="utf-8"
+            )
+            staging.rename(output)
+    except ModuleNotFoundError as error:
+        typer.echo(
+            f"Missing cascade dependency ({error.name}). Install ml/requirements/classical.txt.",
+            err=True,
+        )
+        raise typer.Exit(code=1) from error
+    except (ValueError, OSError, KeyError, StopIteration) as error:
+        typer.echo(f"Cascade run failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Saved frozen policies and the held-out cascade report to {output}")
+
+
+def _write_experiment(output: Path, report: dict[str, object]) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as directory:
+        candidate = Path(directory) / "report.json"
+        candidate.write_text(json.dumps(report, allow_nan=False) + "\n", encoding="utf-8")
+        os.link(candidate, output)
+
+
+@app.command()
+def run_robustness(
+    csv_path: Path,
+    manifest: Path = typer.Option(..., help="Frozen ULB manifest from M01."),
+    cascade: Path = typer.Option(..., help="M07 report with adjacent frozen assets."),
+    output: Path = typer.Option(..., help="New destination for the robustness JSON."),
+) -> None:
+    """Stress frozen ULB scoring under drift, outage, depolarization, and finite shots."""
+    try:
+        from needlecast_ml.robustness.experiment import run_robustness as evaluate
+
+        if output.exists():
+            raise ValueError(f"A report already exists at {output}. Use a new output path.")
+        _write_experiment(output, evaluate(csv_path, manifest, cascade))
+    except ModuleNotFoundError as error:
+        typer.echo(
+            f"Missing robustness dependency ({error.name}). Install ml/requirements/classical.txt.",
+            err=True,
+        )
+        raise typer.Exit(code=1) from error
+    except (ValueError, OSError, StopIteration) as error:
+        typer.echo(f"Robustness run failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Saved frozen-policy robustness results to {output}")
+
+
+@app.command()
+def run_paysim(
+    dataset: Path,
+    output: Path = typer.Option(..., help="New destination for the scale JSON."),
+) -> None:
+    """Fit a leakage-screened classical model and time distinct PaySim test transactions."""
+    try:
+        from needlecast_ml.robustness.scale import run_paysim as evaluate
+
+        if output.exists():
+            raise ValueError(f"A report already exists at {output}. Use a new output path.")
+        _write_experiment(output, evaluate(dataset))
+    except ModuleNotFoundError as error:
+        typer.echo(
+            f"Missing scale dependency ({error.name}). Install ml/requirements/classical.txt.",
+            err=True,
+        )
+        raise typer.Exit(code=1) from error
+    except (ValueError, OSError, KeyError, IndexError, StopIteration) as error:
+        typer.echo(f"PaySim run failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Saved PaySim scale results to {output}")
+
+
+@app.command()
+def run_ieee_reduction(
+    transactions: Path,
+    identity: Path,
+    output: Path = typer.Option(..., help="New destination for the reduction JSON."),
+) -> None:
+    """Evaluate chronological feature reduction on approved local IEEE-CIS files."""
+    from needlecast_ml.robustness.ieee import run_ieee
+
+    try:
+        if output.exists():
+            raise ValueError(f"A report already exists at {output}. Use a new output path.")
+        _write_experiment(output, run_ieee(transactions, identity))
+    except (ValueError, OSError, KeyError, IndexError, StopIteration) as error:
+        typer.echo(f"IEEE-CIS reduction run failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"Saved IEEE-CIS reduction results to {output}")
 
 
 if __name__ == "__main__":

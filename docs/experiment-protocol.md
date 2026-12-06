@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-The experiment asks whether conditional quantum re-scoring improves fraud decisions enough to justify its cost. Results are to be measured after the prototype is implemented.
+The experiment asks whether conditional quantum re-scoring improves fraud decisions enough to justify its cost. [M07 ULB results](model-training.md#m07-held-out-results)
 
 ## Compare models and policies
 
@@ -12,7 +12,7 @@ The experiment asks whether conditional quantum re-scoring improves fraud decisi
 | Ablations | Vary the reducer, uncertainty band, circuit settings, or HQNN data re-uploading under a recorded budget. |
 | Repeatability | Run at least five seeds. Report each result, the mean and standard deviation, and paired time-block intervals when there are enough independent time blocks and fraud cases. |
 
-Fit the logistic score combiner on chronological out-of-fold predictions. Select calibration, the inclusive routing band, and decision thresholds on validation. Keep the last test period untouched until the models and policies are frozen. Evaluate the complete population, including cases that bypass or fall back from the quantum stage.
+Fit the classical score calibrator and logistic combiner on chronological out-of-fold predictions. Select the inclusive routing band and decision thresholds on validation. Keep the last test period untouched until the models and policies are frozen. Evaluate the complete population, including cases that bypass or fall back from the quantum stage.
 
 ## Choose an operating point
 

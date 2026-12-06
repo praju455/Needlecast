@@ -14,7 +14,7 @@ export default function RoadmapPage() {
     <Card><ol className="trace">
       {milestones.map(([id, name]) => <li key={id}>
         <strong>{id} · {name}</strong>{" "}
-        <span className="muted">{id === "M00" ? "Scaffolded (stub)" : "Planned"}</span>
+        <span className="muted">{id === "M00" ? "Scaffolded" : id === "M11" ? "Release candidate" : "Complete"}</span>
       </li>)}
     </ol></Card>
   </>;

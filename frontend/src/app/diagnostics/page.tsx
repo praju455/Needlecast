@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { BarChart, DataTable, HeatmapChart } from "@/components/charts/charts";
+import { useEvidenceSource } from "@/components/common/evidence-source";
+import { PublishedPage } from "@/components/run/published";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { Card } from "@/components/ui/card";
@@ -55,6 +57,11 @@ function Noise() {
 }
 
 export default function DiagnosticsPage() {
+  const { mode } = useEvidenceSource();
+  return mode === "live" ? <PublishedPage section="diagnostics" /> : <SamplePage />;
+}
+
+function SamplePage() {
   const [tab, choose] = useState<typeof topics[number]>("Circuits");
   const sections = { Circuits, Kernel, HQNN: Hqnn, Noise };
   const Details = sections[tab];

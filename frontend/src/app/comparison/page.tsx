@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { LineBandChart, DataTable, PRCurveChart } from "@/components/charts/charts";
+import { useEvidenceSource } from "@/components/common/evidence-source";
+import { PublishedPage } from "@/components/run/published";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { Card } from "@/components/ui/card";
@@ -13,6 +15,11 @@ const fields = [
 ] as const;
 
 export default function ComparisonPage() {
+  const { mode } = useEvidenceSource();
+  return mode === "live" ? <PublishedPage section="comparison" /> : <SamplePage />;
+}
+
+function SamplePage() {
   const { data, error, isLoading } = useArtifact("/api/models/comparison");
   const ablations = useArtifact("/api/models/ablations");
   const [sort, setSort] = useState<typeof fields[number][0]>("pr_auc");

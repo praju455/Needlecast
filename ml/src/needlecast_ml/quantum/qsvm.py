@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import BinaryIO, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -57,7 +57,7 @@ class QuantumSVM:
         )
 
     @classmethod
-    def load(cls, path: Path) -> "QuantumSVM":
+    def load(cls, path: Path | BinaryIO) -> "QuantumSVM":
         with np.load(path, allow_pickle=False) as archive:
             feature_map = make_feature_map(
                 cast(MapName, archive["map_name"].item()),

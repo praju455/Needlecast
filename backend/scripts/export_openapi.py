@@ -1,4 +1,4 @@
-"""Write the deterministic M00 OpenAPI contract for the generated frontend types."""
+"""Write the deterministic OpenAPI contract for the generated frontend types."""
 
 import json
 from pathlib import Path

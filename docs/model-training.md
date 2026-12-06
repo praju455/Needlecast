@@ -1,6 +1,6 @@
 # Needlecast model training and results
 
-This document explains how to reproduce Needlecast's offline fraud-detection experiments from a fresh checkout and records the results through M05. The API and dashboard currently use placeholder fixtures. The model results below come from the original ULB dataset.
+This document explains how to reproduce Needlecast's offline fraud-detection experiments from a fresh checkout and records the results through M07. The API and dashboard can serve approved M07 bundles. The model results below come from the original ULB dataset.
 
 ## What Needlecast is testing
 
@@ -146,6 +146,95 @@ needlecast-ml run-diagnostics datasets/creditcard.csv \
 
 The circuit comparison uses IBM Qiskit and a synthetic bidirectional line at bandwidth 0.5. The report records the compiler seed, basis, layout, and optimization level. The eight SVG exports include the class-sorted heatmaps, sweep chart, and raw and compiled circuits. The report's circuit fidelity checks are ideal simulation results. [Diagnostics and compiler settings](roadmap/M05-quantum-diagnostics.md#ulb-diagnostics-results)
 
+## M06 · Compare the HQNN and classical neural network
+
+```bash
+python -m pip install -r ml/requirements/hqnn.txt
+python -m needlecast_ml.cli run-hqnn datasets/creditcard.csv \
+  --manifest artifacts/ulb-2013-kaggle-v3-splits.json \
+  --features artifacts/m03-ulb-fitted-features-v1.json \
+  --output artifacts/m06-ulb-hqnn-v1
+```
+
+Each seed uses the same 2,000 training rows and the same fitted eight-feature PCA transform across four conditions. Both models use a four-unit classical encoder and a one-output classifier head. The HQNN middle block embeds the encoder output with Y rotations, applies two trainable layers of X and Y rotations and ring CNOT gates, and returns four Z expectation values. The MLP middle block uses a bias-free dense layer with a tanh activation. Both models have **57 trainable parameters**, with identical starting weights in the shared encoder and head for each seed.
+
+Both architectures train once with weighted binary cross-entropy and once with weighted focal loss ($\gamma = 2$). The positive class is weighted by the training ratio of legitimate transactions to fraud cases, 1,640 to 360. The runs use Adam at a learning rate of 0.01, batches of 128, and up to 12 epochs with patience of three. The earliest checkpoint with the highest average precision on the full validation window is kept. Each run chooses its review threshold on validation at a 0.10% false-positive-rate cap and applies that threshold to the same chronological test window, with 56,962 transactions and 75 fraud cases.
+
+The report records the fit row IDs, preprocessing and dataset checksums, per-epoch loss and validation AP, thresholds, test precision–recall curves, confusion counts, gradient summaries, and CPU training time including validation. Each saved `.npz` checkpoint is reloaded and checked against the original scores on a validation sample. PennyLane `default.qubit` runs four qubits in exact CPU simulation with backpropagation. Layer-level variance summarizes gradients across optimizer updates. Measuring how gradients scale with circuit width or depth would require more circuit configurations. [M06 milestone](roadmap/M06-hqnn.md)
+
+### M06 held-out results
+
+Values are means across five seeds. Fraud recall, false-positive rate, review count, F1, and MCC use each run's frozen validation threshold. The test ROC column is a retrospective comparison at a common 0.10% test FPR cap. It measures ranking performance at that cap independently of how the frozen thresholds performed.
+
+| Model and loss | Test AP | Fraud recall | Test FPR | Test ROC recall at 0.10% FPR | Reviews | F1 | MCC | Fit and validation time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Classical MLP, weighted BCE | 0.7441 | 75.47% | 0.0703% | 76.27% | 96.6 | 0.6613 | 0.6668 | ~0.2 s |
+| HQNN, weighted BCE | 0.6607 | 63.47% | 0.0496% | 68.53% | 75.8 | 0.6313 | 0.6343 | ~7 s |
+| Classical MLP, weighted focal | 0.7499 | 74.13% | 0.0489% | 76.00% | 83.4 | 0.7041 | 0.7053 | ~0.2 s |
+| HQNN, weighted focal | 0.6732 | 68.00% | 0.0749% | 68.53% | 93.6 | 0.6222 | 0.6255 | ~6 s |
+
+The matched MLP had higher mean AP and recall at the common FPR cap with both losses. Focal loss increased the HQNN's mean recall at its frozen threshold from 63.47% to 68.00%, with mean review volume rising from 75.8 to 93.6. At the common test FPR cap, the average recall was 68.53% for both HQNN losses. Seed 45 produced the lowest HQNN test AP under both losses, and the focal run flagged 99 legitimate transactions in that seed. These results describe one four-qubit design on one historical test window. The runtime values are rounded observations from an Apple Silicon CPU with PennyLane 0.43.3 and PyTorch 2.9.1. They measure training with checkpoint validation.
+
+The mean gradient variance across seeds was `2.51e-3` in the first and `8.86e-4` in the second quantum layer with weighted BCE. Under weighted focal loss, the corresponding values were `5.82e-4` and `1.76e-4`. The raw report also includes the classical layers' variance, optimizer update counts, and gradient norms.
+
+Repeated runs on the same machine reproduced the checkpoint hashes, thresholds, epoch histories, metrics, and gradient summaries exactly. Runtime varied across repetitions.
+
+## M07 · Evaluate the XGBoost and QSVM cascade
+
+```bash
+python -m needlecast_ml.cli run-cascade datasets/creditcard.csv \
+  --manifest artifacts/ulb-2013-kaggle-v3-splits.json \
+  --features artifacts/m03-ulb-fitted-features-v1.json \
+  --kernels artifacts/m04-ulb-kernels-v1/report.json \
+  --output artifacts/m07-ulb-cascade-v1
+```
+
+For each of seeds 42–46, fit the depth-five XGBoost screen from M02 on the full training window and reuse the supervised QSVM published in M04. Train the sigmoid calibrator and logistic combiner on predictions from three expanding chronological folds **inside** the original training period. Each fold fits XGBoost on its earlier prefix and fits the reducer and QSVM on a 2,000-row subset from that prefix. It then predicts only the later fold. The opening 40% of the training period seeds the first fit. The fixed model configurations come from the earlier ULB experiments. Use the original class prevalence for the calibrator and combiner.
+
+Validation selects thresholds under a 0.20% flagged-review cap and a 0.10% false-positive-rate cap. At each routing budget, search up to three inclusive score bands around the standalone classical threshold. The classical thresholds for bypass and fallback use the independently validated XGBoost-only rule. For successful re-scoring, fit a separate decision threshold within the remaining alert budget. Select the lowest reference-cost policy under a 5% routing cap, breaking cost ties toward fewer quantum calls and then fewer reviews. Freeze every candidate policy before evaluating the later test period.
+
+The illustrative cost adds the amount of each missed fraud and the sum of review cost and friction for each false alert. It assumes ₹1 per ULB amount unit for scenario calculations. The low, reference, and high scenarios use ₹17.50, ₹35, and ₹70 per false alert. The cost figures exclude compute and represent a sensitivity analysis under those assumptions.
+
+### M07 held-out results
+
+The test window contained 56,962 transactions and 75 fraud cases. The table shows means across five seeds. Recall, alerts, and estimated cost use the validation-frozen thresholds. Test ROC recall is a retrospective ranking comparison at the common 0.10% test false-positive-rate cap.
+
+| Validation routing budget | Test share routed | Test AP | Fraud recall | Test ROC recall at 0.10% FPR | Reviews | Reference cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0% · XGBoost alone | 0.00% | 0.7913 | 74.67% | 79.73% | 62.6 | ₹3,865.54 |
+| 1% | 0.83% | 0.7964 | 74.67% | 80.00% | 62.8 | ₹3,872.54 |
+| 2.5% | 2.04% | 0.7962 | 74.67% | 80.00% | 62.6 | ₹3,865.54 |
+| 5% | 4.23% | 0.7966 | 74.67% | 80.00% | 62.8 | ₹3,872.54 |
+| 10% | 8.75% | 0.7967 | 74.67% | 80.00% | 62.8 | ₹3,872.54 |
+| Validation-selected policy | 0.69% | 0.7959 | 74.67% | 80.00% | 62.8 | ₹3,872.54 |
+
+The selected policy used the 1% band on four seeds and XGBoost alone on seed 45. The test operating point caught **56 of 75 fraud cases in all five seeds** for both policies. The selected policy averaged 0.01195% test FPR, F1 of 0.8128, and MCC of 0.8158. XGBoost alone averaged 0.01160% test FPR, F1 of 0.8140, and MCC of 0.8171. The one additional catch in the retrospective ROC comparison occurs in seed 44. All five seeds share one historical test window.
+
+| Assumed cost per false alert | XGBoost alone | Validation-selected policy | Difference |
+| --- | ---: | ---: | ---: |
+| ₹17.50 | ₹3,750.04 | ₹3,753.54 | ₹3.50 |
+| ₹35.00 | ₹3,865.54 | ₹3,872.54 | ₹7.00 |
+| ₹70.00 | ₹4,096.54 | ₹4,110.54 | ₹14.00 |
+
+The reference cost per transaction was about ₹0.06786 for XGBoost alone and ₹0.06798 for the selected policy. Repeat runs on the same CPU reproduced the policy and model hashes, confusion matrices, and ranking metrics. The report stores the PR curves and the exact routing, fallback, threshold, cost, and latency results for each seed and band.
+
+| CPU single-transaction sample | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| XGBoost-only stream | 0.136 ms | 0.191 ms | 0.274 ms |
+| Validation-selected stream | 0.136 ms | 0.184 ms | 0.327 ms |
+| Samples eligible for QSVM re-scoring | 0.288 ms | 0.360 ms | 0.484 ms |
+
+Latency values are means of per-seed percentiles on Apple Silicon. The first two rows use 512 evenly spaced test transactions per seed. The last row samples up to 64 eligible transactions per seed from the best routed alternative. The local stage includes feature transformation, scoring, and decision logic. Peak RSS across the entire offline experiment was about 644 MiB. No late results were observed in the measured sample. A simulated complete quantum outage reproduced the XGBoost-only decisions for every test transaction. The local 20 ms cutoff rejects late results after they return. Request isolation and a hard serving timeout belong to M08.
+
+### M07 per-seed confusion counts
+
+Each cell shows **TN / FP / FN / TP** at the frozen threshold.
+
+| Policy | Seed 42 | Seed 43 | Seed 44 | Seed 45 | Seed 46 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XGBoost alone | 56,880 / 7 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,881 / 6 / 19 / 56 |
+| Validation-selected policy | 56,879 / 8 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,880 / 7 / 19 / 56 |
+
 ## Per-seed test results
 
 Each cell shows **AP / fraud recall** for the indicated seed. The run files preserve the full precision and the actual FPR for each seed.
@@ -165,6 +254,10 @@ Each cell shows **AP / fraud recall** for the indicated seed. The run files pres
 | M04 matched RBF-SVM | 0.6753 / 66.67% | 0.7160 / 70.67% | 0.7438 / 70.67% | 0.7077 / 69.33% | 0.7302 / 74.67% |
 | M04 matched Fourier features | 0.6607 / 65.33% | 0.7267 / 72.00% | 0.7538 / 70.67% | 0.6496 / 65.33% | 0.6841 / 66.67% |
 | M04 one-class QSVM | 0.0263 / 0.00% | 0.0299 / 0.00% | 0.0297 / 0.00% | 0.0128 / 0.00% | 0.0220 / 0.00% |
+| M06 MLP, weighted BCE | 0.7447 / 72.00% | 0.7342 / 74.67% | 0.7458 / 77.33% | 0.7604 / 78.67% | 0.7352 / 74.67% |
+| M06 HQNN, weighted BCE | 0.7130 / 70.67% | 0.6808 / 54.67% | 0.7166 / 69.33% | 0.4526 / 50.67% | 0.7404 / 72.00% |
+| M06 MLP, weighted focal | 0.7651 / 74.67% | 0.7401 / 74.67% | 0.7276 / 72.00% | 0.7618 / 74.67% | 0.7548 / 74.67% |
+| M06 HQNN, weighted focal | 0.7327 / 72.00% | 0.7018 / 74.67% | 0.7377 / 73.33% | 0.4677 / 49.33% | 0.7262 / 70.67% |
 
 ## Confusion matrices and additional test metrics
 
@@ -198,6 +291,10 @@ The table uses the same frozen thresholds and held-out window as the earlier res
 | M04 RBF-SVM | 58.83% | 99.8926% | 0.6370 | 0.6410 |
 | M04 Fourier features | 61.30% | 99.8985% | 0.6424 | 0.6439 |
 | M04 one-class QSVM | 0.00% | 99.8683% | 0.0000 | 0.0000 |
+| M06 MLP, weighted BCE | 59.22% | 99.8975% | 0.6613 | 0.6668 |
+| M06 HQNN, weighted BCE | 64.21% | 99.9024% | 0.6313 | 0.6343 |
+| M06 MLP, weighted focal | 67.32% | 99.9171% | 0.7041 | 0.7053 |
+| M06 HQNN, weighted focal | 58.02% | 99.8831% | 0.6222 | 0.6255 |
 
 ### Confusion counts for every seed
 
@@ -218,9 +315,15 @@ Each cell shows **TN / FP / FN / TP** for one run. Each matrix covers the same 5
 | M04 RBF-SVM | 56,839 / 48 / 25 / 50 | 56,839 / 48 / 22 / 53 | 56,867 / 20 / 22 / 53 | 56,861 / 26 / 23 / 52 | 56,834 / 53 / 19 / 56 |
 | M04 Fourier features | 56,842 / 45 / 26 / 49 | 56,867 / 20 / 21 / 54 | 56,868 / 19 / 22 / 53 | 56,848 / 39 / 26 / 49 | 56,841 / 46 / 25 / 50 |
 | M04 one-class QSVM | 56,887 / 0 / 75 / 0 | 56,887 / 0 / 75 / 0 | 56,887 / 0 / 75 / 0 | 56,887 / 0 / 75 / 0 | 56,887 / 0 / 75 / 0 |
+| M06 MLP, weighted BCE | 56,859 / 28 / 21 / 54 | 56,855 / 32 / 19 / 56 | 56,834 / 53 / 17 / 58 | 56,837 / 50 / 16 / 59 | 56,850 / 37 / 19 / 56 |
+| M06 HQNN, weighted BCE | 56,851 / 36 / 22 / 53 | 56,878 / 9 / 34 / 41 | 56,853 / 34 / 23 / 52 | 56,850 / 37 / 37 / 38 | 56,862 / 25 / 21 / 54 |
+| M06 MLP, weighted focal | 56,866 / 21 / 19 / 56 | 56,855 / 32 / 19 / 56 | 56,846 / 41 / 21 / 54 | 56,870 / 17 / 19 / 56 | 56,859 / 28 / 19 / 56 |
+| M06 HQNN, weighted focal | 56,859 / 28 / 21 / 54 | 56,859 / 28 / 19 / 56 | 56,862 / 25 / 20 / 55 | 56,788 / 99 / 38 / 37 | 56,854 / 33 / 22 / 53 |
 
 ## Add the next experiment
 
-[M06](roadmap/M06-hqnn.md) compares a hybrid quantum neural network (HQNN) with a matched classical neural network. [M07](roadmap/M07-cascade-and-cost.md) tests the combined XGBoost and QSVM policy against full-data XGBoost. The existing held-out window contains 75 fraud cases, so one additional catch changes recall by 1.33 percentage points. Five seeds reveal sensitivity to sampling and initialization on this window.
+[M08](roadmap/M08-serving.md) added a scoring service for validated bundles. Activation defaults to XGBoost and allows the selected QSVM routing policy for shadow evaluation. [Serving commands](serving-and-deployment.md#run-artifact-backed-scoring)
+
+[M10](roadmap/M10-robustness-and-scale.md) reused the saved M07 models for ULB drift, outage, and noise testing. The separate PaySim run trained a small classical feature set and timed up to one million distinct test transactions.
 
 For each new entry, record the question, revision, dataset and split fingerprints, training rows, seeds, dependency versions, selection rule, exact command, per-seed and aggregate metrics, runtime, and notable failures. Use `artifacts/` for the generated run files and keep the human-readable results here. Keep the ULB CSV in `datasets/`. Both locations are ignored by Git.

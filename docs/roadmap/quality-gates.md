@@ -35,3 +35,5 @@ Run lint, tests and type checks for changed code. Validate updated artifact sche
 - [ ] Validate retention, access controls, sensitive-data handling, and rollback.
 - [ ] Publish the benchmark evidence and release notes, including unresolved limitations.
 - [ ] Confirm the maintainer-selected license and tag the verified revision.
+
+The [v0.1.0 candidate record](../release.md#local-release-evidence) tracks which checks passed locally and which release gates remain open.

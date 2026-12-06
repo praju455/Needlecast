@@ -1,6 +1,6 @@
 # Serving and deployment
 
-The M00 API and dashboard implement these contracts with seeded placeholders. Artifact-backed scoring and a durable worker are planned. M00 background tasks simulate jobs using existing fixtures.
+The API and dashboard support seeded demo responses and live scoring from a validated M07 model bundle. Live experiment requests enter a durable queue for an external worker.
 
 ![Scoring sequence from the browser to the classical screen and conditional QSVM](diagrams/img/D21-scoring-sequence.svg)
 
@@ -18,16 +18,18 @@ The M00 API and dashboard implement these contracts with seeded placeholders. Ar
 | `GET /api/diagnostics/hqnn` | Loss summaries and layer-level gradient variance |
 | `GET /api/diagnostics/noise` | Noise and shot settings with paired measurements |
 | `POST /api/score` | Versioned stage trace and review decision |
+| `GET /api/runs/{id}` | Active or retained published run metadata and input schema |
+| `GET /api/runs/{id}/evidence` | Held-out comparison and available split, transform, circuit, kernel, and HQNN summaries |
 | `POST /api/jobs/run` | Queue an approved experiment preset for an authorized caller |
 | `GET /api/jobs/{id}` | Return the job state and the published run ID when available |
 
-Artifact responses include `schema_version`, `run_id`, `created_at`, `dataset_id`, `split_id`, and `data`. Select the active bundle by default and support an authorized `run_id` lookup for published runs. Return only validated artifact references. The scaffold recognizes the sample run and exposes its circuit SVGs under `/api/circuit-assets/{name}`.
+Use `GET /api/runs/active` for the active run or pass a published run ID to retrieve retained metadata. Run lookups return only validated, published metadata. Sample artifact responses include `schema_version`, `run_id`, `created_at`, `dataset_id`, `split_id`, and `data`. The sample circuit SVGs are available under `/api/circuit-assets/{name}`.
 
 ## Scoring contract
 
-A request includes `feature_schema_id`, a `transaction` object containing the approved feature values, and `mode`. Validate required inputs, finite values, and the requested mode. The sample-v1 schema accepts either a nonnegative `amount` in INR or `angle_1` through `angle_4` in the interval [0, π]. A score trace records the request ID, bundle and policy IDs, classical model and score, optional QSVM result, final score, threshold, decision, route, and explanation evidence.
+A request includes `feature_schema_id`, a `transaction` object containing the approved feature values, and `mode`. Live mode uses `ulb-v1` and requires exactly `V1` through `V28` plus a nonnegative `Amount`. It uses the original ULB feature definitions and amount units. Sample mode uses `sample-v1` and accepts either a nonnegative `amount` or `angle_1` through `angle_4` in [0, π]. A score trace contains the request, bundle, policy, and model IDs, stage scores, elapsed times, applied threshold, decision, and evidence. A null threshold means the frozen policy sends no cases to review on that route.
 
-This illustrative response shows the planned fallback shape for a synthetic record. The scaffold exercises successful re-scoring, bypass, and an injected timeout in tests.
+This example shows a demo fallback. Live fallbacks include the bundle ID, the classical score and threshold, and a typed quantum failure reason.
 
 ```json
 {
@@ -52,13 +54,51 @@ This illustrative response shows the planned fallback shape for a synthetic reco
 }
 ```
 
-Use `classical_only` for a bypass, `quantum_rescored` for a completed second score, and `classical_fallback` for an eligible request whose second score failed. Use a null quantum result for bypass and fallback. Return a fallback reason for failed re-scoring. Planned decisions are `clear` and `review`.
+The service returns `classical_only` for bypass, `quantum_rescored` for a completed second score, and `classical_fallback` when an eligible request cannot use a quantum score. The quantum result is null on bypass and fallback. A worker deadline returns `quantum_timeout`. Worker saturation or an unavailable result returns `quantum_unavailable`. A timed-out thread can finish in the background. The bounded pool reserves its slot until it completes and rejects excess work immediately.
 
-The scaffold validates the sample preset and dataset ID. Production authorization is planned for M08. Use an idempotency key for retries and return HTTP 202 with the job ID and status URL. Provide a safe error code when a job fails. For API failures, return a stable error code, safe message, and request ID. Use HTTP 422 for input validation failures and 503 when required scoring assets are unavailable. Keep raw features and customer identifiers out of default logs.
+Live jobs accept the `ulb-baselines`, `ulb-quantum-diagnostics`, and `ulb-cascade` presets for dataset `ulb-2013-kaggle-v3`. Submission and live status lookups require the configured `JOB_API_TOKEN` as a bearer credential. An `Idempotency-Key` returns the original job on an identical retry and returns HTTP 409 if the request changes. Live requests return HTTP 202 and remain queued for a separate worker. Demo jobs simulate their result using existing fixtures. Error responses contain the request ID, a stable code, and a safe message. Default logs omit request bodies, raw features, and credentials.
+
+## Run artifact-backed scoring
+
+Reproduce [M07](model-training.md#m07--evaluate-the-xgboost-and-qsvm-cascade) and install `backend/requirements.txt`. Set `DATABASE_URL` to a PostgreSQL URL using the `postgresql+psycopg` driver. Set `BUNDLE_DIR` to the directory that contains the M07 output. The development example uses the repository's `artifacts/` directory.
+
+```bash
+export PYTHONPATH=.:ml/src
+export BUNDLE_DIR=artifacts
+python -m alembic -c backend/alembic.ini upgrade head
+python -m backend.app.publish activate ulb-classical \
+  --report m07-ulb-cascade-v1/report.json --seed 42
+python -m uvicorn backend.app.main:app --no-access-log
+```
+
+Activation defaults to the frozen XGBoost-only policy. To exercise the validation-selected hybrid policy in shadow mode, use `activate ulb-shadow` with the same report and seed plus `--enable-quantum`. The service verifies the report and model checksums, transform compatibility, and smoke-test scores before committing the active pointer. Changed artifacts require a new run ID. Mount issued bundles read-only and retain earlier versions for rollback.
+
+```bash
+curl -fsS http://127.0.0.1:8000/api/runs/active
+python -c 'import json; print(json.dumps({"mode": "live", "feature_schema_id": "ulb-v1", "transaction": {**{f"V{i}": 0 for i in range(1, 29)}, "Amount": 42.5}}))' |
+  curl -fsS http://127.0.0.1:8000/api/score -H 'Content-Type: application/json' --data-binary @-
+python -m backend.app.publish rollback ulb-classical
+```
+
+The request uses synthetic features to exercise the trained model. Live health returns HTTP 503 if the catalog or active model is unavailable.
+
+### M08 verification
+
+The local FastAPI integration test used the real M07 seed-42 ULB bundle and an isolated SQLite catalog. It rejected a corrupted bundle and an escaping artifact path, served active and retained metadata, preserved classical decisions on timeout, and restored the previous run on rollback. The emitted migration and conflict-handling SQL also passed on an embedded PostgreSQL engine. A native PostgreSQL server could not start inside the local sandbox. The backend CI job is configured to exercise migrations and durable job submission through the PostgreSQL driver.
+
+For 128 sampled requests per route, median and p99 response times were 1.34 and 1.79 ms on bypass and 1.64 and 2.33 ms with QSVM re-scoring. A blocked quantum worker produced a fallback response in 22.3 ms, including a 20.6 ms quantum wait. These are in-process HTTP test measurements on a local CPU using the isolated catalog.
 
 ## Dashboard
 
-Proxy browser requests to the internal API through Next.js and generate client types from OpenAPI. Show model comparison, dataset provenance, circuit diagnostics, and scoring traces. Surface route, threshold, score availability, and fallback status. Distinguish fixture and recorded examples from live scores. For review evidence, show SHAP contributions and authorized, de-identified support examples when available.
+Use **Data source → Published runs** to view the active run. Enter a retained run ID to explore its recorded results. The scoring page calls the active run and identifies the bundle returned on every trace. A score request can opt in to TreeSHAP contributions with `explain: true`. Contributions are presented on the raw XGBoost margin. A successful quantum route can show up to three ranked fidelity similarities. The evidence response excludes support features and row identifiers.
+
+The comparisons use the M07 held-out report. The dashboard also looks for the M01 split manifest and the M05, M06, and M10 reports inside `BUNDLE_DIR`. Supplementary evidence is displayed when it matches the published run provenance. The Noise tab shows finite-shot and depolarization results from the matching M10 study. An unavailable section shows an empty state.
+
+### M09 dashboard verification
+
+The production build displayed real ULB benchmark, kernel, and score evidence through the Next.js proxy. Browser checks exercised a retained run, a missing run, sortable benchmark metrics, and a live TreeSHAP trace. At a 390 px viewport, keyboard activation of the skip link targeted the workspace and the page fit without horizontal overflow. The checked light and dark text pairs exceeded 4.5:1 contrast. Charts have data tables and use static rendering transitions. Loading placeholders respect the reduced-motion preference.
+
+The local backend test verified an actual quantum re-score, three ranked support similarities, and a timed-out quantum stage with classical fallback. The frontend component test verified that the timeout and classical threshold appear in the trace. Chromium could not launch through Playwright in the restricted shell. The browser checks used the in-app browser. The published-run Playwright tests can be run against a live fixture with `NEEDLECAST_BROWSER_LIVE=1`.
 
 ## Deployment checks
 

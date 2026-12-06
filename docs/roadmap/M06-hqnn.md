@@ -1,6 +1,6 @@
 # M06 · Hybrid quantum neural network
 
-**Status** · Planned
+**Status** · Complete
 
 ## Objective
 
@@ -16,13 +16,14 @@ The optional trainable circuit provides an offline comparison with a classical M
 
 ## Detailed task checklist
 
-1. **M** · `ml/src/needlecast_ml/quantum/hqnn.py` · Wire a PennyLane TorchLayer with an encoder and classifier head, then compare weighted and focal loss.
-2. **M** · `ml/experiments/hqnn` · Run matched seeds and log initialization, stopping rules, runtime, and gradient variance.
-3. **S** · `ml/artifacts/schemas/hqnn.json` · Store loss and per-layer gradient diagnostics with model and split provenance.
+1. `ml/src/needlecast_ml/quantum/hqnn.py` implements the two matched architectures and both weighted losses.
+2. `ml/src/needlecast_ml/quantum/hqnn_experiment.py` runs the paired ULB folds and logs initialization, stopping rules, runtime, and gradient variance.
+3. `ml/artifacts/schemas/hqnn-training.json` describes the offline report with model and split provenance.
 
 ## Deliverables
 
-- HQNN and MLP experiment summaries plus gradient diagnostics.
+- The run writes `artifacts/m06-ulb-hqnn-v1/report.json` and 20 checked model checkpoints when reproduced locally.
+- The training guide records the procedure, aggregate and per-seed results, confusion matrices, and gradient diagnostics. [M06 in the training guide](../model-training.md#m06--compare-the-hqnn-and-classical-neural-network)
 
 ## Acceptance criteria
 
@@ -32,7 +33,7 @@ The optional trainable circuit provides an offline comparison with a classical M
 
 ## Test plan
 
-Check gradient propagation on tiny batches, then verify reproducibility within declared numerical tolerance.
+The CPU unit tests verify the matched 57-parameter budget, identical shared initialization within each pair, and finite nonzero gradient norms in both quantum layers under both losses. The ULB CLI checks that every saved checkpoint reproduces its original scores on 32 validation rows.
 
 ## Risks and mitigations
 
@@ -40,9 +41,9 @@ Small gradients or simulation cost can make runs inconclusive. Set a width and c
 
 ## Exit checklist
 
-- [ ] Verify gradients and seeds.
-- [ ] Validate matched settings.
-- [ ] Publish all scheduled outcomes.
+- [x] Verify gradients and seeds.
+- [x] Validate matched settings.
+- [x] Record all 20 scheduled outcomes in the training guide.
 
 ## Related docs
 
