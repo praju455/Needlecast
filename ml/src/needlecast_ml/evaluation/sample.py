@@ -8,7 +8,10 @@ from xml.etree import ElementTree
 import numpy as np
 from jsonschema import Draft202012Validator
 
-from needlecast_ml.evaluation.artifacts import ARTIFACTS, DISCLAIMER, ArtifactKind
+from needlecast_ml.evaluation.artifacts import ARTIFACTS, DISCLAIMER, ArtifactKind, Record
+from needlecast_ml.evaluation.baseline_report import MatchedBaselineReport
+from needlecast_ml.features.experiment import FittedFeatureReport
+from needlecast_ml.quantum.diagnostics import QuantumDiagnosticsReport
 
 
 def write_json(path: Path, data: Mapping) -> None:
@@ -17,7 +20,17 @@ def write_json(path: Path, data: Mapping) -> None:
 
 
 def write_schemas(schema_dir: Path) -> None:
-    for kind, contract in ARTIFACTS.items():
+    contracts: dict[str, type[Record]] = {
+        kind.value: contract for kind, contract in ARTIFACTS.items()
+    }
+    contracts.update(
+        {
+            "matched-baselines": MatchedBaselineReport,
+            "fitted-features": FittedFeatureReport,
+            "quantum-diagnostics": QuantumDiagnosticsReport,
+        }
+    )
+    for kind, contract in contracts.items():
         schema = contract.model_json_schema()
         schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
         write_json(schema_dir / f"{kind}.json", schema)

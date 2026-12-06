@@ -4,9 +4,14 @@ import numpy as np
 import pytest
 from needlecast_ml.cascade.cost_model import choose_threshold, expected_cost
 from needlecast_ml.cascade.uncertain_band import in_uncertain_band, quantile_band
+from needlecast_ml.classical.baselines import matched_training_rows
 from needlecast_ml.data.leakage import assert_disjoint, assert_fit_on_train
 from needlecast_ml.data.splits import chronological_split
-from needlecast_ml.evaluation.metrics import binary_metrics
+from needlecast_ml.evaluation.metrics import (
+    binary_metrics,
+    frozen_threshold_metrics,
+    select_fpr_threshold,
+)
 from needlecast_ml.evaluation.sample import make_samples, validate_samples, write_schemas
 from needlecast_ml.quantum.kernels import angle_fidelity_kernel
 
@@ -44,6 +49,31 @@ def test_metrics_and_cost():
         ).threshold
         == 0.6
     )
+
+
+def test_frozen_threshold_carries_validation_policy_to_test():
+    threshold = select_fpr_threshold([1, 0, 1, 0], [0.9, 0.8, 0.7, 0.7], 0.5)
+    assert threshold == 0.9
+    test = frozen_threshold_metrics([1, 0, 1, 0], [0.91, 0.99, 0.89, 0.92], threshold)
+    assert test["recall"] == 0.5
+    assert test["false_positive_rate"] == 1.0
+    assert test["alerts"] == 3
+
+    no_alert_threshold = select_fpr_threshold([0, 1], [1.0, 0.5], 0.0)
+    assert no_alert_threshold is None
+    assert frozen_threshold_metrics([0, 1], [0.99, 1.0], no_alert_threshold)["alerts"] == 0
+
+
+def test_matched_training_uses_only_training_ids_and_retains_all_training_frauds():
+    train = np.array([6, 4, 7, 0, 3, 5, 1], dtype=np.intp)
+    labels = np.array([0, 0, 1, 0, 1, 0, 1, 0], dtype=np.uint8)
+    first = matched_training_rows(train, labels, seed=42, budget=5)
+    repeated = matched_training_rows(train, labels, seed=42, budget=5)
+    assert np.array_equal(first, repeated)
+    assert {4, 6}.issubset(first)
+    assert 2 not in first
+    assert len(set(first)) == 5
+    assert np.array_equal(first, train[np.isin(train, first)])
 
 
 def test_band_includes_endpoints():

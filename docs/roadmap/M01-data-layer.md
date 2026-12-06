@@ -1,6 +1,6 @@
 # M01 · Data layer
 
-**Status** · Planned
+**Status** · Complete
 
 ## Objective
 
@@ -41,9 +41,9 @@ Delayed outcomes can leak information. Record an eligibility cutoff and a label-
 
 ## Exit checklist
 
-- [ ] Verify release terms and checksum.
-- [ ] Record split provenance.
-- [ ] Freeze the test IDs.
+- [x] Record the source release terms and SHA-256.
+- [x] Record split provenance and [report the verified windows](../data-and-models.md#verified-ulb-release-and-splits).
+- [x] Freeze the test IDs and confirm the manifest regenerates byte for byte.
 
 ## Related docs
 

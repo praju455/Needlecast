@@ -4,7 +4,7 @@ Hybrid quantum–classical credit card fraud detection
 
 Needlecast is a research project that tests whether a quantum model can improve fraud decisions on transactions a classical model finds difficult to classify. A classical model screens every transaction. A quantum support vector machine (QSVM) re-scores only the cases inside an uncertainty band. A cost-based policy then decides which transactions to flag for review.
 
-**Project stage — Foundation scaffold.** The API and dashboard illustrate the scoring and reporting contracts with deterministic placeholder data. Model training, validated inference, and measured results are planned.
+**Project stage — Offline kernel comparison.** Needlecast has frozen chronological ULB splits and measured classical baselines and a simulated QSVM on matched training samples. The API and dashboard still use deterministic placeholder data. [Model training and results](docs/model-training.md)
 
 ## Quick start
 
@@ -77,9 +77,13 @@ The system is designed to surface cases for analyst review. Its central question
 
 ![Chronological data split showing training-only preprocessing and untouched test prevalence](docs/diagrams/img/D05-temporal-data-splits.svg)
 
+The [ULB preparation guide](docs/data-and-models.md#prepare-the-ulb-benchmark) shows how to reproduce the frozen train, validation, and test splits and lists the verified counts and fraud rates.
+
 Features must be available at decision time. Exclude information derived from later chargebacks, investigation outcomes, or post-transaction balances. Fit preprocessing and any resampling inside training folds. Keep validation and test sets at their original fraud prevalence. Record data access terms and keep raw transactions and credentials outside version control.
 
 Compare **PCA**, **mutual-information feature selection**, and an **autoencoder** on validation. The initial circuit design targets 4–10 ordered features. Scale each feature to a rotation angle in `[0, π]` using training bounds and record how often later inputs exceed those bounds.
+
+The first [ULB reducer sweep](docs/roadmap/M03-feature-reduction.md#matched-ulb-results) selected eight PCA components for the next quantum comparison.
 
 ![Feature reduction and scaling from transaction data to one input angle per qubit](docs/diagrams/img/D07-features-to-qubits.svg)
 
@@ -113,6 +117,8 @@ The **HQNN** is an offline comparison model. It passes features through a classi
 
 ### Quantum diagnostics
 
+The [ULB diagnostics](docs/roadmap/M05-quantum-diagnostics.md#ulb-diagnostics-results) report kernel concentration, label alignment, and compiled overlap circuit costs on a synthetic line target.
+
 | What can go wrong | What to measure |
 | --- | --- |
 | **Kernel concentration** | Inspect similarity matrices, off-diagonal variance, and alignment between similarity and fraud labels. Compare with tuned classical kernels. |
@@ -144,7 +150,7 @@ The scoring trace records the model versions, scores, route, threshold, decision
 | **Expected cost and workload** | How much estimated loss and review effort does each policy produce? |
 | **Latency, memory, and routing** | What does the second stage cost operationally, how much traffic reaches it, and how often does fallback occur? |
 
-The evaluation will report the tradeoff between fraud recall and the share of traffic sent for re-scoring. Model accuracy, speed, and financial benefit remain to be measured.
+The initial ULB results measure classical ranking and alert performance. The planned cascade evaluation will measure the tradeoff between fraud recall and the share of traffic sent for re-scoring, along with latency and estimated cost.
 
 ## API and dashboard
 

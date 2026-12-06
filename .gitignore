@@ -16,4 +16,5 @@ test-results/
 *.tsbuildinfo
 /artifacts/
 /datasets/
+creditcard.csv
 frontend/next-env.d.ts

@@ -27,11 +27,11 @@ Solid green connectors mark the planning path from the scaffold through validate
 | ID | Milestone | Outcome | Dependencies | Size | Status |
 | --- | --- | --- | --- | --- | --- |
 | [M00](M00-foundation.md) | Foundation and scaffold | Run the placeholder app end to end | — | L | Scaffolded (stub) |
-| [M01](M01-data-layer.md) | Data layer | Produce leakage-checked chronological splits | M00 | M | Planned |
-| [M02](M02-classical-baselines.md) | Classical baselines and metrics | Publish matched classical baselines | M01 | L | Planned |
-| [M03](M03-feature-reduction.md) | Feature reduction | Freeze an ordered, versioned angle transform | M01 | M | Planned |
-| [M04](M04-qsvm-core.md) | QSVM core | Train matched and one-class kernel comparisons | M02, M03 | L | Planned |
-| [M05](M05-quantum-diagnostics.md) | Quantum diagnostics | Measure kernel and circuit behavior | M04 | M | Planned |
+| [M01](M01-data-layer.md) | Data layer | Produce leakage-checked chronological splits | M00 | M | Complete |
+| [M02](M02-classical-baselines.md) | Classical baselines and metrics | Publish matched classical baselines | M01 | L | Complete |
+| [M03](M03-feature-reduction.md) | Feature reduction | Freeze an ordered, versioned angle transform | M01, M02 | M | Complete |
+| [M04](M04-qsvm-core.md) | QSVM core | Train matched and one-class kernel comparisons | M02, M03 | L | Complete |
+| [M05](M05-quantum-diagnostics.md) | Quantum diagnostics | Measure kernel and circuit behavior | M04 | M | Complete |
 | [M06](M06-hqnn.md) | Hybrid quantum neural network | Run a matched HQNN comparison | M02, M03 | L | Planned |
 | [M07](M07-cascade-and-cost.md) | Cascade, ensemble, and cost | Freeze a calibrated routed policy | M02, M04 | L | Planned |
 | [M08](M08-serving.md) | Serving | Serve validated versioned runs | M07 | L | Planned |
