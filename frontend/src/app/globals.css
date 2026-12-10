@@ -236,15 +236,10 @@ button:disabled {
   opacity: 0.4;
 }
 
-/* Architectural grid rail & crosshair ticks */
+/* Centered layout container (no vertical side rail lines or corner crosshairs) */
 .nc-rail {
   max-width: 1220px;
   margin-inline: auto;
-  border-inline: 1px solid var(--nc-rule);
-}
-
-.nc-dither-band .nc-rail {
-  border-inline-color: rgba(237, 244, 245, 0.12);
 }
 
 .nc-crosshair-row {
@@ -253,49 +248,7 @@ button:disabled {
 
 .nc-crosshair-tl,
 .nc-crosshair-tr {
-  position: absolute;
-  top: -6px;
-  width: 11px;
-  height: 11px;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.nc-crosshair-tl {
-  left: -6px;
-}
-
-.nc-crosshair-tr {
-  right: -6px;
-}
-
-.nc-crosshair-tl::before,
-.nc-crosshair-tr::before {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--nc-rule-strong);
-}
-
-.nc-crosshair-tl::after,
-.nc-crosshair-tr::after {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--nc-rule-strong);
-}
-
-.nc-dither-band .nc-crosshair-tl::before,
-.nc-dither-band .nc-crosshair-tl::after,
-.nc-dither-band .nc-crosshair-tr::before,
-.nc-dither-band .nc-crosshair-tr::after {
-  background: rgba(237, 244, 245, 0.38);
+  display: none;
 }
 
 /* Signature corner registration squares on buttons */
