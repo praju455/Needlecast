@@ -1,33 +1,43 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
-import { EvidenceSource } from "@/components/common/evidence-source";
-import { Navigation, ThemeToggle } from "@/components/layout/navigation";
-
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Needlecast", template: "%s | Needlecast" },
-  description: "Hybrid fraud-detection research workspace",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000"),
+  title: {
+    default: "Needlecast — Hybrid Classical and Quantum Fraud Detection",
+    template: "%s | Needlecast",
+  },
+  description:
+    "Give uncertain transactions a second opinion. Needlecast screens transactions with XGBoost and selectively re-scores borderline cases with a simulated QSVM.",
+  openGraph: {
+    type: "website",
+    siteName: "Needlecast",
+    title: "Needlecast — Hybrid Classical and Quantum Fraud Detection",
+    description:
+      "Honest, measured benchmark of selective quantum re-scoring on the ULB credit card fraud dataset.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Needlecast — Hybrid Classical and Quantum Fraud Detection",
+    description:
+      "XGBoost screens every transaction; a QSVM simulator re-scores the uncertainty band under a bounded cost policy.",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>
-        <a className="skip" href="#workspace-content">Skip to content</a>
-        <header className="topbar">
-          <Link className="brand" href="/"><span className="mark" aria-hidden="true">N</span>Needlecast</Link>
-          <ThemeToggle />
-        </header>
-        <div className="workspace">
-          <Navigation />
-          <main id="workspace-content" tabIndex={-1}>
-            <EvidenceSource>{children}</EvidenceSource>
-            <footer>Needlecast <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span></footer>
-          </main>
-        </div>
-      </body>
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-canvas text-ink antialiased">{children}</body>
     </html>
   );
 }
