@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DataTable } from "@/components/charts/charts";
 import type { ScoreResponse } from "@/lib/api";
 import { percent } from "@/lib/format";
@@ -23,6 +24,10 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
         <div><dt>Bundle</dt><dd>{result.bundle_id}</dd></div>
         <div><dt>Route</dt><dd>{routes[result.route]}</dd></div>
       </dl>
+      {result.route === "quantum_rescored" && result.classical_decision && <div className="notice notice-live">
+        <strong>{result.classical_decision === result.decision ? "Review recommendation stayed the same" : "Review recommendation changed"}</strong>
+        <span>XGBoost alone would {result.classical_decision === "review" ? "send to review" : "clear"} this case.</span>
+      </div>}
       {reason && <p className="run-guidance">{reason} Applied the classical threshold.</p>}
       <ol className="trace">
         {result.stages.map(stage => (
@@ -34,6 +39,9 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
           </li>
         ))}
       </ol>
+      {result.mode === "live" && result.route === "quantum_rescored" && <p className="run-guidance">
+        <Link href="/diagnostics" className="underline">Inspect the QSVM circuit diagnostics</Link>
+      </p>}
       {result.mode === "live" && <>
         <h2>Classical feature contributions</h2>
         {result.evidence?.shap?.length ? <>

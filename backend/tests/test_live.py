@@ -208,6 +208,7 @@ def test_real_bundle_activation_and_timeout(database, tmp_path, monkeypatch):
             assert bypass["bundle_id"] == classical.reference.id
             assert bypass["route"] == "classical_only"
             assert fallback["decision"] == bypass["decision"]
+            assert scored.json()["classical_decision"] == bypass["decision"]
             assert fallback["final_score"] == bypass["final_score"]
     finally:
         engine.dispose()

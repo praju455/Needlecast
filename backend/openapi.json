@@ -1798,6 +1798,21 @@
           "classical": {
             "$ref": "#/components/schemas/ScoredModel"
           },
+          "classical_decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clear",
+                  "review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classical Decision"
+          },
           "decision": {
             "enum": [
               "clear",

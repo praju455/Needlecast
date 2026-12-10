@@ -4,13 +4,15 @@ import { createContext, useContext, useState, type FormEvent, type ReactNode } f
 import useSWR from "swr";
 
 import { PlaceholderBanner } from "@/components/common/placeholder-banner";
-import { readEvidence } from "@/lib/api";
+import { readActiveRun, readEvidence } from "@/lib/api";
 
 type Mode = "stub" | "live";
 const Workspace = createContext<{ mode: Mode; runId: string }>({ mode: "stub", runId: "active" });
 
 export function EvidenceSource({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<Mode>("stub");
+  const [modeChoice, setMode] = useState<Mode>();
+  const { data: activeRun } = useSWR("active-score-run", readActiveRun, { shouldRetryOnError: false });
+  const mode = modeChoice ?? (activeRun ? "live" : "stub");
   const [runId, setRunId] = useState("active");
   const [runInput, setRunInput] = useState("active");
 

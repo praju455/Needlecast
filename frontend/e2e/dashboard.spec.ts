@@ -66,7 +66,8 @@ test.describe("published run", () => {
   test("shows the active bundle, TreeSHAP evidence, and typed fallback", async ({ page }) => {
     await page.goto("/scoring");
     await page.getByRole("combobox", { name: "Data source", exact: true }).selectOption("live");
-    await page.getByRole("button", { name: "Use synthetic example" }).click();
+    const synthetic = Object.fromEntries(Array.from({ length: 28 }, (_, index) => [`V${index + 1}`, 0]));
+    await page.getByLabel("Transaction features as JSON").fill(JSON.stringify({ ...synthetic, Amount: 42.5 }));
     const response = page.waitForResponse(url => url.url().endsWith("/api/score"));
     await page.getByRole("button", { name: "Score transaction" }).click();
     const scored = await (await response).json();

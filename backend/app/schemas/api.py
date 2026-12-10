@@ -7,6 +7,7 @@ from pydantic import Field
 
 Mode = Literal["stub", "live"]
 FallbackReason = Literal["quantum_timeout", "quantum_unavailable"]
+ReviewDecision = Literal["clear", "review"]
 
 
 class ModeEnvelope(Record):
@@ -81,7 +82,8 @@ class ScoreResponse(ModeEnvelope):
     quantum: ScoredModel | None
     final_score: Probability
     threshold: Probability | None
-    decision: Literal["clear", "review"]
+    decision: ReviewDecision
+    classical_decision: ReviewDecision | None = None
     route: Literal["classical_only", "quantum_rescored", "classical_fallback"]
     fallback_reason: FallbackReason | None = None
     evidence: Evidence = Field(default_factory=Evidence)

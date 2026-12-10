@@ -130,6 +130,7 @@ function Comparison({ data }: { data: RunEvidence }) {
 
 function Diagnostics({ data }: { data: RunEvidence }) {
   const [topic, setTopic] = useState("Circuits");
+  const angleOverlap = data.circuits.find(row => row.name === "angle" && row.depth === 2);
   return <>
     <fieldset className="section-card actions">
       <legend>Diagnostic view</legend>
@@ -142,6 +143,17 @@ function Diagnostics({ data }: { data: RunEvidence }) {
       <h2>Circuit register</h2>
       <Table label="Circuit counts" headers={["Map", "Qubits", "Raw depth", "Transpiled depth", "Two-qubit gates"]}
         rows={data.circuits.map(row => [row.name, row.width, row.depth, row.transpiled_depth, row.two_qubit_gates])} />
+      {angleOverlap && <figure className="run-guidance">
+        <figcaption><strong>Angle-map overlap circuit</strong> · {angleOverlap.width} qubits, {2 * angleOverlap.width} raw gates</figcaption>
+        <p className="muted">Each wire encodes one reduced feature, then applies the inverse rotation for a support example.</p>
+        <ol className="circuit-wires" aria-label="Qubit wires and their Y rotations">
+          {Array.from({ length: angleOverlap.width }, (_, wire) => <li key={wire}>
+            <span>q{wire}</span><span className="circuit-wire" />
+            <span className="circuit-gate">R<sub>Y</sub>(θ<sub>{wire}</sub>)</span><span className="circuit-wire" />
+            <span className="circuit-gate">R<sub>Y</sub>(−φ<sub>{wire}</sub>)</span><span className="circuit-wire" />
+          </li>)}
+        </ol>
+      </figure>}
     </Card> : <ResourceState empty emptyMessage="No compatible circuit report is available." />)}
     {topic === "Kernel" && (data.kernel ? <>
       <HeatmapChart matrix={data.kernel.matrix} tableSize={data.kernel.matrix.length}

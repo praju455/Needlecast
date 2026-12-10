@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PlaceholderBanner } from "@/components/common/placeholder-banner";
 import { ScoreTrace } from "@/components/scoring/trace";
+import { parseTransactions } from "@/components/scoring/transaction-csv";
 import { readApi, score, type ScoreResponse } from "@/lib/api";
 
 afterEach(() => {
@@ -83,4 +84,17 @@ describe("published scoring trace", () => {
     expect(screen.getByRole("heading", { name: "Nearest QSVM support matches" })).toBeTruthy();
     expect(screen.getByRole("cell", { name: "90%" })).toBeTruthy();
   });
+
+  it("explains when the second score changes the review recommendation", () => {
+    render(<ScoreTrace result={{ ...scoreResult, route: "quantum_rescored", fallback_reason: null, classical_decision: "clear" }} />);
+    expect(screen.getByText("Review recommendation changed")).toBeTruthy();
+    expect(screen.getByText("XGBoost alone would clear this case.")).toBeTruthy();
+  });
+});
+
+it("accepts quoted CSV fields and rejects invalid inputs before scoring", () => {
+  expect(parseTransactions('\uFEFF"Class","Amount","V1"\r\n"1","42.5","-1e-3"\r\n', ["V1", "Amount"])).toEqual([
+    { line: 2, transaction: { V1: -0.001, Amount: 42.5 } },
+  ]);
+  expect(() => parseTransactions("V1,Amount\n0,\n", ["V1", "Amount"])).toThrow("Line 2 has an invalid Amount value.");
 });
