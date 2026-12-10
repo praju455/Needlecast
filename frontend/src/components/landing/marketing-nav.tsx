@@ -20,14 +20,14 @@ export function MarketingNav() {
   const githubUrl = process.env.NEXT_PUBLIC_GITHUB_URL?.trim();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--nc-landing-rule)] bg-[color-mix(in_srgb,var(--nc-landing-bg)_92%,transparent)] text-ink backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05080b]/88 text-[#edf4f5] backdrop-blur-md">
       <div className="mx-auto flex h-15 max-w-[1220px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-ink no-underline"
+            className="inline-flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-[#edf4f5] no-underline"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[var(--nc-wash-border)] bg-wash text-accent">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[#2dd4bf]/40 bg-[#2dd4bf]/12 text-[#2dd4bf]">
               <NeedlecastMark className="h-5 w-5" />
             </span>
             <span>Needlecast</span>
@@ -38,7 +38,7 @@ export function MarketingNav() {
               <a
                 key={item.href}
                 href={item.href}
-                className="text-[13px] text-muted no-underline transition-colors hover:text-ink"
+                className="text-[13px] text-[#9eb4bc] no-underline transition-colors hover:text-[#edf4f5]"
               >
                 {item.label}
               </a>
@@ -48,7 +48,7 @@ export function MarketingNav() {
                 href={githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[13px] text-muted no-underline transition-colors hover:text-ink"
+                className="inline-flex items-center gap-1 text-[13px] text-[#9eb4bc] no-underline transition-colors hover:text-[#edf4f5]"
               >
                 <span>GitHub</span>
                 <ArrowUpRightIcon className="h-3.5 w-3.5" />
@@ -58,10 +58,10 @@ export function MarketingNav() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <ThemeToggle />
+          <ThemeToggle inverted />
           <ButtonLink
             href="/overview"
-            variant="primary"
+            variant="heroLight"
             size="sm"
             ticks
             className="hidden sm:inline-flex h-9 px-3.5 text-xs font-semibold"
@@ -73,7 +73,7 @@ export function MarketingNav() {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] text-ink md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-white/15 bg-white/5 text-[#edf4f5] md:hidden"
           >
             <MenuIcon className="h-4 w-4" />
           </button>

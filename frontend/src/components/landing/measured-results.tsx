@@ -30,8 +30,10 @@ export function MeasuredResultsSection({
 
   return (
     <>
-      <section id="results" className="border-b border-[var(--nc-landing-rule)]">
-        <div className="nc-rail px-4 py-14 sm:px-8">
+      <section id="results" className="border-b border-rule bg-canvas">
+        <div className="nc-rail nc-crosshair-row px-4 py-14 sm:px-8">
+          <span className="nc-crosshair-tl" aria-hidden="true" />
+          <span className="nc-crosshair-tr" aria-hidden="true" />
 
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
@@ -41,7 +43,7 @@ export function MeasuredResultsSection({
               </h2>
             </div>
             {evidence && (
-              <div className="font-mono text-xs text-muted border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] px-3 py-1.5 rounded-xs">
+              <div className="font-mono text-xs text-muted border border-rule bg-surface px-3 py-1.5 rounded-xs">
                 Run ID: <strong className="text-ink">{evidence.run.run_id}</strong> · Seed{" "}
                 <strong className="text-ink">{evidence.run.seed}</strong>
               </div>
@@ -108,13 +110,13 @@ export function MeasuredResultsSection({
               </div>
             </div>
           ) : evidenceLoading ? (
-            <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-6 space-y-3 rounded-xs">
+            <div className="border border-rule bg-surface p-6 space-y-3 rounded-xs">
               <p className="font-mono text-xs text-muted m-0">Results load from the active run…</p>
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-24 w-full" />
             </div>
           ) : (
-            <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-6 rounded-xs space-y-3">
+            <div className="border border-rule bg-surface p-6 rounded-xs space-y-3">
               <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted m-0">
                 Results load from the active run
               </p>
@@ -139,8 +141,10 @@ export function MeasuredResultsSection({
       </section>
 
       {/* Quantum diagnostics preview */}
-      <section ref={diagRef} id="diagnostics-preview" className="border-b border-[var(--nc-landing-rule)]">
-        <div className="nc-rail px-4 py-12 sm:px-8">
+      <section ref={diagRef} id="diagnostics-preview" className="border-b border-rule bg-surface">
+        <div className="nc-rail nc-crosshair-row px-4 py-12 sm:px-8">
+          <span className="nc-crosshair-tl" aria-hidden="true" />
+          <span className="nc-crosshair-tr" aria-hidden="true" />
 
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
@@ -165,7 +169,7 @@ export function MeasuredResultsSection({
               ) : (
                 <Skeleton className="h-[360px] w-full" />
               )}
-              <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-5 rounded-xs flex flex-col justify-between gap-4">
+              <div className="border border-rule bg-elevated p-5 rounded-xs flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <h3 className="font-mono text-sm font-semibold text-ink m-0">
@@ -215,7 +219,7 @@ export function MeasuredResultsSection({
                   <Skeleton className="h-[360px] w-full" />
                 ))}
               {sampleCircuits && (
-                <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-5 rounded-xs">
+                <div className="border border-rule bg-elevated p-5 rounded-xs">
                   <h3 className="font-mono text-sm font-semibold text-ink m-0 mb-2">
                     Placeholder circuit register
                   </h3>
@@ -248,7 +252,7 @@ export function MeasuredResultsSection({
               )}
             </div>
           ) : (
-            <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-6 rounded-xs font-mono text-xs text-muted">
+            <div className="border border-rule bg-elevated p-6 rounded-xs font-mono text-xs text-muted">
               Kernel heatmaps and circuit diagnostics load from the active run or sample artifacts
               when the API is running.
             </div>

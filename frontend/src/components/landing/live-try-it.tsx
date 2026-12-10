@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TransactionCard } from "@/components/brand/transaction-card";
-import { demoAmount, demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
+import { demoCases } from "@/components/scoring/demo-cases";
 import { Button } from "@/components/ui/button";
 import { score, type PublishedRun, type ScoreResponse } from "@/lib/api";
 
@@ -13,47 +13,36 @@ export function LiveTryItSection({
   apiReachable: boolean;
   activeRun: PublishedRun | undefined;
 }) {
-  const [trace, setTrace] = useState<{ result: ScoreResponse; label: string; amount?: number }>();
+  const [result, setResult] = useState<ScoreResponse | null>(null);
+  const [selectedLabel, setSelectedLabel] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const result = trace?.result;
-  const hybridDemo = activeRun?.quantum_routing_enabled && activeRun.policy_id === demoPolicyId;
-  const sampleCases = [
-    { label: "Score sample classical case", amount: 2 },
-    { label: "Score sample borderline case", amount: 0.54 },
-  ];
-  const cases = activeRun
-    ? hybridDemo ? demoCases : [{ label: "Score a synthetic transaction" }]
-    : sampleCases;
 
   async function runDemo(index: number) {
     if (!apiReachable) return;
-    const { label } = cases[index];
+    const demo = demoCases[index];
     setBusy(true);
     setError(null);
-    setTrace(undefined);
+    setSelectedLabel(demo.label);
     try {
       if (activeRun) {
-        const transaction = hybridDemo
-          ? demoTransaction(demoCases[index].features)
-          : Object.fromEntries(
-              activeRun.feature_names.map((name) => [name, name === "Amount" ? demoAmount : 0]),
-            );
+        const features = Object.fromEntries(
+          demo.features.map((value, idx) => [`V${idx + 1}`, value]),
+        );
         const res = await score({
           feature_schema_id: activeRun.feature_schema_id,
-          transaction,
+          transaction: { ...features, Amount: 42.5 },
           explain: false,
           mode: "live",
         });
-        setTrace({ result: res, label });
+        setResult(res);
       } else {
-        const { amount } = sampleCases[index];
         const res = await score({
           feature_schema_id: "sample-v1",
-          transaction: { amount },
+          transaction: { amount: index === 0 ? 5 : 42.5 },
           mode: "stub",
         });
-        setTrace({ result: res, label, amount });
+        setResult(res);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not complete scoring request.");
@@ -63,8 +52,10 @@ export function LiveTryItSection({
   }
 
   return (
-    <section id="try-it" className="border-b border-[var(--nc-landing-rule)]">
-      <div className="nc-rail px-4 py-12 sm:px-8">
+    <section id="try-it" className="border-b border-rule bg-surface">
+      <div className="nc-rail nc-crosshair-row px-4 py-12 sm:px-8">
+        <span className="nc-crosshair-tl" aria-hidden="true" />
+        <span className="nc-crosshair-tr" aria-hidden="true" />
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center">
           <div>
@@ -82,10 +73,10 @@ export function LiveTryItSection({
 
             {apiReachable ? (
               <div className="mt-5 flex flex-wrap gap-2.5">
-                {cases.map((example, idx) => (
+                {demoCases.map((example, idx) => (
                   <Button
                     key={example.label}
-                    variant={cases.length === 1 || idx === 1 ? "primary" : "secondary"}
+                    variant={idx === 1 ? "primary" : "secondary"}
                     size="md"
                     ticks={idx === 1}
                     disabled={busy}
@@ -109,11 +100,11 @@ export function LiveTryItSection({
           </div>
 
           <div>
-            {result && trace ? (
+            {result ? (
               <TransactionCard
-                title={trace.label}
-                cardLast4={trace.label.includes("borderline") ? "9047" : "4821"}
-                amountInr={trace.amount}
+                title={selectedLabel || "Scored transaction"}
+                cardLast4={selectedLabel.includes("borderline") ? "9047" : "4821"}
+                amountInr={42.5}
                 merchantCategory={result.mode === "live" ? "Live demo vector" : "Sample stub trace"}
                 timestamp={result.mode === "live" ? "Live scoring response" : "Sample response"}
                 classicalScore={result.classical.score}
@@ -122,7 +113,7 @@ export function LiveTryItSection({
                     ? "Inside band"
                     : result.route === "classical_fallback"
                       ? "Fallback path"
-                      : "QSVM skipped"
+                      : "Outside band"
                 }
                 quantumScore={result.quantum?.score ?? null}
                 quantumStatus={
@@ -147,7 +138,7 @@ export function LiveTryItSection({
                 compact
               />
             ) : (
-              <div className="border border-dashed border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-8 text-center rounded-xs">
+              <div className="border border-dashed border-rule-strong bg-elevated p-8 text-center rounded-xs">
                 <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted m-0">
                   {apiReachable
                     ? "Select a demo case to inspect its live transaction card and route trace."

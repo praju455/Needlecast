@@ -36,23 +36,26 @@ export function HowItWorksSection() {
   const { ref, visible } = useScrollReveal();
 
   return (
-    <section id="how-it-works" className="border-b border-[var(--nc-landing-rule)]">
+    <section id="how-it-works" className="border-b border-rule bg-canvas">
       <div
         ref={ref}
         data-visible={visible}
-        className="nc-rail nc-reveal"
+        className="nc-rail nc-crosshair-row nc-reveal"
       >
-        <div className="border-b border-[var(--nc-landing-rule)] px-4 py-8 sm:px-8">
+        <span className="nc-crosshair-tl" aria-hidden="true" />
+        <span className="nc-crosshair-tr" aria-hidden="true" />
+
+        <div className="border-b border-rule px-4 py-8 sm:px-8">
           <p className="nc-eyebrow text-accent mb-2">02 · How the cascade routes</p>
           <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
             Selective second opinions under a strict latency and cost budget.
           </h2>
         </div>
 
-        {/* 4-column architectural grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 px-4 py-6 sm:px-8 border-b border-[var(--nc-landing-rule)]">
+        {/* 4-column architectural grid matching the reference strip */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule border-b border-rule">
           {steps.map((step) => (
-            <article key={step.code} className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-5 rounded-xs flex flex-col justify-between gap-4">
+            <article key={step.code} className="bg-surface p-6 flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="nc-eyebrow text-accent">Step {step.code}</span>
@@ -61,13 +64,13 @@ export function HowItWorksSection() {
                 <h3 className="font-mono text-sm font-semibold text-ink m-0 mb-2">{step.title}</h3>
                 <p className="text-[13px] leading-relaxed text-muted m-0">{step.body}</p>
               </div>
-              <div className="h-px w-full bg-[var(--nc-landing-rule)]" aria-hidden="true" />
+              <div className="h-px w-full bg-rule" aria-hidden="true" />
             </article>
           ))}
         </div>
 
         {/* Equivalent static list of all 5 card scenarios for screen readers & non-animated browsing */}
-        <div className="px-4 py-8 sm:px-8">
+        <div className="px-4 py-8 sm:px-8 bg-elevated">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
             <h3 className="nc-eyebrow text-muted m-0">
               Illustrative routing scenarios (static reference matching the hero stack)
@@ -80,7 +83,7 @@ export function HowItWorksSection() {
             {LANDING_SCENARIOS.map((item, idx) => (
               <li
                 key={item.id}
-                className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-3.5 rounded-xs flex flex-col justify-between gap-2.5"
+                className="border border-rule bg-surface p-3.5 rounded-xs flex flex-col justify-between gap-2.5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -92,7 +95,7 @@ export function HowItWorksSection() {
                   <div className="font-mono text-xs font-semibold text-ink">{item.title}</div>
                   <p className="mt-1 mb-0 text-xs text-muted leading-snug">{item.summary}</p>
                 </div>
-                <div className="border-t border-[var(--nc-landing-rule)] pt-2 font-mono text-[10.5px] text-subtle tabular-nums">
+                <div className="border-t border-rule pt-2 font-mono text-[10.5px] text-subtle tabular-nums">
                   <div>
                     Classical {percent.format(item.classicalScore)} ·{" "}
                     {item.quantumScore != null ? `QSVM ${percent.format(item.quantumScore)}` : item.quantumStatus}

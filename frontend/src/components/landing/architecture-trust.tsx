@@ -30,8 +30,11 @@ export function ArchitectureAndTrustSection() {
   return (
     <>
       {/* Under the hood */}
-      <section id="under-the-hood" className="border-b border-[var(--nc-landing-rule)]">
-        <div className="nc-rail px-4 py-14 sm:px-8">
+      <section id="under-the-hood" className="border-b border-rule bg-canvas">
+        <div className="nc-rail nc-crosshair-row px-4 py-14 sm:px-8">
+          <span className="nc-crosshair-tl" aria-hidden="true" />
+          <span className="nc-crosshair-tr" aria-hidden="true" />
+
           <p className="nc-eyebrow text-accent mb-2">06 · Under the hood</p>
           <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0 mb-3">
             One validated bundle per scoring request.
@@ -42,19 +45,16 @@ export function ArchitectureAndTrustSection() {
             versioned trace.
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-5">
             {layers.map((layer) => (
-              <div
-                key={layer.stage}
-                className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-4 rounded-xs flex flex-col justify-between gap-4"
-              >
+              <div key={layer.stage} className="bg-surface p-4 flex flex-col justify-between gap-4">
                 <div>
                   <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent">
                     {layer.stage}
                   </div>
                   <div className="mt-1.5 text-sm font-medium text-ink">{layer.detail}</div>
                 </div>
-                <div className="border-t border-[var(--nc-landing-rule)] pt-2 font-mono text-[11px] text-subtle">
+                <div className="border-t border-rule pt-2 font-mono text-[11px] text-subtle">
                   {layer.stack}
                 </div>
               </div>
@@ -64,9 +64,12 @@ export function ArchitectureAndTrustSection() {
       </section>
 
       {/* Trust & limits */}
-      <section id="trust-limits" className="border-b border-[var(--nc-landing-rule)]">
-        <div className="nc-rail px-4 py-14 sm:px-8 grid gap-6 md:grid-cols-2">
-          <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-6 rounded-xs">
+      <section id="trust-limits" className="border-b border-rule bg-surface">
+        <div className="nc-rail nc-crosshair-row grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-rule">
+          <span className="nc-crosshair-tl" aria-hidden="true" />
+          <span className="nc-crosshair-tr" aria-hidden="true" />
+
+          <div className="p-6 sm:p-8">
             <p className="nc-eyebrow text-accent mb-2">07 · Methodology checklist</p>
             <h2 className="font-mono text-xl font-medium text-ink m-0 mb-4">
               Built against leakage and post-hoc tuning.
@@ -81,7 +84,7 @@ export function ArchitectureAndTrustSection() {
             </ul>
           </div>
 
-          <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-6 rounded-xs">
+          <div className="p-6 sm:p-8 bg-elevated">
             <p className="nc-eyebrow text-warn mb-2">Scope & limitations</p>
             <h2 className="font-mono text-xl font-medium text-ink m-0 mb-4">
               What this benchmark does not claim.
@@ -100,22 +103,25 @@ export function ArchitectureAndTrustSection() {
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section className="border-b border-[var(--nc-landing-rule)]">
-        <div className="nc-rail px-4 py-14 sm:px-8 sm:py-16">
+      {/* Closing CTA band mirroring hero dithered gradient */}
+      <section className="nc-dither-band border-b border-rule">
+        <div className="nc-rail nc-crosshair-row px-4 py-14 sm:px-8 sm:py-16">
+          <span className="nc-crosshair-tl" aria-hidden="true" />
+          <span className="nc-crosshair-tr" aria-hidden="true" />
+
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-xl">
-              <p className="nc-eyebrow text-accent mb-2">Explore the workspace</p>
-              <h2 className="font-mono text-2xl sm:text-3xl font-medium text-ink m-0">
+              <p className="nc-eyebrow text-[#5eead4] mb-2">Explore the workspace</p>
+              <h2 className="font-mono text-2xl sm:text-3xl font-medium text-[#f4f9fa] m-0">
                 Inspect every split, trace, and circuit measurement.
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/overview" variant="primary" size="lg" ticks>
+              <ButtonLink href="/overview" variant="heroLight" size="lg" ticks>
                 <span>Open dashboard</span>
                 <ArrowRightIcon className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/scoring" variant="secondary" size="lg" ticks>
+              <ButtonLink href="/scoring" variant="heroDark" size="lg" ticks>
                 <span>Score a transaction</span>
               </ButtonLink>
             </div>
@@ -124,7 +130,7 @@ export function ArchitectureAndTrustSection() {
       </section>
 
       {/* Footer */}
-      <footer className="text-muted">
+      <footer className="bg-surface text-muted">
         <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 font-mono font-semibold text-ink">

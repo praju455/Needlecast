@@ -48,12 +48,6 @@
   --nc-radius-md: 8px;
   --nc-radius-card: 14px;
 
-  --nc-landing-bg: #0c2b28;
-  --nc-landing-card: rgba(6, 20, 19, 0.78);
-  --nc-landing-card-alt: rgba(8, 26, 24, 0.88);
-  --nc-landing-rule: rgba(94, 234, 212, 0.16);
-  --nc-landing-dot: rgba(94, 234, 212, 0.14);
-
   --nc-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nc-duration-fast: 150ms;
   --nc-duration-base: 240ms;
@@ -114,12 +108,6 @@
   --nc-shadow-sm: 0 1px 2px rgba(17, 32, 39, 0.06);
   --nc-shadow-lg: 0 20px 44px rgba(17, 32, 39, 0.14), 0 1px 3px rgba(17, 32, 39, 0.08);
   --nc-glow-accent: 0 0 28px rgba(6, 109, 89, 0.14);
-
-  --nc-landing-bg: #e4f1ec;
-  --nc-landing-card: rgba(255, 255, 255, 0.82);
-  --nc-landing-card-alt: rgba(247, 252, 250, 0.9);
-  --nc-landing-rule: rgba(6, 109, 89, 0.18);
-  --nc-landing-dot: rgba(6, 109, 89, 0.12);
 }
 
 @theme inline {
@@ -213,35 +201,39 @@ button:disabled {
   border-radius: var(--nc-radius-xs);
 }
 
-/* Continuous unified pale-green landing canvas (no section-by-section color shifts) */
-.nc-landing-canvas {
+/* Atmospheric ordered-dither hero & closing band (original Needlecast teal-obsidian canvas) */
+.nc-dither-band {
   position: relative;
-  background-color: var(--nc-landing-bg);
-  background-image: radial-gradient(var(--nc-landing-dot) 1px, transparent 1px);
+  overflow: hidden;
+  background-color: #05080b;
+  color: #eef5f6;
+  background-image:
+    radial-gradient(ellipse 90% 70% at 62% 24%, rgba(16, 130, 112, 0.34), transparent 68%),
+    radial-gradient(ellipse 75% 60% at 24% 82%, rgba(20, 184, 166, 0.24), transparent 65%),
+    linear-gradient(180deg, #04070a 0%, #07191d 52%, #0b3936 86%, #13685d 100%);
+}
+
+.nc-dither-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(237, 244, 245, 0.22) 1px, transparent 1px);
   background-size: 4px 4px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.52) 68%, rgba(0, 0, 0, 0.85) 100%);
+  opacity: 0.55;
 }
 
-.nc-landing-canvas .section-card {
-  background: var(--nc-landing-card);
-  border-color: var(--nc-landing-rule);
-}
-
-.nc-landing-canvas .table-scroll {
-  border-color: var(--nc-landing-rule);
-  background: var(--nc-landing-card);
-}
-
-.nc-landing-canvas thead th {
-  background: var(--nc-landing-card-alt);
-  border-bottom-color: var(--nc-landing-rule);
-}
-
-.nc-landing-canvas tbody td {
-  border-bottom-color: var(--nc-landing-rule);
-}
-
-.nc-landing-canvas tbody tr:hover {
-  background: var(--nc-landing-card-alt);
+.nc-dither-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(45, 212, 191, 0.26) 1px, transparent 1px);
+  background-size: 8px 8px;
+  background-position: 2px 2px;
+  mask-image: linear-gradient(180deg, transparent 25%, rgba(0, 0, 0, 0.65) 100%);
+  opacity: 0.4;
 }
 
 /* Centered layout container (no vertical side rail lines or corner crosshairs) */
