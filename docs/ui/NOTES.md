@@ -1,0 +1,8 @@
+# UI Implementation Notes & Out-of-Scope Observations
+
+Items discovered during the landing page and unified workspace build that sit outside the permitted `frontend/**`, `docs/ui/**`, and `docs/16-frontend.md` ownership boundaries:
+
+1. **Next.js rewrite scope for `/health` (`frontend/next.config.ts`)**: `next.config.ts` rewrites only `/api/:path*` to `BACKEND_URL`. Calling `/health` directly from the browser produces a `404` against Next.js, so the landing page checks API availability via `/api/datasets` and `/api/runs/active`. Adding a `/api/health` alias on the backend (or extending `rewrites()` in a separate configuration change) would allow direct health probes from the client.
+2. **Server-side batch scoring endpoint (`backend/app/routers/score.py`)**: Batch CSV scoring in `frontend/src/components/scoring/batch.tsx` submits sequential `POST /api/score` requests (capped at 100 rows client-side). A dedicated bulk endpoint would reduce HTTP round-trip overhead for larger analyst queues.
+3. **Active release bundle default policy (`artifacts/release-candidate-v0.1.0`)**: The currently active live bundle (`ulb-classical`) serves with `quantum_routing_enabled: false` (XGBoost-only). On the landing page hero, clicking `"Run this on the live model"` on the Borderline card exercises the live `/api/score` endpoint cleanly and faithfully reports `classical_only` until a QSVM-enabled bundle is activated on the server.
+4. **Repository root `README.md` Quick start**: `README.md` still refers generally to opening the dashboard on `http://127.0.0.1:3000`; now `/` serves the public landing page and `/overview` hosts the workspace overview.

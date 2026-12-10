@@ -235,6 +235,16 @@ Each cell shows **TN / FP / FN / TP** at the frozen threshold.
 | XGBoost alone | 56,880 / 7 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,881 / 6 / 19 / 56 |
 | Validation-selected policy | 56,879 / 8 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,880 / 7 / 19 / 56 |
 
+### Equal review workload replay
+
+The replay used each seed's frozen XGBoost alert count as the review budget. It ranked the same test transactions by hybrid score and took exactly that many alerts, breaking score ties by frozen test order. Each seed allowed 62 or 63 reviews. Both policies selected the same 56 fraud cases in each seed, with zero frauds added to or removed from review. The replay uses the same held-out labels as the original ULB evaluation and leaves the serving thresholds unchanged.
+
+```bash
+PYTHONPATH=.:ml/src python scripts/compare_ulb_review_workload.py \
+  datasets/creditcard.csv artifacts/ulb-2013-kaggle-v3-splits.json \
+  artifacts/release-candidate-v0.1.0
+```
+
 ### Validation-selected routing and score blends
 
 This follow-up reuses the five saved M07 XGBoost and QSVM pairs. We tested five distinct score bands per seed by shifting the band around or below the XGBoost cutoff. Each candidate routed at most 1% of the validation rows. We also tested an additive adjustment to the XGBoost log odds based on the second-stage margin. The adjustment centers that margin on the routed validation median and divides by the interquartile range. Five weights control how much the second opinion changes the score. The classical RBF-SVM control used the same 2,000 training rows, eight fitted PCA inputs, and test routing band as the joint QSVM challenger.
