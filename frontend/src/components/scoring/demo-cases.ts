@@ -1,5 +1,13 @@
 // These generated inputs were checked against the frozen seed-42 ULB hybrid policy.
 export const demoPolicyId = "0c9ab7fffd9459dd5f104817a394db5a20380e48e15de0f43f4f6df10610b648";
+export const demoAmount = 42.5;
+
+export function demoTransaction(features: number[]) {
+  return {
+    ...Object.fromEntries(features.map((value, index) => [`V${index + 1}`, value])),
+    Amount: demoAmount,
+  };
+}
 
 export const demoCases = [
   { label: "Score XGBoost-only case", features: Array<number>(28).fill(0) },
