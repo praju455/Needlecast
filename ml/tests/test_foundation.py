@@ -11,6 +11,7 @@ from needlecast_ml.evaluation.metrics import (
     binary_metrics,
     frozen_threshold_metrics,
     select_fpr_threshold,
+    top_review_mask,
 )
 from needlecast_ml.evaluation.sample import make_samples, validate_samples, write_schemas
 from needlecast_ml.quantum.kernels import angle_fidelity_kernel
@@ -62,6 +63,11 @@ def test_frozen_threshold_carries_validation_policy_to_test():
     no_alert_threshold = select_fpr_threshold([0, 1], [1.0, 0.5], 0.0)
     assert no_alert_threshold is None
     assert frozen_threshold_metrics([0, 1], [0.99, 1.0], no_alert_threshold)["alerts"] == 0
+
+
+def test_fixed_review_workload_uses_input_order_for_ties():
+    assert top_review_mask([0.7, 0.8, 0.7, 0.1], 2).tolist() == [True, True, False, False]
+    assert top_review_mask([0.7, 0.8], 0).tolist() == [False, False]
 
 
 def test_matched_training_uses_only_training_ids_and_retains_all_training_frauds():
