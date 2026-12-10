@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink">
+    <div className="nc-landing-canvas min-h-screen flex flex-col text-ink">
       <a className="skip" href="#landing-content">
         Skip to content
       </a>

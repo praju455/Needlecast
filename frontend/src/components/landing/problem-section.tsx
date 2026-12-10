@@ -6,10 +6,8 @@ const FRAUD_INDICES = new Set([214, 742]);
 
 export function ProblemSection() {
   return (
-    <section id="problem" className="border-b border-rule bg-surface">
-      <div className="nc-rail nc-crosshair-row px-4 py-14 sm:px-8 sm:py-16">
-        <span className="nc-crosshair-tl" aria-hidden="true" />
-        <span className="nc-crosshair-tr" aria-hidden="true" />
+    <section id="problem" className="border-b border-[var(--nc-landing-rule)]">
+      <div className="nc-rail px-4 py-14 sm:px-8 sm:py-16">
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center">
           <div>
@@ -35,8 +33,8 @@ export function ProblemSection() {
               expected review cost across chronological windows.
             </p>
 
-            <dl className="mt-6 grid grid-cols-3 gap-px border border-rule bg-rule">
-              <div className="bg-elevated p-3.5">
+            <dl className="mt-6 grid grid-cols-3 gap-px border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-rule)]">
+              <div className="bg-[var(--nc-landing-card)] p-3.5">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Transactions
                 </dt>
@@ -44,7 +42,7 @@ export function ProblemSection() {
                   284,807
                 </dd>
               </div>
-              <div className="bg-elevated p-3.5">
+              <div className="bg-[var(--nc-landing-card)] p-3.5">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Fraud cases
                 </dt>
@@ -52,7 +50,7 @@ export function ProblemSection() {
                   492
                 </dd>
               </div>
-              <div className="bg-elevated p-3.5">
+              <div className="bg-[var(--nc-landing-card)] p-3.5">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Prevalence
                 </dt>
@@ -63,7 +61,7 @@ export function ProblemSection() {
             </dl>
           </div>
 
-          <div className="border border-rule bg-canvas p-4 sm:p-5 rounded-xs">
+          <div className="border border-[var(--nc-landing-rule)] bg-[var(--nc-landing-card)] p-4 sm:p-5 rounded-xs">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted">
               <span>1,000-cell stream density (~0.172% fraud)</span>
               <span className="inline-flex items-center gap-3">
