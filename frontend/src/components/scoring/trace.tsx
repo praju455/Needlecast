@@ -33,7 +33,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono text-base font-semibold text-ink m-0">Scoring trace</h2>
+        <h2 className="font-sans text-lg font-bold tracking-[-0.035em] text-ink m-0">Scoring trace</h2>
         <Badge tone={result.decision === "review" ? "danger" : "ok"}>
           {result.decision === "review" ? "Send to review" : "Clear"}
         </Badge>
@@ -43,7 +43,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
       <TransactionCard
         title={result.mode === "live" ? "Live scoring trace" : "Sample scoring trace"}
         cardLast4={result.request_id ? result.request_id.slice(-4).toUpperCase() : "0001"}
-        cardholder="SYNTHETIC TRACE PAYLOAD"
+        cardholder={result.mode === "live" ? "LIVE SCORING REQUEST" : "SYNTHETIC TRACE PAYLOAD"}
         merchantCategory={result.mode === "live" ? "Published bundle evaluation" : "Sample stub mode"}
         timestamp={result.request_id ? `Req ${result.request_id.slice(0, 10)}` : "Sample request"}
         classicalScore={classicalScore}
@@ -52,7 +52,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
             ? "Inside band"
             : route === "classical_fallback"
               ? "Fallback path"
-              : "Outside band"
+              : "QSVM skipped"
         }
         quantumScore={quantumScore}
         quantumStatus={
@@ -110,7 +110,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
 
         {/* Score axis */}
         <div className="pt-2 border-t border-rule">
-          <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted mb-2">
             <span>Score axis (0% – 100%)</span>
             <span className="flex flex-wrap gap-3 normal-case tracking-normal">
               <span>● Classical {percent.format(classicalScore)}</span>
@@ -204,7 +204,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
       {result.mode === "live" && (
         <div className="space-y-4 border-t border-rule pt-4">
           <div>
-            <h2 className="font-mono text-sm font-semibold text-ink m-0 mb-1">
+            <h2 className="font-sans text-base font-bold tracking-[-0.03em] text-ink m-0 mb-1">
               Classical feature contributions
             </h2>
             {result.evidence?.shap?.length ? (
@@ -229,7 +229,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
 
           {supportingMatches.length > 0 && (
             <div>
-              <h2 className="font-mono text-sm font-semibold text-ink m-0 mb-1">
+              <h2 className="font-sans text-base font-bold tracking-[-0.03em] text-ink m-0 mb-1">
                 Nearest QSVM support matches
               </h2>
               <p className="muted text-xs mb-2">

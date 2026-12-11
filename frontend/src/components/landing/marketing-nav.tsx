@@ -25,7 +25,7 @@ export function MarketingNav() {
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-[#edf4f5] no-underline"
+            className="inline-flex items-center gap-2 font-sans text-[20px] font-black tracking-[-0.06em] text-[#edf4f5] no-underline"
           >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[#2dd4bf]/40 bg-[#2dd4bf]/12 text-[#2dd4bf]">
               <NeedlecastMark className="h-5 w-5" />

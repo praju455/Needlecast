@@ -38,7 +38,7 @@ export function MeasuredResultsSection({
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <p className="nc-eyebrow text-accent mb-2">04 · Measured results</p>
-              <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0">
                 Held-out test window comparison.
               </h2>
             </div>
@@ -149,7 +149,7 @@ export function MeasuredResultsSection({
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <p className="nc-eyebrow text-accent mb-2">05 · Quantum diagnostics preview</p>
-              <h2 className="font-mono text-2xl font-medium tracking-tight text-ink m-0">
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0">
                 Kernel geometry and circuit depth from artifacts.
               </h2>
             </div>
@@ -172,7 +172,7 @@ export function MeasuredResultsSection({
               <div className="border border-rule bg-elevated p-5 rounded-xs flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <h3 className="font-mono text-sm font-semibold text-ink m-0">
+                    <h3 className="font-sans text-[17px] font-bold leading-[1.15] tracking-[-0.035em] text-ink m-0">
                       Compiled circuit register
                     </h3>
                     <ModelBadge family="quantum" label="QSVM Simulator" />
@@ -220,7 +220,7 @@ export function MeasuredResultsSection({
                 ))}
               {sampleCircuits && (
                 <div className="border border-rule bg-elevated p-5 rounded-xs">
-                  <h3 className="font-mono text-sm font-semibold text-ink m-0 mb-2">
+                  <h3 className="font-sans text-[17px] font-bold leading-[1.15] tracking-[-0.035em] text-ink m-0 mb-2">
                     Placeholder circuit register
                   </h3>
                   <p className="text-sm text-muted mb-4">

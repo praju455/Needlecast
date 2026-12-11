@@ -12,7 +12,7 @@ export default function NotFound() {
           <NeedlecastMark className="h-7 w-7" />
           <span className="nc-eyebrow">404 · Route unavailable</span>
         </div>
-        <h1 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink mb-3">
+        <h1 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink mb-3">
           This route does not exist.
         </h1>
         <p className="text-muted mb-8 max-w-lg">

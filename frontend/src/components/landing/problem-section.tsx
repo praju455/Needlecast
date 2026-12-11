@@ -14,7 +14,7 @@ export function ProblemSection() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center">
           <div>
             <p className="nc-eyebrow text-accent mb-3">01 · The class-imbalance problem</p>
-            <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
+            <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0">
               99.83% accuracy can still catch zero frauds.
             </h2>
             <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-muted">
@@ -40,7 +40,7 @@ export function ProblemSection() {
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Transactions
                 </dt>
-                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums">
+                <dd className="mt-1 m-0 font-sans text-2xl sm:text-[26px] font-bold tracking-[-0.04em] text-ink tabular-nums">
                   284,807
                 </dd>
               </div>
@@ -48,7 +48,7 @@ export function ProblemSection() {
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Fraud cases
                 </dt>
-                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-semibold text-accent tabular-nums">
+                <dd className="mt-1 m-0 font-sans text-2xl sm:text-[26px] font-bold tracking-[-0.04em] text-accent tabular-nums">
                   492
                 </dd>
               </div>
@@ -56,7 +56,7 @@ export function ProblemSection() {
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Prevalence
                 </dt>
-                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums">
+                <dd className="mt-1 m-0 font-sans text-2xl sm:text-[26px] font-bold tracking-[-0.04em] text-ink tabular-nums">
                   0.172%
                 </dd>
               </div>

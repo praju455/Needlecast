@@ -39,8 +39,8 @@ To ensure model families are never communicated by color alone:
 
 ## 3. Typography
 
-- **Sans**: Self-hosted **Geist** (`geist/font/sans`, SIL Open Font License, loaded locally via `next/font/local`, zero third-party network requests).
-- **Mono**: Self-hosted **Geist Mono** (`geist/font/mono`) for display `h1` headlines, `11px` uppercase tracked section eyebrows (`0.16em`), synthetic PANs, run IDs, bundle IDs, SHA-256 digests, and score tables.
+- **Primary Sans (Display, Headings, Body, and Controls)**: `Arial, Helvetica, sans-serif` (zero external font fetches). Display `h1` and section `h2` headings use medium weight (`500`) with tight Neo-Grotesque negative tracking (`-0.055em` to `-0.06em`) and compact line heights (`0.95`–`1.05`); card `h3` headings use bold weight (`700`) with `-0.035em` tracking; the brand wordmark uses `900` weight (`-0.06em` tracking); body copy uses `16px` (`1.5` line-height).
+- **Mono (Kickers, IDs, Hashes, and Badges)**: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` (`12px` with `0.035em` tracking on `.nc-eyebrow` kickers, synthetic PANs, run IDs, bundle IDs, and SHA-256 digests).
 - **Tabular Numerals**: `font-variant-numeric: tabular-nums` is enforced on all metrics, KPIs, tables, and score readouts.
 
 ## 4. Core Components & Motion

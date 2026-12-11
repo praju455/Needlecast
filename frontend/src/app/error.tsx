@@ -17,7 +17,7 @@ export default function GlobalError({
           <NeedlecastMark className="h-6 w-6" />
           <span className="nc-eyebrow">Workspace render error</span>
         </div>
-        <h1 className="font-mono text-2xl font-medium text-ink mb-3">Something interrupted this view.</h1>
+        <h1 className="font-sans text-3xl font-medium leading-[1.02] tracking-[-0.055em] text-ink mb-3">Something interrupted this view.</h1>
         <p className="text-muted mb-4">{error.message || "An unexpected client error occurred."}</p>
         {error.digest && (
           <p className="font-mono text-xs text-subtle mb-6">Reference ID: {error.digest}</p>

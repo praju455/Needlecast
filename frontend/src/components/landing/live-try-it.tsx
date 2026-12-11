@@ -60,7 +60,7 @@ export function LiveTryItSection({
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center">
           <div>
             <p className="nc-eyebrow text-accent mb-2">03 · Interactive scorer</p>
-            <h2 className="font-mono text-2xl font-medium tracking-tight text-ink m-0">
+            <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0">
               Try a live scoring call.
             </h2>
             <p className="mt-3 text-sm text-muted">

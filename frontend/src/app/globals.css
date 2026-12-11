@@ -129,8 +129,8 @@
   --color-danger: var(--nc-danger);
   --color-info: var(--nc-info);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --radius-xs: var(--nc-radius-xs);
   --radius-sm: var(--nc-radius-sm);
@@ -154,8 +154,9 @@ body {
   background: var(--nc-canvas);
   color: var(--nc-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -270,14 +271,14 @@ button:disabled {
 .nc-tick-bl { bottom: -1px; left: -1px; }
 .nc-tick-br { bottom: -1px; right: -1px; }
 
-/* Architectural eyebrows */
+/* Editorial kickers & indices */
 .nc-eyebrow {
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.45;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* Scroll reveal utility */
@@ -309,10 +310,10 @@ button:disabled {
 }
 
 .page-intro h1 {
-  font-family: var(--font-mono);
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.055em;
   font-weight: 500;
   margin: 0 0 0.45rem;
 }
@@ -335,11 +336,12 @@ button:disabled {
 }
 
 .metric strong {
-  font-family: var(--font-mono);
-  font-size: 1.6rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 1.85rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
 }
 
 .notice {

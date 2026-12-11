@@ -45,7 +45,7 @@ export function buildChartThemeOption(theme: ThemeMode) {
     color: p.series,
     textStyle: {
       color: p.text,
-      fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
+      fontFamily: "Arial, Helvetica, sans-serif",
     },
     tooltip: {
       backgroundColor: p.tooltipBg,

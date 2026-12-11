@@ -22,7 +22,7 @@ Browser calls use the same-origin Next.js rewrite via `BACKEND_URL` (`/api/*`). 
 ## Design system and theming
 
 - **Tokens and themes**: `src/app/globals.css` defines CSS custom properties (`--nc-*`) mapped into Tailwind CSS v4 `@theme inline` for both **dark** (default) and **light** themes. An inline pre-hydration script in `src/app/layout.tsx` sets `data-theme` before first paint to prevent theme flashes.
-- **Typography**: Self-hosted `Geist` (`geist/font/sans`) and `Geist Mono` (`geist/font/mono`) with `tabular-nums` on all numeric metrics and tables.
+- **Typography**: Crisp Neo-Grotesque `Arial, Helvetica, sans-serif` for display headings (`font-weight: 500`, tight negative tracking `-0.055em` to `-0.06em`), bold `h3`s, and `16px` body copy, paired with `ui-monospace, SFMono-Regular, monospace` for kickers, hashes, and `tabular-nums` on all numeric metrics and tables.
 - **UI primitives (`src/components/ui/`)**: Token-themed `Button`, `Badge`, `ModelBadge` (pairing geometric shapes with color), `Card`, `Tabs`, `Table` / `TableScroll`, `Skeleton`, `Sheet`, `Tooltip`, and form controls.
 - **Brand components (`src/components/brand/`)**: Original Needlecast SVG mark (`mark.tsx`), synthetic payment-card trace view (`transaction-card.tsx`), and 3D perspective `CardSwap` hero stack (`card-swap.tsx`) with `Pause/Play`, keyboard promotion, and `prefers-reduced-motion` static stack fallback.
 - **Charts**: ECharts renders through a client-only wrapper (`src/components/charts/charts.tsx`) themed dynamically from `src/lib/chart-theme.ts`. Each chart includes an accessible data table and retains the `UnavailableChart` fallback when chart packages are absent.
