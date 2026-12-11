@@ -7,7 +7,7 @@ import { useEvidenceSource } from "@/components/common/evidence-source";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { BatchReview } from "@/components/scoring/batch";
-import { demoCases, demoPolicyId } from "@/components/scoring/demo-cases";
+import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
 import { ScoreTrace } from "@/components/scoring/trace";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [batch, setBatch] = useState(false);
-  const showDemoCases = active.data?.policy_id === demoPolicyId;
+  const showDemoCases = active.data?.quantum_routing_enabled && active.data.policy_id === demoPolicyId;
 
   async function runScore(input: string) {
     setBusy(true);
@@ -64,7 +64,9 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
           mode,
         });
         setResult(response);
-        if (response.bundle_id !== active.data.run_id) void active.mutate();
+        if (response.bundle_id !== active.data.run_id || response.policy_id !== active.data.policy_id) {
+          void active.mutate();
+        }
       } else {
         setResult(
           await score({
@@ -152,20 +154,17 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
               <fieldset className="section-card run-guidance bg-elevated">
                 <legend className="nc-eyebrow text-accent px-1">Synthetic demo cases</legend>
                 <p className="muted text-xs mt-1 mb-3">
-                  Try a case that bypasses QSVM and a borderline case that receives a second score.
+                  Run either case to populate the input and see its live scoring trace.
                 </p>
                 <div className="actions m-0">
-                  {demoCases.map((example) => (
+                  {demoCases.map((example, index) => (
                     <Button
-                      variant="secondary"
+                      variant={index === 1 ? "primary" : "secondary"}
                       size="sm"
                       key={example.label}
                       disabled={busy}
                       onClick={() => {
-                        const values = Object.fromEntries(
-                          example.features.map((value, index) => [`V${index + 1}`, value]),
-                        );
-                        const input = JSON.stringify({ ...values, Amount: 42.5 }, null, 2);
+                        const input = JSON.stringify(demoTransaction(example.features), null, 2);
                         setTransaction(input);
                         void runScore(input);
                       }}
@@ -177,6 +176,13 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
               </fieldset>
             )}
 
+            {live && !showDemoCases && (
+              <p className="muted text-xs">
+                {active.data?.quantum_routing_enabled
+                  ? "The built-in borderline case is available with the seed 42 hybrid policy."
+                  : "The active policy uses XGBoost for every transaction. The borderline case is available when the seed 42 hybrid policy is active."}
+              </p>
+            )}
             <form onSubmit={submit} className="space-y-4">
               {live ? (
                 <label>

@@ -6,38 +6,39 @@ export const THEME_EVENT = "needlecast-theme-change";
 
 /**
  * Inline script executed before React hydration to set `data-theme` immediately
- * and prevent a flash of the wrong theme. Defaults to dark-first when unset.
+ * and prevent a flash of the wrong theme. Defaults to light (matching the
+ * crisp architectural grid surfaces of quantum.rodyherrera.com).
  */
 export const themeInitScript = `
 (function() {
   try {
     var key = ${JSON.stringify(THEME_STORAGE_KEY)};
     var stored = localStorage.getItem(key);
-    var resolved = "dark";
+    var resolved = "light";
     if (stored === "light" || stored === "dark") {
       resolved = stored;
     } else if (stored === "system") {
-      resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     document.documentElement.dataset.theme = resolved;
-    document.documentElement.dataset.themePreference = stored || "dark";
+    document.documentElement.dataset.themePreference = stored || "light";
   } catch (e) {
-    document.documentElement.dataset.theme = "dark";
+    document.documentElement.dataset.theme = "light";
   }
 })();
 `;
 
 export function readDomTheme(): ThemeMode {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export function applyTheme(preference: ThemePreference): ThemeMode {
   const resolved: ThemeMode =
     preference === "system"
-      ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light"
-        : "dark"
+      ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
       : preference;
 
   if (typeof document !== "undefined") {

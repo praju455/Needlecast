@@ -1,8 +1,13 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { SWRConfig } from "swr";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import ScoringPage from "@/app/(app)/scoring/page";
+import { EvidenceSourceControls, EvidenceSourceProvider } from "@/components/common/evidence-source";
 import { PlaceholderBanner } from "@/components/common/placeholder-banner";
+import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
 import { ScoreTrace } from "@/components/scoring/trace";
+import { parseTransactions } from "@/components/scoring/transaction-csv";
 import { readApi, score, type ScoreResponse } from "@/lib/api";
 
 afterEach(() => {
@@ -83,4 +88,52 @@ describe("published scoring trace", () => {
     expect(screen.getByRole("heading", { name: "Nearest QSVM support matches" })).toBeTruthy();
     expect(screen.getByRole("cell", { name: "90%" })).toBeTruthy();
   });
+
+  it("explains when the second score changes the review recommendation", () => {
+    render(<ScoreTrace result={{ ...scoreResult, route: "quantum_rescored", fallback_reason: null, classical_decision: "clear" }} />);
+    expect(screen.getByText("Review recommendation changed")).toBeTruthy();
+    expect(screen.getByText("XGBoost alone would clear this case.")).toBeTruthy();
+  });
+
+  it("runs the active hybrid demo and loads the same cases into the batch form", async () => {
+    const featureNames = Object.keys(demoTransaction(demoCases[0].features));
+    const fetch = vi.fn((path: string) => Promise.resolve(Response.json(
+      path === "/api/runs/active"
+        ? { run_id: "ulb-hybrid-demo", policy_id: demoPolicyId, quantum_routing_enabled: true,
+          feature_schema_id: "ulb-v1", feature_names: featureNames }
+        : { ...scoreResult, bundle_id: "ulb-hybrid-demo", policy_id: demoPolicyId,
+          route: "quantum_rescored", fallback_reason: null, classical_decision: "clear" },
+    )));
+    vi.stubGlobal("fetch", fetch);
+    render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <EvidenceSourceProvider>
+          <EvidenceSourceControls scoring />
+          <ScoringPage />
+        </EvidenceSourceProvider>
+      </SWRConfig>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Score borderline case" }));
+    expect(await screen.findByText("Review recommendation changed")).toBeTruthy();
+    expect(fetch).toHaveBeenCalledWith("/api/score", expect.objectContaining({
+      body: JSON.stringify({ feature_schema_id: "ulb-v1",
+        transaction: demoTransaction(demoCases[1].features), explain: true, mode: "live" }),
+    }));
+    expect(screen.queryByLabelText("Published run ID")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Batch review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Load demo CSV" }));
+    const csv = screen.getByLabelText<HTMLTextAreaElement>("CSV contents").value;
+    expect(parseTransactions(csv, featureNames).map(({ transaction }) => transaction)).toEqual(
+      demoCases.map(({ features }) => demoTransaction(features)),
+    );
+  });
+});
+
+it("accepts quoted CSV fields and rejects invalid inputs before scoring", () => {
+  expect(parseTransactions('\uFEFF"Class","Amount","V1"\r\n"1","42.5","-1e-3"\r\n', ["V1", "Amount"])).toEqual([
+    { line: 2, transaction: { V1: -0.001, Amount: 42.5 } },
+  ]);
+  expect(() => parseTransactions("V1,Amount\n0,\n", ["V1", "Amount"])).toThrow("Line 2 has an invalid Amount value.");
 });

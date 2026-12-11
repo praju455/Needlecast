@@ -16,7 +16,7 @@ export default function LandingPage() {
   });
   const evidence = useSWR(
     activeRun.data ? ["landing-evidence", activeRun.data.run_id] : null,
-    () => readEvidence("active"),
+    ([, runId]) => readEvidence(runId),
     { shouldRetryOnError: false },
   );
 

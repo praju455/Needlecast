@@ -16,7 +16,7 @@ function subscribeTheme(callback: () => void): () => void {
 }
 
 export function useThemeMode(): ThemeMode {
-  return useSyncExternalStore(subscribeTheme, readDomTheme, () => "dark");
+  return useSyncExternalStore(subscribeTheme, readDomTheme, () => "light");
 }
 
 export function ThemeToggle({

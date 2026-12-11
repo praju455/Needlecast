@@ -20,15 +20,15 @@ export function MarketingNav() {
   const githubUrl = process.env.NEXT_PUBLIC_GITHUB_URL?.trim();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05080b]/88 text-[#edf4f5] backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05060a]/90 text-[#ffffff] backdrop-blur-md">
       <div className="mx-auto flex h-15 max-w-[1220px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-sans text-[20px] font-black tracking-[-0.06em] text-[#edf4f5] no-underline"
+            className="inline-flex items-center gap-2 font-sans text-sm font-semibold tracking-tight text-[#ffffff] no-underline"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[#2dd4bf]/40 bg-[#2dd4bf]/12 text-[#2dd4bf]">
-              <NeedlecastMark className="h-5 w-5" />
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-none border border-white/20 bg-white/8 text-[#ffffff]">
+              <NeedlecastMark className="h-4 w-4" />
             </span>
             <span>Needlecast</span>
           </Link>
@@ -64,7 +64,7 @@ export function MarketingNav() {
             variant="heroLight"
             size="sm"
             ticks
-            className="hidden sm:inline-flex h-9 px-3.5 text-xs font-semibold"
+            className="hidden sm:inline-flex h-9 px-3.5 text-[13px] font-medium"
           >
             <span>Open dashboard</span>
             <ArrowRightIcon className="h-3.5 w-3.5" />

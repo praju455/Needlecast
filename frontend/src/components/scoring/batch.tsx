@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
 import { ScoreTrace } from "@/components/scoring/trace";
 import { maxBatchRows, maxCsvSize, parseTransactions } from "@/components/scoring/transaction-csv";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +62,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
 
   const flagged = results.filter(({ result }) => result.decision === "review");
   const visible = onlyFlagged ? flagged : results;
+  const showDemoBatch = run.quantum_routing_enabled && run.policy_id === demoPolicyId;
 
   return (
     <div className="space-y-4">
@@ -117,6 +119,24 @@ export function BatchReview({ run }: { run: PublishedRun }) {
             <Button variant="primary" ticks disabled={busy || reading} type="submit">
               Score batch
             </Button>
+            {showDemoBatch && (
+              <Button
+                variant="secondary"
+                disabled={busy || reading}
+                type="button"
+                onClick={() => {
+                  const columns = run.feature_names;
+                  const rows = demoCases.map(({ features }) => {
+                    const transaction: Record<string, number> = demoTransaction(features);
+                    return columns.map((name) => transaction[name]).join(",");
+                  });
+                  setError("");
+                  setCsv([columns.join(","), ...rows].join("\n"));
+                }}
+              >
+                Load demo CSV
+              </Button>
+            )}
           </div>
         </form>
         {busy && (

@@ -34,7 +34,7 @@ export default function RoadmapPage() {
             return (
               <li key={id} className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <strong className="font-sans text-sm font-bold tracking-[-0.025em] text-ink">
+                  <strong className="font-mono text-xs font-medium text-ink">
                     {id} · {name}
                   </strong>
                 </div>

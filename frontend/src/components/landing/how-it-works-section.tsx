@@ -47,7 +47,7 @@ export function HowItWorksSection() {
 
         <div className="border-b border-rule px-4 py-8 sm:px-8">
           <p className="nc-eyebrow text-accent mb-2">02 · How the cascade routes</p>
-          <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0">
+          <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
             Selective second opinions under a strict latency and cost budget.
           </h2>
         </div>
@@ -61,8 +61,8 @@ export function HowItWorksSection() {
                   <span className="nc-eyebrow text-accent">Step {step.code}</span>
                   <span className="font-mono text-[10px] text-subtle">{step.routeTag}</span>
                 </div>
-                <h3 className="font-sans text-[17px] font-bold leading-[1.15] tracking-[-0.035em] text-ink m-0 mb-2">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-muted m-0">{step.body}</p>
+                <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-2">{step.title}</h3>
+                <p className="text-[13px] leading-[1.6] text-muted m-0">{step.body}</p>
               </div>
               <div className="h-px w-full bg-rule" aria-hidden="true" />
             </article>
@@ -92,7 +92,7 @@ export function HowItWorksSection() {
                       {item.decision === "review" ? "Review" : "Clear"}
                     </Badge>
                   </div>
-                  <div className="font-sans text-[15px] font-bold leading-[1.15] tracking-[-0.03em] text-ink">{item.title}</div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">{item.title}</div>
                   <p className="mt-1 mb-0 text-xs text-muted leading-snug">{item.summary}</p>
                 </div>
                 <div className="border-t border-rule pt-2 font-mono text-[10.5px] text-subtle tabular-nums">

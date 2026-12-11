@@ -17,36 +17,31 @@ export function Sheet({
   children: ReactNode;
   className?: string;
 }) {
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    panelRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
+    const panel = panelRef.current;
+    if (open && panel && !panel.open) panel.showModal();
+    if (!open && panel?.open) panel.close();
+  }, [open]);
 
   return (
-    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label={title}>
-      <button
-        type="button"
-        aria-label="Close navigation"
-        onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
-      />
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        className={cn(
-          "relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-rule bg-surface p-4 shadow-[var(--nc-shadow-lg)] outline-none",
-          className,
-        )}
-      >
+    <dialog
+      ref={panelRef}
+      aria-label={title}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => {
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+          onClose();
+        }
+      }}
+      className={cn(
+        "fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] border-0 border-r border-rule bg-surface p-0 text-ink shadow-[var(--nc-shadow-lg)] backdrop:bg-black/60 backdrop:backdrop-blur-[2px]",
+        className,
+      )}
+    >
+      <div className="flex min-h-full flex-col p-4">
         <div className="mb-4 flex items-center justify-between border-b border-rule pb-3">
           <span className="nc-eyebrow text-muted">{title}</span>
           <button
@@ -60,7 +55,7 @@ export function Sheet({
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }
 

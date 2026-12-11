@@ -60,10 +60,10 @@ export function LiveTryItSection({
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center">
           <div>
             <p className="nc-eyebrow text-accent mb-2">03 · Interactive scorer</p>
-            <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0">
+            <h2 className="font-mono text-2xl font-medium tracking-tight text-ink m-0">
               Try a live scoring call.
             </h2>
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-[13px] leading-[1.6] text-muted">
               {activeRun
                 ? `Connected to published bundle ${activeRun.run_id}. Send a built-in synthetic vector through POST /api/score to inspect the live route.`
                 : apiReachable
@@ -87,8 +87,8 @@ export function LiveTryItSection({
                 ))}
               </div>
             ) : (
-              <div className="mt-5 border border-rule bg-terminal p-3.5 font-mono text-xs text-[#edf4f5] rounded-xs">
-                <div className="text-[#93aab1] mb-1"># Start the API and dashboard locally</div>
+              <div className="mt-5 border border-rule bg-terminal p-3.5 font-mono text-xs text-[#ffffff] rounded-none">
+                <div className="text-[#a4a7b5] mb-1"># Start the API and dashboard locally</div>
                 <code>make dev</code>
               </div>
             )}

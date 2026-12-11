@@ -119,26 +119,26 @@ export function HeroSection({ activeRun }: { activeRun: PublishedRun | undefined
 
         <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
           <div className="min-w-0">
-            <p className="nc-eyebrow text-[#5eead4] mb-4">
+            <p className="nc-eyebrow text-[#b7c8ff] mb-4">
               Hybrid classical–quantum fraud cascade · QSVM on simulator
             </p>
-            <h1 className="font-sans text-[clamp(2.5rem,5.4vw,4.35rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#f4f9fa] m-0">
+            <h1 className="font-mono text-[clamp(2rem,4.3vw,3.75rem)] font-medium uppercase leading-[1.06] tracking-[0.01em] text-[#ffffff] m-0">
               Give uncertain transactions a second opinion.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#b7cbd1]">
+            <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-[#dbe4ff]">
               XGBoost screens every transaction, and a quantum support vector machine running on an
               exact classical simulator re-scores only cases inside a validation-selected uncertainty
               band under a cost-based review policy.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/overview" variant="heroLight" size="lg" ticks>
+              <ButtonLink href="/overview" variant="heroDark" size="lg" ticks>
                 <span>Open dashboard</span>
                 <ArrowRightIcon className="h-4 w-4" />
               </ButtonLink>
               <a
                 href="#how-it-works"
-                className="nc-tick-btn inline-flex h-11 items-center justify-center rounded-xs border border-white/25 bg-[#05080b]/90 px-5 text-sm font-medium text-[#eef5f6] no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:border-[#2dd4bf]/70 hover:bg-[#091318]"
+                className="nc-tick-btn inline-flex h-10 items-center justify-center rounded-none bg-[#ffffff] px-5 text-[14px] font-medium text-[#05060a] no-underline transition-colors hover:bg-[#edf1fe]"
               >
                 <span className="nc-tick nc-tick-tl" aria-hidden="true" />
                 <span className="nc-tick nc-tick-tr" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function HeroSection({ activeRun }: { activeRun: PublishedRun | undefined
               {trustChips.map((chip) => (
                 <li
                   key={chip}
-                  className="rounded-xs border border-white/15 bg-[#05080b]/70 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#c7d9de]"
+                  className="rounded-none border border-white/16 bg-[#0b0c0e]/92 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#ffffff]"
                 >
                   {chip}
                 </li>

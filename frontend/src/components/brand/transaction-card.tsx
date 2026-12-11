@@ -37,15 +37,15 @@ export interface TransactionCardProps {
 
 const surfaceGradients: Record<NonNullable<TransactionCardProps["tone"]>, string> = {
   clear:
-    "bg-[linear-gradient(135deg,#071318_0%,#0c2529_55%,#10393b_100%)] border-[#2dd4bf]/30",
+    "bg-[linear-gradient(135deg,#05060a_0%,#0b0d14_55%,#141926_100%)] border-white/20",
   borderline:
-    "bg-[linear-gradient(135deg,#09121a_0%,#0e2a32_52%,#144d47_100%)] border-[#2dd4bf]/55",
+    "bg-[linear-gradient(135deg,#05060a_0%,#0b1538_52%,#1745f0_100%)] border-[#6b8eff]/60",
   high:
-    "bg-[linear-gradient(135deg,#180c11_0%,#291219_56%,#3d1922_100%)] border-[#f87171]/40",
+    "bg-[linear-gradient(135deg,#12090b_0%,#241014_56%,#39171e_100%)] border-[#f06a6a]/45",
   fallback:
-    "bg-[linear-gradient(135deg,#171209_0%,#29200e_54%,#3c2e14_100%)] border-[#fbbf24]/45",
+    "bg-[linear-gradient(135deg,#141007_0%,#241b0a_54%,#38290e_100%)] border-[#eab308]/45",
   boundary:
-    "bg-[linear-gradient(135deg,#0b1320_0%,#11263c_54%,#134057_100%)] border-[#38bdf8]/45",
+    "bg-[linear-gradient(135deg,#070e1c_0%,#0e1d44_54%,#183685_100%)] border-[#6b8eff]/50",
 };
 
 function CardChipSvg() {
@@ -132,7 +132,7 @@ export function TransactionCard({
               {title}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[#5eead4]">
+          <div className="flex items-center gap-1.5 text-[#8ca8ff]">
             <NeedlecastMark className="h-5 w-5" />
             <span className="font-mono text-[11px] font-semibold tracking-wider text-white/90">
               NC
@@ -174,7 +174,7 @@ export function TransactionCard({
       </div>
 
       {/* Compact route & scoring strip */}
-      <div className="border-t border-white/14 bg-[#05080b]/92 px-4 py-3 text-xs text-[#edf4f5]">
+      <div className="border-t border-white/14 bg-[#05060a]/94 px-4 py-3 text-xs text-[#ffffff]">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone={routeTone} className="border-white/20 bg-white/8 text-[10px]">
@@ -198,7 +198,7 @@ export function TransactionCard({
           </div>
           <div>
             <dt className="text-[10px] uppercase tracking-[0.08em] text-white/55">Quantum</dt>
-            <dd className="mt-0.5 font-semibold text-[#5eead4]">
+            <dd className="mt-0.5 font-semibold text-[#8ca8ff]">
               {quantumScore != null ? percent.format(quantumScore) : quantumStatus}
             </dd>
           </div>

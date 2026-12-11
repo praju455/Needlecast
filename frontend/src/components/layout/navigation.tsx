@@ -94,7 +94,7 @@ export function DashboardTopbar({
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-sans text-[19px] font-black tracking-[-0.06em] text-ink no-underline"
+            className="inline-flex items-center gap-2 font-sans text-[14px] font-semibold tracking-tight text-ink no-underline"
           >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[var(--nc-wash-border)] bg-wash text-accent">
               <NeedlecastMark className="h-5 w-5" />

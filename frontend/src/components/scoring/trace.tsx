@@ -33,7 +33,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-sans text-lg font-bold tracking-[-0.035em] text-ink m-0">Scoring trace</h2>
+        <h2 className="font-mono text-sm font-medium uppercase tracking-[0.12em] text-ink m-0">Scoring trace</h2>
         <Badge tone={result.decision === "review" ? "danger" : "ok"}>
           {result.decision === "review" ? "Send to review" : "Clear"}
         </Badge>
@@ -204,7 +204,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
       {result.mode === "live" && (
         <div className="space-y-4 border-t border-rule pt-4">
           <div>
-            <h2 className="font-sans text-base font-bold tracking-[-0.03em] text-ink m-0 mb-1">
+            <h2 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-1">
               Classical feature contributions
             </h2>
             {result.evidence?.shap?.length ? (
@@ -229,7 +229,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
 
           {supportingMatches.length > 0 && (
             <div>
-              <h2 className="font-sans text-base font-bold tracking-[-0.03em] text-ink m-0 mb-1">
+              <h2 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-1">
                 Nearest QSVM support matches
               </h2>
               <p className="muted text-xs mb-2">

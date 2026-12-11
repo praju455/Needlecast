@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { EvidenceSourceControls, EvidenceSourceProvider, useEvidenceSource } from "@/components/common/evidence-source";
 import {
@@ -14,7 +15,9 @@ import { cn } from "@/components/ui/utils";
 function WorkspaceChrome({ children }: { children: ReactNode }) {
   const { mode, runId, activeRun } = useEvidenceSource();
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useSidebarState();
-  const resolvedRunLabel = mode === "live" ? (runId === "active" && activeRun ? activeRun.run_id : runId) : "stub";
+  const scoring = usePathname() === "/scoring";
+  const requestedRun = scoring ? "active" : runId;
+  const resolvedRunLabel = requestedRun === "active" ? activeRun?.run_id ?? "active" : requestedRun;
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
@@ -60,7 +63,7 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 px-4 py-6 sm:px-8 outline-none"
         >
-          <EvidenceSourceControls />
+          <EvidenceSourceControls scoring={scoring} />
           {children}
           <footer className="mt-8 border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
             <div className="flex items-center gap-2">

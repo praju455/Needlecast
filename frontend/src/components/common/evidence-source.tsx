@@ -51,8 +51,8 @@ export function EvidenceSourceProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function EvidenceSourceControls() {
-  const { mode, runId, runInput, setModeChoice, setRunInput, submitRun } = useEvidenceSource();
+export function EvidenceSourceControls({ scoring = false }: { scoring?: boolean }) {
+  const { mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun } = useEvidenceSource();
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border border-rule bg-surface p-3.5 rounded-xs">
@@ -68,7 +68,7 @@ export function EvidenceSourceControls() {
               <option value="live">Published runs</option>
             </select>
           </label>
-          {mode === "live" && (
+          {mode === "live" && !scoring && (
             <form onSubmit={submitRun} className="source-form">
               <label className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
                 Published run ID
@@ -86,9 +86,6 @@ export function EvidenceSourceControls() {
             </form>
           )}
         </div>
-        <div className="font-mono text-[11px] text-subtle">
-          {mode === "live" ? `Active pointer: ${runId}` : "Deterministic seeded fixtures"}
-        </div>
       </div>
 
       {mode === "stub" ? (
@@ -96,8 +93,12 @@ export function EvidenceSourceControls() {
       ) : (
         <aside aria-label="Data notice" className="notice notice-live">
           <CheckIcon className="h-4 w-4 shrink-0" />
-          <strong>Published run evidence</strong>
-          <span>{runId === "active" ? "Using the active run" : `Requested run ${runId}`}</span>
+          <strong>{scoring ? "Live scoring" : "Published run evidence"}</strong>
+          <span>
+            {scoring
+              ? activeRun ? `Using ${activeRun.run_id}` : "Checking the active model"
+              : runId === "active" ? "Using the active run" : `Requested run ${runId}`}
+          </span>
         </aside>
       )}
     </>

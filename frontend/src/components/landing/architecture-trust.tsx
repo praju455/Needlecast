@@ -36,10 +36,10 @@ export function ArchitectureAndTrustSection() {
           <span className="nc-crosshair-tr" aria-hidden="true" />
 
           <p className="nc-eyebrow text-accent mb-2">06 · Under the hood</p>
-          <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-ink m-0 mb-3">
+          <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0 mb-3">
             One validated bundle per scoring request.
           </h2>
-          <p className="text-sm text-muted max-w-2xl mb-8">
+          <p className="text-[13px] leading-[1.6] text-muted max-w-2xl mb-8">
             The FastAPI service loads an immutable model bundle manifest and executes the classical
             screen, optional QSVM simulator step, and deterministic fallback policy in a single
             versioned trace.
@@ -71,7 +71,7 @@ export function ArchitectureAndTrustSection() {
 
           <div className="p-6 sm:p-8">
             <p className="nc-eyebrow text-accent mb-2">07 · Methodology checklist</p>
-            <h2 className="font-sans text-2xl sm:text-3xl font-medium leading-[1.05] tracking-[-0.05em] text-ink m-0 mb-4">
+            <h2 className="font-mono text-xl font-medium tracking-tight text-ink m-0 mb-4">
               Built against leakage and post-hoc tuning.
             </h2>
             <ul className="space-y-2.5 p-0 m-0 list-none">
@@ -86,7 +86,7 @@ export function ArchitectureAndTrustSection() {
 
           <div className="p-6 sm:p-8 bg-elevated">
             <p className="nc-eyebrow text-warn mb-2">Scope & limitations</p>
-            <h2 className="font-sans text-2xl sm:text-3xl font-medium leading-[1.05] tracking-[-0.05em] text-ink m-0 mb-4">
+            <h2 className="font-mono text-xl font-medium tracking-tight text-ink m-0 mb-4">
               What this benchmark does not claim.
             </h2>
             <ul className="space-y-2.5 p-0 m-0 list-none">
@@ -111,17 +111,17 @@ export function ArchitectureAndTrustSection() {
 
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-xl">
-              <p className="nc-eyebrow text-[#5eead4] mb-2">Explore the workspace</p>
-              <h2 className="font-sans text-3xl sm:text-4xl font-medium leading-[1.02] tracking-[-0.055em] text-[#f4f9fa] m-0">
+              <p className="nc-eyebrow text-[#b7c8ff] mb-2">Explore the workspace</p>
+              <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-[#ffffff] m-0">
                 Inspect every split, trace, and circuit measurement.
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/overview" variant="heroLight" size="lg" ticks>
+              <ButtonLink href="/overview" variant="heroDark" size="lg" ticks>
                 <span>Open dashboard</span>
                 <ArrowRightIcon className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/scoring" variant="heroDark" size="lg" ticks>
+              <ButtonLink href="/scoring" variant="heroLight" size="lg" ticks>
                 <span>Score a transaction</span>
               </ButtonLink>
             </div>
@@ -133,7 +133,7 @@ export function ArchitectureAndTrustSection() {
       <footer className="bg-surface text-muted">
         <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 text-xs">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 font-sans text-sm font-black tracking-[-0.05em] text-ink">
+            <span className="inline-flex items-center gap-2 font-sans text-[13px] font-semibold text-ink">
               <NeedlecastMark className="h-4 w-4 text-accent" />
               Needlecast
             </span>
