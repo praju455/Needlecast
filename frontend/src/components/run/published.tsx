@@ -2,7 +2,15 @@
 
 import { useState, type ReactNode } from "react";
 
-import { BarChart, DataTable, HeatmapChart, LineBandChart, PRCurveChart } from "@/components/charts/charts";
+import {
+  BarChart,
+  DataTable,
+  HeatmapChart,
+  LineBandChart,
+  PolicyMetricChart,
+  PRCurveChart,
+} from "@/components/charts/charts";
+import { CircuitLegend, circuitMapLabel } from "@/components/charts/circuit-legend";
 import { usePublishedEvidence } from "@/components/common/evidence-source";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
@@ -170,14 +178,59 @@ const label = (row: Benchmark) =>
 function Comparison({ data }: { data: RunEvidence }) {
   const [sort, setSort] = useState<keyof typeof sorting>("budget");
   const [curve, setCurve] = useState("");
+  const [hybridBudget, setHybridBudget] = useState("");
   const active =
     data.benchmark.find((row) => String(row.routing_budget) === curve) ??
     data.benchmark.find((row) => row.selected) ??
     data.benchmark[0];
   if (!active) return <ResourceState empty emptyMessage="No measured benchmark policies are available." />;
   const rows = [...data.benchmark].sort(ordering[sort]);
+  const classical = data.benchmark.find((row) => row.routing_budget === 0);
+  const hybrids = data.benchmark.filter((row) => row.routing_budget > 0).sort(ordering.budget);
+  const hybrid =
+    hybrids.find((row) => String(row.routing_budget) === hybridBudget) ??
+    hybrids.find((row) => row.selected) ??
+    hybrids[0];
   return (
     <>
+      {classical && hybrid && (
+        <section aria-labelledby="classical-hybrid-comparison">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+            <CardTitle id="classical-hybrid-comparison">Classical vs. hybrid QSVM</CardTitle>
+            <label className="max-w-xs">
+              Hybrid routing budget
+              <select
+                value={String(hybrid.routing_budget)}
+                onChange={(event) => setHybridBudget(event.target.value)}
+              >
+                {hybrids.map((row) => (
+                  <option key={row.routing_budget} value={row.routing_budget}>
+                    {label(row)}{row.selected ? " · Published" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="grid-cards">
+            <PolicyMetricChart
+              title="Average precision"
+              description="Fraud ranking on the held-out test set."
+              classical={classical.metrics.average_precision}
+              hybrid={hybrid.metrics.average_precision}
+              maximum={1}
+              formatValue={(value) => value.toFixed(4)}
+            />
+            <PolicyMetricChart
+              title="Fraud cases caught"
+              description={`Frozen thresholds · ${count.format(classical.metrics.alerts)} XGBoost alerts, ${count.format(hybrid.metrics.alerts)} hybrid alerts.`}
+              classical={classical.metrics.true_positives}
+              hybrid={hybrid.metrics.true_positives}
+              maximum={Math.max(1, data.test_fraud)}
+              formatValue={(value) => `${count.format(value)} of ${count.format(data.test_fraud)}`}
+            />
+          </div>
+        </section>
+      )}
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
@@ -297,13 +350,16 @@ function Diagnostics({ data }: { data: RunEvidence }) {
               label="Circuit counts"
               headers={["Map", "Qubits", "Raw depth", "Transpiled depth", "Two-qubit gates"]}
               rows={data.circuits.map((row) => [
-                row.name,
+                circuitMapLabel(row.name),
                 row.width,
                 row.depth,
                 row.transpiled_depth,
                 row.two_qubit_gates,
               ])}
             />
+            <div className="mt-3">
+              <CircuitLegend names={data.circuits.map((row) => row.name)} />
+            </div>
             {angleOverlap && (
               <figure className="run-guidance mt-4 mb-0">
                 <figcaption className="font-mono text-xs text-ink">
@@ -311,8 +367,9 @@ function Diagnostics({ data }: { data: RunEvidence }) {
                   {2 * angleOverlap.width} raw gates
                 </figcaption>
                 <p className="muted text-xs mt-1">
-                  Each wire encodes one reduced feature, then applies the inverse rotation for a
-                  support example.
+                  Each wire is a qubit. Rᵧ is a rotation around the Y axis. θ encodes a feature
+                  from the transaction being scored, and −φ reverses the matching rotation for
+                  the support example.
                 </p>
                 <ol className="circuit-wires" aria-label="Qubit wires and their Y rotations">
                   {Array.from({ length: angleOverlap.width }, (_, wire) => (
@@ -342,16 +399,19 @@ function Diagnostics({ data }: { data: RunEvidence }) {
           <>
             <HeatmapChart
               matrix={data.kernel.matrix}
-              tableSize={data.kernel.matrix.length}
-              description={`Measured ${data.kernel.name} kernel similarities for a balanced validation sample, ordered by class.`}
+              classes={data.kernel.classes}
+              description={`Transaction similarities from the ${circuitMapLabel(data.kernel.name)} map for a balanced validation sample.`}
             />
             <BarChart
               title="Kernel concentration"
-              description="Measured off-diagonal kernel variance by qubit width."
+              description="Spread of similarity scores between different transactions, by qubit count. A smaller variance means the scores are closer together."
               data={data.kernel.concentration}
             />
-            <Card className="font-mono text-xs">
-              Centered label alignment <strong className="text-accent">{data.kernel.alignment.toFixed(4)}</strong>
+            <Card>
+              <CardTitle>Centered label alignment <strong className="text-accent">{data.kernel.alignment.toFixed(4)}</strong></CardTitle>
+              <p className="mt-1 mb-0 text-sm text-muted">
+                A higher value means the similarity pattern more closely agrees with the genuine and fraud labels.
+              </p>
             </Card>
           </>
         ) : (
@@ -396,7 +456,7 @@ function Diagnostics({ data }: { data: RunEvidence }) {
             </Card>
             <BarChart
               title="Kernel error from finite shots"
-              description="Mean error across three simulator seeds with depolarization set to zero."
+              description="Difference from ideal kernel similarities at each shot count. Lower is closer to ideal. Values average three simulator seeds with zero depolarization."
               data={data.noise.scenarios
                 .filter((row) => row.depolarization === 0)
                 .map((row) => ({ label: count.format(row.shots), value: row.kernel_rmse }))}
