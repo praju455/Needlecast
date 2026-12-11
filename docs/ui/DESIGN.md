@@ -38,8 +38,9 @@ To ensure model families are never communicated by color alone:
 
 ## 3. Typography
 
+- **Hero Display Serif**: Self-hosted **Geist Serif** (`geist/font/serif`, SIL OFL, loaded locally via `next/font/local`) on the landing hero `h1` (`font-normal`, sentence-case, `1.0` line-height, `-0.025em` tracking) so the hero statement stands cleanly apart from the `Geist Mono` eyebrows and `Inter` UI copy.
 - **UI & Body Sans**: Self-hosted **Inter** (`@fontsource/inter@5.3.0`, OFL-1.1, weights `400`, `500`, `600`, `700`), `13px`–`14px` body copy (`1.55`–`1.6` line-height) and `14px` medium-weight buttons (`20px` line-height).
-- **Display & Technical Mono**: Self-hosted **Geist Mono** (`geist@1.9.2`, SIL OFL, loaded locally via `next/font/local`). Hero `h1` uses uppercase `Geist Mono` (`500` weight, `1.06` line-height, `0.01em` tracking); card titles and `.nc-eyebrow` kickers use `11px` uppercase `Geist Mono` (`400` weight, `0.16em` tracking).
+- **Technical Mono**: Self-hosted **Geist Mono** (`geist@1.9.2`, SIL OFL, loaded locally via `next/font/local`). Section/dashboard headings use `Geist Mono` (`500` weight); card titles and `.nc-eyebrow` kickers use `11px` uppercase `Geist Mono` (`400` weight, `0.16em` tracking).
 - **Tabular Numerals**: `font-variant-numeric: tabular-nums` is enforced on all metrics, KPIs, tables, and score readouts.
 
 ## 4. Core Components & Motion

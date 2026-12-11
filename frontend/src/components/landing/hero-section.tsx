@@ -122,7 +122,7 @@ export function HeroSection({ activeRun }: { activeRun: PublishedRun | undefined
             <p className="nc-eyebrow text-[#b7c8ff] mb-4">
               Hybrid classical–quantum fraud cascade · QSVM on simulator
             </p>
-            <h1 className="font-mono text-[clamp(2rem,4.3vw,3.75rem)] font-medium uppercase leading-[1.06] tracking-[0.01em] text-[#ffffff] m-0">
+            <h1 className="font-serif text-[clamp(2.65rem,5.2vw,4.5rem)] font-normal normal-case leading-[1.0] tracking-[-0.025em] text-[#ffffff] m-0">
               Give uncertain transactions a second opinion.
             </h1>
             <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-[#dbe4ff]">
