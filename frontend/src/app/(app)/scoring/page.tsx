@@ -55,7 +55,9 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
           fields.some((name) => !Number.isFinite(record[name])) ||
           record.Amount < 0
         ) {
-          throw new Error("Provide finite numeric values for all required features and a nonnegative Amount.");
+          throw new Error(
+            "Provide finite numeric values for all required features and a nonnegative Amount.",
+          );
         }
         const response = await score({
           feature_schema_id: active.data.feature_schema_id,
@@ -95,17 +97,21 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
         title="Transaction scoring"
         description={
           live
-            ? "Score a transaction with the active published model."
-            : "Use a synthetic amount to observe the two-stage routing policy."
+            ? "Submit a single ULB feature vector or batch CSV against the active published bundle and inspect the cascade decision trace."
+            : "Enter a synthetic amount to inspect how the two-stage classical-quantum routing band behaves."
         }
       />
 
       {active.data && (
-        <Card className="bg-elevated">
+        <Card className="bg-elevated py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="run-meta m-0 font-mono text-xs">
               <span>
                 Active run <strong className="text-ink">{active.data.run_id}</strong>
+              </span>
+              <span className="text-rule-strong">·</span>
+              <span>
+                Seed <strong className="text-ink">{active.data.seed}</strong>
               </span>
               <Badge tone={active.data.quantum_routing_enabled ? "live" : "info"}>
                 {active.data.quantum_routing_enabled ? "QSVM routing enabled" : "XGBoost only"}
@@ -149,123 +155,156 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
             retry={() => void active.mutate()}
           />
         ) : (
-          <Card>
-            {showDemoCases && (
-              <fieldset className="section-card run-guidance bg-elevated">
-                <legend className="nc-eyebrow text-accent px-1">Synthetic demo cases</legend>
-                <p className="muted text-xs mt-1 mb-3">
-                  Run either case to populate the input and see its live scoring trace.
-                </p>
-                <div className="actions m-0">
-                  {demoCases.map((example, index) => (
-                    <Button
-                      variant={index === 1 ? "primary" : "secondary"}
-                      size="sm"
-                      key={example.label}
-                      disabled={busy}
-                      onClick={() => {
-                        const input = JSON.stringify(demoTransaction(example.features), null, 2);
-                        setTransaction(input);
-                        void runScore(input);
-                      }}
-                    >
-                      {example.label}
-                    </Button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <Card>
+                {showDemoCases && (
+                  <fieldset className="section-card run-guidance bg-elevated mt-0">
+                    <legend className="nc-eyebrow text-accent px-1">Synthetic demo cases</legend>
+                    <p className="muted text-xs mt-1 mb-3">
+                      Compare a clear classical exit against a borderline vector that enters the
+                      QSVM uncertainty band.
+                    </p>
+                    <div className="actions m-0">
+                      {demoCases.map((example, index) => (
+                        <Button
+                          variant={index === 1 ? "primary" : "secondary"}
+                          size="sm"
+                          key={example.label}
+                          disabled={busy}
+                          onClick={() => {
+                            const input = JSON.stringify(demoTransaction(example.features), null, 2);
+                            setTransaction(input);
+                            void runScore(input);
+                          }}
+                        >
+                          {example.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
 
-            {live && !showDemoCases && (
-              <p className="muted text-xs">
-                {active.data?.quantum_routing_enabled
-                  ? "The built-in borderline case is available with the seed 42 hybrid policy."
-                  : "The active policy uses XGBoost for every transaction. The borderline case is available when the seed 42 hybrid policy is active."}
-              </p>
-            )}
-            <form onSubmit={submit} className="space-y-4">
-              {live ? (
-                <label>
-                  Transaction features as JSON
-                  <textarea
-                    required
-                    value={transaction}
-                    rows={10}
-                    spellCheck={false}
-                    aria-describedby="feature-instructions"
-                    onChange={(event) => setTransaction(event.target.value)}
-                  />
-                </label>
-              ) : (
-                <label className="max-w-xs">
-                  Sample amount in INR
-                  <input
-                    required
-                    min="0"
-                    step="0.01"
-                    type="number"
-                    value={amount}
-                    onChange={(event) => setAmount(event.target.value)}
-                  />
-                </label>
-              )}
-              {live && (
-                <p id="feature-instructions" className="muted text-xs m-0">
-                  Use ULB features V1 through V28 and Amount. The synthetic example fills the required
-                  fields.
-                </p>
-              )}
-              <div className="actions">
-                <Button variant="primary" ticks type="submit" disabled={busy}>
-                  Score transaction
-                </Button>
                 {live && !showDemoCases && (
-                  <Button
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      setTransaction(
-                        JSON.stringify(
-                          Object.fromEntries(
-                            (active.data?.feature_names ?? []).map((name) => [
-                              name,
-                              name === "Amount" ? 42.5 : 0,
-                            ]),
-                          ),
-                          null,
-                          2,
-                        ),
-                      )
-                    }
-                  >
-                    Use synthetic example
-                  </Button>
+                  <p className="muted text-xs">
+                    {active.data?.quantum_routing_enabled
+                      ? "The built-in borderline case is available with the seed 42 hybrid policy."
+                      : "The active policy uses XGBoost for every transaction. The borderline case is available when the seed 42 hybrid policy is active."}
+                  </p>
                 )}
-                {!live && (
-                  <Button variant="secondary" onClick={() => setAmount("5")}>
-                    Pick a sample
-                  </Button>
-                )}
-              </div>
-            </form>
-          </Card>
-        )}
 
-        <Card aria-live="polite">
-          {busy ? (
-            <p role="status" className="font-mono text-xs text-muted m-0">
-              Scoring transaction…
-            </p>
-          ) : error ? (
-            <p role="alert" className="text-sm font-medium text-danger m-0">
-              {error}
-            </p>
-          ) : result ? (
-            <ScoreTrace result={result} />
-          ) : (
-            <p className="text-sm text-muted m-0">Submit a transaction to see its scoring trace.</p>
-          )}
-        </Card>
+                <form onSubmit={submit} className="space-y-4">
+                  {live ? (
+                    <label>
+                      Transaction features as JSON
+                      <textarea
+                        required
+                        value={transaction}
+                        rows={11}
+                        spellCheck={false}
+                        aria-describedby="feature-instructions"
+                        onChange={(event) => setTransaction(event.target.value)}
+                      />
+                    </label>
+                  ) : (
+                    <label className="max-w-xs">
+                      Sample amount in INR
+                      <input
+                        required
+                        min="0"
+                        step="0.01"
+                        type="number"
+                        value={amount}
+                        onChange={(event) => setAmount(event.target.value)}
+                      />
+                    </label>
+                  )}
+
+                  {live && (
+                    <p id="feature-instructions" className="muted text-xs m-0">
+                      Use ULB features V1 through V28 and Amount. The synthetic example fills the
+                      required fields.
+                    </p>
+                  )}
+
+                  <div className="actions">
+                    <Button variant="primary" ticks type="submit" disabled={busy}>
+                      Score transaction
+                    </Button>
+                    {live && !showDemoCases && (
+                      <Button
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          setTransaction(
+                            JSON.stringify(
+                              Object.fromEntries(
+                                (active.data?.feature_names ?? []).map((name) => [
+                                  name,
+                                  name === "Amount" ? 42.5 : 0,
+                                ]),
+                              ),
+                              null,
+                              2,
+                            ),
+                          )
+                        }
+                      >
+                        Use synthetic example
+                      </Button>
+                    )}
+                    {!live && (
+                      <Button variant="secondary" type="button" onClick={() => setAmount("5")}>
+                        Pick a sample
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </Card>
+
+              <Card className="bg-elevated space-y-2">
+                <span className="nc-eyebrow text-muted">Route guide</span>
+                <ul className="m-0 list-none p-0 space-y-2 text-xs text-muted">
+                  <li>
+                    <strong className="font-mono text-ink">classical_only</strong> — outside the
+                    band; XGBoost threshold settles immediately.
+                  </li>
+                  <li>
+                    <strong className="font-mono text-ink">quantum_rescored</strong> — inside the
+                    band; 8-qubit QSVM simulator issues second score.
+                  </li>
+                  <li>
+                    <strong className="font-mono text-ink">classical_fallback</strong> — quantum
+                    budget timed out or unavailable; classical decision stands.
+                  </li>
+                </ul>
+              </Card>
+            </div>
+
+            <Card aria-live="polite" className="lg:col-span-7">
+              {busy ? (
+                <p role="status" className="font-mono text-xs text-muted m-0">
+                  Scoring transaction…
+                </p>
+              ) : error ? (
+                <p role="alert" className="text-sm font-medium text-danger m-0">
+                  {error}
+                </p>
+              ) : result ? (
+                <ScoreTrace result={result} />
+              ) : (
+                <div className="py-8 space-y-3">
+                  <span className="nc-eyebrow text-muted">Awaiting request</span>
+                  <p className="text-sm text-muted m-0 max-w-md">
+                    Submit a transaction on the left to inspect its payment trace card, threshold
+                    axis, stage latency breakdown, TreeSHAP feature drivers, and QSVM support
+                    matches.
+                  </p>
+                </div>
+              )}
+            </Card>
+          </div>
+        )}
       </div>
     </>
   );

@@ -279,23 +279,23 @@ export function CardSwap({
       </div>
 
       {/* Controls: Pause/Play + scenario selector pills */}
-      <div className="mt-4 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 border border-white/12 bg-[#070d11]/90 px-3 py-2 rounded-xs">
+      <div className="mt-4 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 border border-white/15 bg-[#0b0c0e]/92 px-3 py-2 rounded-none">
         <button
           type="button"
           onClick={() => setPausedByUser((prev) => !prev)}
           aria-pressed={pausedByUser}
           aria-label={pausedByUser || reducedMotion ? "Play card rotation" : "Pause card rotation"}
           disabled={reducedMotion}
-          className="inline-flex items-center gap-1.5 rounded-xs border border-white/18 bg-white/5 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#eef5f6] hover:border-accent/60 hover:bg-white/10 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-none border border-white/18 bg-white/5 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#ffffff] hover:border-white/40 hover:bg-white/10 disabled:opacity-50"
         >
           {pausedByUser || reducedMotion ? (
             <>
-              <PlayIcon className="h-3 w-3 text-accent" />
+              <PlayIcon className="h-3 w-3 text-[#8ca8ff]" />
               <span>{reducedMotion ? "Static stack" : "Play"}</span>
             </>
           ) : (
             <>
-              <PauseIcon className="h-3 w-3 text-accent" />
+              <PauseIcon className="h-3 w-3 text-[#8ca8ff]" />
               <span>Pause</span>
             </>
           )}
@@ -312,10 +312,10 @@ export function CardSwap({
                 aria-label={`0${idx + 1} · ${item.label}`}
                 aria-pressed={active}
                 className={cn(
-                  "h-6 min-w-6 rounded-xs border px-1.5 font-mono text-[10px] transition-colors",
+                  "h-6 min-w-6 rounded-none border px-1.5 font-mono text-[10px] transition-colors",
                   active
-                    ? "border-accent bg-accent text-on-accent font-semibold"
-                    : "border-white/15 bg-transparent text-white/70 hover:border-white/40 hover:text-white",
+                    ? "border-[#ffffff] bg-[#ffffff] text-[#05060a] font-semibold"
+                    : "border-white/18 bg-transparent text-white/75 hover:border-white/45 hover:text-white",
                 )}
               >
                 0{idx + 1}

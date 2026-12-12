@@ -1291,6 +1291,17 @@
             "title": "Alignment",
             "type": "number"
           },
+          "classes": {
+            "items": {
+              "enum": [
+                0,
+                1
+              ],
+              "type": "integer"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
           "concentration": {
             "items": {
               "$ref": "#/components/schemas/Trend"

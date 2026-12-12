@@ -269,6 +269,30 @@ PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
   > artifacts/ulb-reranking-v1.json
 ```
 
+### Score combiners for disagreement cases
+
+We trained a logistic regression model on the original training window to find cases below the XGBoost routing band that another model considered risky. Within each batch replay, we replaced the lowest-scoring quarter of the original routing slots with the highest logistic regression scores from below the band. The number of second-stage calls and analyst reviews matched the published hybrid and XGBoost review budget, respectively.
+
+Each new combiner fitted the disagreement cases in the validation window. One used XGBoost and logistic regression scores. The other two added either a QSVM or classical RBF-SVM score. The kernels used the same matched training rows and eight-component PCA transform. Every comparison on the new route retained the original QSVM combiner for the cases that stayed in the band.
+
+| Method | Frauds caught per run | Mean test AP |
+| --- | --- | ---: |
+| XGBoost alone | 56 of 75 | 0.79228 |
+| Published hybrid | 56 of 75 | 0.79800 |
+| Disagreement routing with original combiner | 56 of 75 | 0.79740 |
+| Specialist using only XGBoost and logistic regression scores on disagreement cases | 56 of 75 | 0.80064 |
+| Specialist with QSVM on disagreement cases | 56 of 75 | 0.80064 |
+| Specialist with RBF-SVM on disagreement cases | 56 of 75 | 0.80061 |
+
+The table covers seeds 42, 43, 44, and 46. Seed 45's published policy had zero second-stage calls. Each specialist trained on 142 disagreement cases with one labeled fraud per seed. In seed 43, the new route reached three additional frauds that XGBoost had missed. They stayed below the review queue in all variants. The three specialist rankers had nearly identical mean AP. This is an exploratory batch replay on the previously examined ULB test window.
+
+```bash
+PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python scripts/evaluate_ulb_disagreement.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts/release-candidate-v0.1.0 \
+  > artifacts/ulb-disagreement-v1.json
+```
+
 ## Per-seed test results
 
 Each cell shows **AP / fraud recall** for the indicated seed. The run files preserve the full precision and the actual FPR for each seed.

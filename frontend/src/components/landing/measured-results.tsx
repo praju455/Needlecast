@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useScrollReveal } from "@/components/landing/use-reveal";
 import { HeatmapChart } from "@/components/charts/charts";
+import { CircuitLegend, circuitMapLabel } from "@/components/charts/circuit-legend";
 import { ModelBadge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
@@ -149,8 +150,8 @@ export function MeasuredResultsSection({
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <p className="nc-eyebrow text-accent mb-2">05 · Quantum diagnostics preview</p>
-              <h2 className="font-mono text-2xl font-medium tracking-tight text-ink m-0">
-                Kernel geometry and circuit depth from artifacts.
+              <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
+                Transaction similarity and circuit depth
               </h2>
             </div>
             <Link href="/diagnostics" className="font-mono text-xs text-accent hover:underline">
@@ -159,27 +160,27 @@ export function MeasuredResultsSection({
           </div>
 
           {evidence?.kernel ? (
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
               {diagVisible ? (
                 <HeatmapChart
                   matrix={evidence.kernel.matrix}
-                  tableSize={Math.min(6, evidence.kernel.matrix.length)}
-                  description={`Class-sorted ${evidence.kernel.name} kernel matrix from run ${evidence.run.run_id} (centered label alignment ${evidence.kernel.alignment.toFixed(4)}).`}
+                  classes={evidence.kernel.classes}
+                  description={`Transaction similarities from the ${circuitMapLabel(evidence.kernel.name)} map in run ${evidence.run.run_id}.`}
                 />
               ) : (
                 <Skeleton className="h-[360px] w-full" />
               )}
-              <div className="border border-rule bg-elevated p-5 rounded-xs flex flex-col justify-between gap-4">
+              <div className="border border-rule bg-elevated p-5 rounded-xs space-y-4">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <h3 className="font-mono text-sm font-semibold text-ink m-0">
-                      Compiled circuit register
+                    <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0">
+                      Feature-map circuits
                     </h3>
                     <ModelBadge family="quantum" label="QSVM Simulator" />
                   </div>
                   <p className="text-sm text-muted m-0">
-                    Measured raw and transpiled gate counts across candidate feature maps on the
-                    synthetic line topology.
+                    Each feature map encodes transaction features into a quantum circuit. These
+                    depths show how many gate layers each map requires on a simulated line of qubits.
                   </p>
                 </div>
                 <TableScroll label="Measured circuits">
@@ -189,13 +190,13 @@ export function MeasuredResultsSection({
                         <TableHead>Map</TableHead>
                         <TableHead>Qubits</TableHead>
                         <TableHead>Raw depth</TableHead>
-                        <TableHead>Transpiled</TableHead>
+                        <TableHead>Transpiled depth</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {evidence.circuits.map((c) => (
                         <TableRow key={c.name}>
-                          <TableCell className="font-mono">{c.name}</TableCell>
+                          <TableCell className="font-mono">{circuitMapLabel(c.name)}</TableCell>
                           <TableCell className="font-mono">{c.width}</TableCell>
                           <TableCell className="font-mono">{c.depth}</TableCell>
                           <TableCell className="font-mono">{c.transpiled_depth}</TableCell>
@@ -204,23 +205,24 @@ export function MeasuredResultsSection({
                     </TableBody>
                   </Table>
                 </TableScroll>
+                <CircuitLegend names={evidence.circuits.map((c) => c.name)} />
               </div>
             </div>
           ) : sampleKernel || sampleCircuits ? (
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
               {sampleKernel &&
                 (diagVisible ? (
                   <HeatmapChart
                     matrix={sampleKernel.data.matrix}
-                    tableSize={6}
-                    description="Placeholder data: illustrative class-sorted kernel similarity matrix from sample fixtures."
+                    classes={sampleKernel.data.classes}
+                    description="Sample data illustrating how a kernel compares pairs of transactions."
                   />
                 ) : (
                   <Skeleton className="h-[360px] w-full" />
                 ))}
               {sampleCircuits && (
-                <div className="border border-rule bg-elevated p-5 rounded-xs">
-                  <h3 className="font-mono text-sm font-semibold text-ink m-0 mb-2">
+                <div className="border border-rule bg-elevated p-5 rounded-xs space-y-4">
+                  <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-2">
                     Placeholder circuit register
                   </h3>
                   <p className="text-sm text-muted mb-4">
@@ -231,15 +233,15 @@ export function MeasuredResultsSection({
                       <TableHeader>
                         <TableRow>
                           <TableHead>Circuit</TableHead>
-                          <TableHead>Width</TableHead>
-                          <TableHead>Depth</TableHead>
+                          <TableHead>Qubits</TableHead>
+                          <TableHead>Raw depth</TableHead>
                           <TableHead>Gates</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {sampleCircuits.data.circuits.map((c) => (
                           <TableRow key={c.name}>
-                            <TableCell className="font-mono">{c.name}</TableCell>
+                            <TableCell className="font-mono">{circuitMapLabel(c.name)}</TableCell>
                             <TableCell className="font-mono">{c.width}</TableCell>
                             <TableCell className="font-mono">{c.depth}</TableCell>
                             <TableCell className="font-mono">{c.gates}</TableCell>
@@ -248,6 +250,7 @@ export function MeasuredResultsSection({
                       </TableBody>
                     </Table>
                   </TableScroll>
+                  <CircuitLegend names={sampleCircuits.data.circuits.map((c) => c.name)} transpiled={false} />
                 </div>
               )}
             </div>

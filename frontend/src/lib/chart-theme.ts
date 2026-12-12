@@ -14,25 +14,25 @@ export type ChartPalette = {
 export function getChartPalette(theme: ThemeMode): ChartPalette {
   if (theme === "light") {
     return {
-      text: "#112027",
-      muted: "#465d67",
-      axisLine: "#b4c6cd",
-      splitLine: "#e3ecee",
+      text: "#1b1c20",
+      muted: "#5a5b65",
+      axisLine: "#dcdce2",
+      splitLine: "#e8e8ec",
       tooltipBg: "#ffffff",
-      tooltipBorder: "#b4c6cd",
-      series: ["#066d59", "#0369a1", "#6d28d9", "#b45309"],
-      heatmap: ["#eef4f6", "#45b8a2", "#064e40"],
+      tooltipBorder: "#dcdce2",
+      series: ["#1745f0", "#1f7a50", "#6d28d9", "#8f6106"],
+      heatmap: ["#eef2fd", "#6489fb", "#0d2b9c"],
     };
   }
   return {
-    text: "#edf4f5",
-    muted: "#93aab1",
-    axisLine: "#2c3f4b",
-    splitLine: "#162128",
-    tooltipBg: "#0b1116",
-    tooltipBorder: "#2c3f4b",
-    series: ["#2dd4bf", "#38bdf8", "#a78bfa", "#fbbf24"],
-    heatmap: ["#0b1318", "#0d7a68", "#5eead4"],
+    text: "#ffffff",
+    muted: "#a4a7b5",
+    axisLine: "#2d303d",
+    splitLine: "#1e2029",
+    tooltipBg: "#0b0c0e",
+    tooltipBorder: "#2d303d",
+    series: ["#6b8eff", "#4cc38a", "#a78bfa", "#eab308"],
+    heatmap: ["#0b0c0e", "#1745f0", "#9bb4ff"],
   };
 }
 
@@ -45,7 +45,7 @@ export function buildChartThemeOption(theme: ThemeMode) {
     color: p.series,
     textStyle: {
       color: p.text,
-      fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
+      fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, sans-serif",
     },
     tooltip: {
       backgroundColor: p.tooltipBg,

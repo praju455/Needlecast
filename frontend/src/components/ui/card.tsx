@@ -13,7 +13,7 @@ export function CardTitle({ className, ...props }: ComponentProps<"h2">) {
   return (
     <h2
       data-slot="card-title"
-      className={cn("font-mono text-sm font-medium tracking-[0.04em] uppercase text-ink m-0", className)}
+      className={cn("font-mono text-[11px] font-normal leading-[1.45] tracking-[0.16em] uppercase text-ink m-0", className)}
       {...props}
     />
   );

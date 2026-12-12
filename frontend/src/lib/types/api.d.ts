@@ -30,7 +30,7 @@ export interface components {
     "Job": { "disclaimer"?: string | null; "error_code"?: string | null; "id": string; "mode"?: "stub" | "live"; "progress"?: number; "published_run_id"?: string | null; "result_url"?: string | null; "status"?: "queued" | "running" | "succeeded" | "failed"; "status_url": string; };
     "JobRequest": { "dataset_id"?: string; "mode"?: "stub" | "live"; "preset": string; };
     "Kernel": { "alignment": number; "classes": Array<0 | 1>; "concentration": Array<components["schemas"]["Trend"]>; "matrix": Array<Array<number>>; "variance": number; };
-    "KernelSummary": { "alignment": number; "concentration": Array<components["schemas"]["Trend"]>; "matrix": Array<Array<number>>; "name": string; };
+    "KernelSummary": { "alignment": number; "classes"?: Array<0 | 1>; "concentration": Array<components["schemas"]["Trend"]>; "matrix": Array<Array<number>>; "name": string; };
     "Metric": { "f1": number; "mcc": number; "model": string; "pr_auc": number; "recall_at_fixed_fpr": number; };
     "Noise": { "ideal_recall": number; "shot_recall": Array<components["schemas"]["Trend"]>; };
     "NoiseSummary": { "ideal_recall": number; "paired_rows": number; "scenarios": Array<components["schemas"]["ShotSummary"]>; "seed": number; };

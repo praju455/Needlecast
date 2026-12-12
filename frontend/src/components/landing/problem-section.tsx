@@ -17,7 +17,7 @@ export function ProblemSection() {
             <h2 className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-ink m-0">
               99.83% accuracy can still catch zero frauds.
             </h2>
-            <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-muted">
+            <p className="mt-4 text-[13px] sm:text-[14px] leading-[1.6] text-muted">
               In the published{" "}
               <a
                 href="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud"
@@ -40,23 +40,23 @@ export function ProblemSection() {
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   Transactions
                 </dt>
-                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums">
+                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-medium text-ink tabular-nums">
                   284,807
                 </dd>
               </div>
               <div className="bg-elevated p-3.5">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                   Fraud cases
                 </dt>
-                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-semibold text-accent tabular-nums">
+                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-medium text-accent tabular-nums">
                   492
                 </dd>
               </div>
               <div className="bg-elevated p-3.5">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                   Prevalence
                 </dt>
-                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-semibold text-ink tabular-nums">
+                <dd className="mt-1 m-0 font-mono text-lg sm:text-xl font-medium text-ink tabular-nums">
                   0.172%
                 </dd>
               </div>

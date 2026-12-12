@@ -4,6 +4,7 @@ from typing import Literal
 
 from needlecast_ml.evaluation.artifacts import Probability, Record, Trend
 from needlecast_ml.evaluation.baseline_report import OperatingMetrics, PrecisionRecallCurve
+from pydantic import Field
 
 from backend.app.schemas.api import PublishedRun
 
@@ -27,6 +28,7 @@ class CircuitSummary(Record):
 class KernelSummary(Record):
     name: str
     matrix: list[list[Probability]]
+    classes: list[Literal[0, 1]] = Field(default_factory=list)
     concentration: list[Trend]
     alignment: float
 

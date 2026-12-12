@@ -4,64 +4,65 @@ This document describes the unified design tokens, theme architecture, typograph
 
 ## 1. Design Language & Theme Choices
 
-Guided by the [reference analysis](REFERENCE_ANALYSIS.md), Needlecast adopts a **dark-first** architectural UI (`data-theme="dark"` default) paired with a full **light** theme (`data-theme="light"`). A pre-hydration inline script in `frontend/src/app/layout.tsx` reads `localStorage["needlecast-theme"]` before React mounts, preventing any theme flash on load.
+Guided by the [reference analysis](REFERENCE_ANALYSIS.md), Needlecast adopts the exact color and typographic profile of `quantum.rodyherrera.com`: **light-default** (`data-theme="light"`) architectural grids (`#ffffff` / `#f7f7f9` / `#f3f3f5`, `1px` `#e8e8ec` / `#dcdce2` dividers, `#1b1c20` ink, `0px` radii) paired with dark obsidian-to-cobalt dithered hero and closing CTA bands (`.nc-dither-band`: `#05060a` rising through `#0d2b9c` / `#2e5ef7` to `#78a3ff`), plus a complete **dark** theme (`data-theme="dark"`: `#05060a` / `#0b0c0e` / `#6b8eff`).
 
-### Brand Accent Decision
-
-Needlecast retains its existing **teal-emerald** brand identity rather than adopting the reference site's cobalt blue. Retaining teal-emerald preserves continuity with the existing research workspace and pairs naturally with the deep obsidian hero horizon (`.nc-dither-band`), where an ordered-dither dot field transitions from `#05080b` through `#0b3936` to `#13685d`.
+A pre-hydration inline script in `frontend/src/app/layout.tsx` reads `localStorage["needlecast-theme"]` before React mounts, preventing any theme flash on load.
 
 ## 2. Design Tokens (`src/app/globals.css`)
 
 All surface, text, border, accent, status, model-family, shadow, radius, and motion tokens are exposed as CSS custom properties (`--nc-*`) mapped into Tailwind CSS v4 `@theme inline`.
 
-| Role | Dark Mode (`data-theme="dark"`) | Light Mode (`data-theme="light"`) | Usage |
+| Role | Light Mode (`data-theme="light"`, default) | Dark Mode (`data-theme="dark"`) | Usage |
 | --- | --- | --- | --- |
-| `--nc-canvas` | `#06090c` | `#f3f6f7` | Root page backdrop |
-| `--nc-surface` | `#0b1116` | `#ffffff` | Primary grid cells and cards |
-| `--nc-elevated` | `#111a21` | `#f8fbfb` | Inset panels, table headers, controls |
-| `--nc-terminal` | `#040709` | `#091014` | Command snippets and card route strips |
-| `--nc-ink` | `#edf4f5` | `#112027` | Primary headings and body copy |
-| `--nc-muted` | `#98afb6` | `#465d67` | Secondary descriptions |
-| `--nc-subtle` | `#859fa7` | `#4b626b` | Monospace metadata & captions (WCAG AA ≥ 4.5:1) |
-| `--nc-rule` | `#1b2830` | `#d5e0e4` | Structural `1px` grid borders |
-| `--nc-accent` | `#2dd4bf` | `#066d59` | Primary CTA, active links, highlights |
-| `--nc-stub-bg` / `--nc-stub-ink` | `#261d09` / `#fcd34d` | `#fff5d9` / `#6a4405` | Persistent `Placeholder data` notice |
-| `--nc-live-bg` / `--nc-live-ink` | `rgba(45,212,191,0.12)` / `#5eead4` | `#e2f4ee` / `#055848` | Published run evidence notice |
+| `--nc-canvas` | `#f3f3f5` | `#05060a` | Root page backdrop |
+| `--nc-surface` | `#ffffff` | `#0b0c0e` | Primary grid cells and cards |
+| `--nc-elevated` | `#f7f7f9` | `#12141a` | Inset panels, table headers, controls |
+| `--nc-terminal` | `#0b0c0e` | `#05060a` | Command snippets and card route strips |
+| `--nc-ink` | `#1b1c20` | `#ffffff` | Primary headings and body copy |
+| `--nc-muted` | `#5a5b65` | `#a4a7b5` | Secondary descriptions |
+| `--nc-subtle` | `#585963` | `#8e91a1` | Monospace metadata & captions (WCAG AA ≥ 4.5:1) |
+| `--nc-rule` | `#e8e8ec` | `#1e2029` | Structural `1px` grid borders |
+| `--nc-rule-strong` | `#dcdce2` | `#2d303d` | Outer frames and input borders |
+| `--nc-accent` | `#1745f0` | `#6b8eff` | Cobalt accent highlights and active links |
+| `--nc-stub-bg` / `--nc-stub-ink` | `#fef4db` / `#6b4704` | `#261d09` / `#fcd34d` | Persistent `Placeholder data` notice |
+| `--nc-live-bg` / `--nc-live-ink` | `#edf1fe` / `#1034c4` | `rgba(107,142,255,0.14)` / `#9bb4ff` | Published run evidence notice |
 
 ### Model Family Markers (Color + Shape)
 
 To ensure model families are never communicated by color alone:
 
-- **Classical**: `●` circle (`--nc-model-classical`: `#38bdf8` dark / `#0369a1` light)
-- **Quantum**: `◆` diamond (`--nc-model-quantum`: `#2dd4bf` dark / `#066d59` light)
-- **Hybrid NN**: `▲` triangle (`--nc-model-hqnn`: `#a78bfa` dark / `#6d28d9` light)
-- **Cascade**: `■` square (`--nc-model-cascade`: `#fbbf24` dark / `#b45309` light)
+- **Classical**: `●` circle (`--nc-model-classical`: `#1745f0` light / `#6b8eff` dark)
+- **Quantum**: `◆` diamond (`--nc-model-quantum`: `#1f7a50` light / `#4cc38a` dark)
+- **Hybrid NN**: `▲` triangle (`--nc-model-hqnn`: `#6d28d9` light / `#a78bfa` dark)
+- **Cascade**: `■` square (`--nc-model-cascade`: `#8f6106` light / `#eab308` dark)
 
 ## 3. Typography
 
-- **Sans**: Self-hosted **Geist** (`geist/font/sans`, SIL Open Font License, loaded locally via `next/font/local`, zero third-party network requests).
-- **Mono**: Self-hosted **Geist Mono** (`geist/font/mono`) for display `h1` headlines, `11px` uppercase tracked section eyebrows (`0.16em`), synthetic PANs, run IDs, bundle IDs, SHA-256 digests, and score tables.
+- **Hero Display Serif**: Self-hosted **Geist Serif** (`geist/font/serif`, SIL OFL, loaded locally via `next/font/local`) on the landing hero `h1` (`font-normal`, sentence-case, `1.0` line-height, `-0.025em` tracking) so the hero statement stands cleanly apart from the `Geist Mono` eyebrows and `Inter` UI copy.
+- **UI & Body Sans**: Self-hosted **Inter** (`@fontsource/inter@5.3.0`, OFL-1.1, weights `400`, `500`, `600`, `700`), `13px`–`14px` body copy (`1.55`–`1.6` line-height) and `14px` medium-weight buttons (`20px` line-height).
+- **Technical Mono**: Self-hosted **Geist Mono** (`geist@1.9.2`, SIL OFL, loaded locally via `next/font/local`). Section/dashboard headings use `Geist Mono` (`500` weight); card titles and `.nc-eyebrow` kickers use `11px` uppercase `Geist Mono` (`400` weight, `0.16em` tracking).
 - **Tabular Numerals**: `font-variant-numeric: tabular-nums` is enforced on all metrics, KPIs, tables, and score readouts.
 
 ## 4. Core Components & Motion
 
-- **UI Primitives (`src/components/ui/`)**: `Button` / `ButtonLink` (including optional `ticks` architectural `4px` corner registration squares), `Badge`, `ModelBadge`, `Card`, `Tabs`, `Table` / `TableScroll`, `Skeleton`, `Input` / `Select` / `Switch`, `Sheet` / `Tooltip`, and monochrome inline SVG icons.
+- **UI Primitives (`src/components/ui/`)**: `Button` / `ButtonLink` (sharp `0px` corners with `4px` corner registration ticks), `Badge`, `ModelBadge` (pairing geometric shapes with color), `Card`, `Tabs`, `Table` / `TableScroll`, `Skeleton`, `Input` / `Select` / `Switch`, `Sheet` / `Tooltip`, and monochrome inline SVG icons.
 - **Brand Mark (`src/components/brand/mark.tsx`)**: Original SVG needle-and-reticle motif representing classical screening plus selective uncertainty-band routing.
 - **Transaction Card (`src/components/brand/transaction-card.tsx`)**: Synthetic `3.37:2.125` payment card face (`SYNTHETIC CARDHOLDER`, chip SVG, contactless icon, ₹ amount, Needlecast mark, `"Illustrative transaction, not measured"` disclosure) paired with a route strip using `classical_only`, `quantum_rescored`, and `classical_fallback`.
 - **Card Swap (`src/components/brand/card-swap.tsx`)**: 3D perspective card stack animating `transform` and `opacity` only, with hover pause, `IntersectionObserver` + `visibilitychange` pausing, visible `Pause` / `Play` control, keyboard card promotion (`Enter`/`Space`), responsive mobile stacking, and a static fanned stack under `prefers-reduced-motion: reduce`.
-- **Charts (`src/lib/chart-theme.ts`, `src/components/charts/charts.tsx`)**: Shared ECharts theme reactive to dark/light mode changes, keeping accessible `<details>` data tables and the `UnavailableChart` fallback when ECharts is absent. Below-the-fold landing charts defer ECharts loading until scrolled into view, keeping initial `/` JavaScript at `172.5 kB` gzipped (`CLS: 0.011`).
+- **Dashboard Primitives (`src/components/dashboard/primitives.tsx`)**: Swiss-technical `1px` architectural grid components used across all internal routes (`KpiStrip`, interactive `PipelineFlow` blueprint, proportional `SplitTimeline`, `ConfusionGrid` for TN/FP/FN/TP counts, and hairline `MeterBar`s for TreeSHAP drivers and nearest QSVM support similarity), paired with a grouped collapsible sidebar (`Pipeline`, `Evaluation`, `Project`) and a split two-column scoring workbench (`ScoringPage` + `BatchReview`).
+- **Charts (`src/lib/chart-theme.ts`, `src/components/charts/charts.tsx`)**: Shared ECharts theme reactive to dark/light mode changes, keeping accessible `<details>` data tables and the `UnavailableChart` fallback when ECharts is absent. Below-the-fold landing charts defer ECharts loading until scrolled into view.
 
 ## 5. Visual Verification Screenshots
 
-All routes (`/`, `/overview`, `/data`, `/reduction`, `/scoring`, `/comparison`, `/diagnostics`, `/roadmap`) were verified in headless Chromium at `1440px`, `1024px`, and `390px` in both `dark` and `light` themes (`48` captures total, `0` horizontal overflows, `0` console errors, `30/30` Playwright + WCAG 2.2 AA axe checks passing).
+All routes (`/`, `/overview`, `/data`, `/reduction`, `/scoring`, `/comparison`, `/diagnostics`, `/roadmap`) are verified in headless Chromium at `1440px`, `1024px`, and `390px` in both `light` and `dark` themes (`48` captures total).
 
-| Surface | Dark (`1440px`) | Light (`1440px`) | Mobile (`390px`) |
+| Surface | Light (`1440px`) | Dark (`1440px`) | Mobile (`390px`) |
 | --- | --- | --- | --- |
-| Landing (`/`) | [landing-dark-1440.png](screenshots/landing-dark-1440.png) | [landing-light-1440.png](screenshots/landing-light-1440.png) | [landing-dark-390.png](screenshots/landing-dark-390.png) |
-| Overview (`/overview`) | [overview-dark-1440.png](screenshots/overview-dark-1440.png) | [overview-light-1440.png](screenshots/overview-light-1440.png) | [overview-dark-390.png](screenshots/overview-dark-390.png) |
-| Scoring (`/scoring`) | [scoring-dark-1440.png](screenshots/scoring-dark-1440.png) | [scoring-light-1440.png](screenshots/scoring-light-1440.png) | [scoring-dark-390.png](screenshots/scoring-dark-390.png) |
-| Comparison (`/comparison`) | [comparison-dark-1440.png](screenshots/comparison-dark-1440.png) | [comparison-light-1440.png](screenshots/comparison-light-1440.png) | [comparison-dark-390.png](screenshots/comparison-dark-390.png) |
-| Datasets (`/data`) | [data-dark-1440.png](screenshots/data-dark-1440.png) | [data-light-1440.png](screenshots/data-light-1440.png) | [data-dark-390.png](screenshots/data-dark-390.png) |
-| Reduction (`/reduction`) | [reduction-dark-1440.png](screenshots/reduction-dark-1440.png) | [reduction-light-1440.png](screenshots/reduction-light-1440.png) | [reduction-dark-390.png](screenshots/reduction-dark-390.png) |
-| Diagnostics (`/diagnostics`) | [diagnostics-dark-1440.png](screenshots/diagnostics-dark-1440.png) | [diagnostics-light-1440.png](screenshots/diagnostics-light-1440.png) | [diagnostics-dark-390.png](screenshots/diagnostics-dark-390.png) |
-| Roadmap (`/roadmap`) | [roadmap-dark-1440.png](screenshots/roadmap-dark-1440.png) | [roadmap-light-1440.png](screenshots/roadmap-light-1440.png) | [roadmap-dark-390.png](screenshots/roadmap-dark-390.png) |
+| Landing (`/`) | [landing-light-1440.png](screenshots/landing-light-1440.png) | [landing-dark-1440.png](screenshots/landing-dark-1440.png) | [landing-light-390.png](screenshots/landing-light-390.png) |
+| Overview (`/overview`) | [overview-light-1440.png](screenshots/overview-light-1440.png) | [overview-dark-1440.png](screenshots/overview-dark-1440.png) | [overview-light-390.png](screenshots/overview-light-390.png) |
+| Scoring (`/scoring`) | [scoring-light-1440.png](screenshots/scoring-light-1440.png) | [scoring-dark-1440.png](screenshots/scoring-dark-1440.png) | [scoring-light-390.png](screenshots/scoring-light-390.png) |
+| Comparison (`/comparison`) | [comparison-light-1440.png](screenshots/comparison-light-1440.png) | [comparison-dark-1440.png](screenshots/comparison-dark-1440.png) | [comparison-light-390.png](screenshots/comparison-light-390.png) |
+| Datasets (`/data`) | [data-light-1440.png](screenshots/data-light-1440.png) | [data-dark-1440.png](screenshots/data-dark-1440.png) | [data-light-390.png](screenshots/data-light-390.png) |
+| Reduction (`/reduction`) | [reduction-light-1440.png](screenshots/reduction-light-1440.png) | [reduction-dark-1440.png](screenshots/reduction-dark-1440.png) | [reduction-light-390.png](screenshots/reduction-light-390.png) |
+| Diagnostics (`/diagnostics`) | [diagnostics-light-1440.png](screenshots/diagnostics-light-1440.png) | [diagnostics-dark-1440.png](screenshots/diagnostics-dark-1440.png) | [diagnostics-light-390.png](screenshots/diagnostics-light-390.png) |
+| Roadmap (`/roadmap`) | [roadmap-light-1440.png](screenshots/roadmap-light-1440.png) | [roadmap-dark-1440.png](screenshots/roadmap-dark-1440.png) | [roadmap-light-390.png](screenshots/roadmap-light-390.png) |

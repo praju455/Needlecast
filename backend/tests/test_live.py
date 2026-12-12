@@ -130,6 +130,7 @@ def test_real_bundle_activation_and_timeout(database, tmp_path, monkeypatch):
     if (source / "m05-ulb-diagnostics-v1/report.json").is_file():
         assert len(evidence.circuits) == 3 and evidence.kernel is not None
         assert len(evidence.kernel.matrix) == 16
+        assert evidence.kernel.classes == [0] * 8 + [1] * 8
     if (source / "m06-ulb-hqnn-v1/report.json").is_file():
         assert {layer.label for layer in evidence.hqnn_gradients} == {
             "encoder",
