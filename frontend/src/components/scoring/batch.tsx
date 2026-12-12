@@ -191,8 +191,8 @@ export function BatchReview({ run }: { run: PublishedRun }) {
             ]}
           />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-            <Card className={selected ? "lg:col-span-6" : "lg:col-span-12"}>
+          <div className="space-y-4">
+            <Card>
               <CardHeader>
                 <div>
                   <CardTitle>Review queue</CardTitle>
@@ -211,7 +211,10 @@ export function BatchReview({ run }: { run: PublishedRun }) {
                 </div>
               </CardHeader>
 
-              <label className="mb-3 inline-flex flex-row items-center gap-2 text-xs">
+              <label
+                style={{ display: "inline-flex" }}
+                className="mb-3 flex-row items-center gap-2 text-xs cursor-pointer"
+              >
                 <input
                   type="checkbox"
                   checked={onlyFlagged}
@@ -266,7 +269,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
             </Card>
 
             {selected && (
-              <Card className="lg:col-span-6">
+              <Card>
                 <div
                   ref={detail}
                   tabIndex={-1}
