@@ -1,15 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { KpiStrip } from "@/components/dashboard/primitives";
 import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
 import { ScoreTrace } from "@/components/scoring/trace";
 import { maxBatchRows, maxCsvSize, parseTransactions } from "@/components/scoring/transaction-csv";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableScroll,
+} from "@/components/ui/table";
 import { score, type PublishedRun, type ScoreResponse } from "@/lib/api";
-import { percent } from "@/lib/format";
+import { count, percent } from "@/lib/format";
 
 type ScoredRow = { line: number; result: ScoreResponse };
 
@@ -61,6 +70,8 @@ export function BatchReview({ run }: { run: PublishedRun }) {
   }
 
   const flagged = results.filter(({ result }) => result.decision === "review");
+  const rescored = results.filter(({ result }) => result.route === "quantum_rescored");
+  const cleared = results.length - flagged.length;
   const visible = onlyFlagged ? flagged : results;
   const showDemoBatch = run.quantum_routing_enabled && run.policy_id === demoPolicyId;
 
@@ -83,7 +94,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
               type="file"
               accept=".csv,text/csv"
               disabled={busy || reading}
-              className="mt-1 text-xs text-muted file:mr-3 file:rounded-xs file:border file:border-rule-strong file:bg-elevated file:px-3 file:py-1.5 file:font-mono file:text-xs file:text-ink"
+              className="mt-1 text-xs text-muted file:mr-3 file:border file:border-rule-strong file:bg-elevated file:px-3 file:py-1.5 file:font-mono file:text-xs file:text-ink"
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
@@ -152,88 +163,123 @@ export function BatchReview({ run }: { run: PublishedRun }) {
       </Card>
 
       {results.length > 0 && (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Review queue</CardTitle>
-              <p className="run-meta mt-2 mb-0 text-xs text-muted">
-                <span className="font-mono text-ink">{results[0].result.bundle_id}</span>
-                <span>
-                  <strong className="text-ink">{results.length}</strong> scored
-                </span>
-                <span>
-                  <strong className="text-ink">{flagged.length}</strong> flagged
-                </span>
-                <span>
-                  <strong className="text-ink">
-                    {results.filter(({ result }) => result.route === "quantum_rescored").length}
-                  </strong>{" "}
-                  QSVM re-scored
-                </span>
-              </p>
-            </div>
-          </CardHeader>
+        <>
+          <KpiStrip
+            columns={4}
+            items={[
+              {
+                label: "Scored rows",
+                value: count.format(results.length),
+                hint: `Bundle ${results[0].result.bundle_id}`,
+              },
+              {
+                label: "Flagged for review",
+                value: count.format(flagged.length),
+                hint: `${percent.format(flagged.length / results.length)} of batch`,
+              },
+              {
+                label: "Cleared automatically",
+                value: count.format(cleared),
+                hint: "Below policy review threshold",
+              },
+              {
+                label: "QSVM re-scored",
+                value: count.format(rescored.length),
+                accent: true,
+                hint: "Entered Stage 2 uncertainty band",
+              },
+            ]}
+          />
 
-          <label className="mb-3 inline-flex flex-row items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={onlyFlagged}
-              onChange={(event) => setOnlyFlagged(event.target.checked)}
-            />
-            <span>Flagged cases only</span>
-          </label>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
+            <Card className={selected ? "lg:col-span-6" : "lg:col-span-12"}>
+              <CardHeader>
+                <div>
+                  <CardTitle>Review queue</CardTitle>
+                  <p className="run-meta mt-2 mb-0 text-xs text-muted">
+                    <span className="font-mono text-ink">{results[0].result.bundle_id}</span>
+                    <span>
+                      <strong className="text-ink">{results.length}</strong> scored
+                    </span>
+                    <span>
+                      <strong className="text-ink">{flagged.length}</strong> flagged
+                    </span>
+                    <span>
+                      <strong className="text-ink">{rescored.length}</strong> QSVM re-scored
+                    </span>
+                  </p>
+                </div>
+              </CardHeader>
 
-          {visible.length === 0 ? (
-            <p className="run-guidance text-sm text-muted">No flagged cases in the scored rows.</p>
-          ) : (
-            <TableScroll label="Batch review queue">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>CSV line</TableHead>
-                    <TableHead>Risk score</TableHead>
-                    <TableHead>Decision</TableHead>
-                    <TableHead>Trace</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {visible.map((row) => (
-                    <TableRow key={row.line}>
-                      <TableCell className="font-mono">{row.line}</TableCell>
-                      <TableCell className="font-mono">{percent.format(row.result.final_score)}</TableCell>
-                      <TableCell>
-                        <Badge tone={row.result.decision === "review" ? "danger" : "ok"}>
-                          {row.result.decision === "review" ? "Send to review" : "Clear"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          aria-label={`Inspect CSV line ${row.line}`}
-                          aria-pressed={selected?.line === row.line}
-                          onClick={() => setSelected(row)}
-                        >
-                          Inspect
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableScroll>
-          )}
-        </Card>
-      )}
+              <label className="mb-3 inline-flex flex-row items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={onlyFlagged}
+                  onChange={(event) => setOnlyFlagged(event.target.checked)}
+                />
+                <span>Flagged cases only</span>
+              </label>
 
-      {selected && (
-        <Card>
-          <div ref={detail} tabIndex={-1} aria-label={`Scoring trace for CSV line ${selected.line}`} className="outline-none">
-            <p className="muted font-mono text-xs mb-3">CSV line {selected.line}</p>
-            <ScoreTrace result={selected.result} />
+              {visible.length === 0 ? (
+                <p className="run-guidance text-sm text-muted">No flagged cases in the scored rows.</p>
+              ) : (
+                <TableScroll label="Batch review queue">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>CSV line</TableHead>
+                        <TableHead>Risk score</TableHead>
+                        <TableHead>Decision</TableHead>
+                        <TableHead>Trace</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {visible.map((row) => (
+                        <TableRow key={row.line}>
+                          <TableCell className="font-mono">{row.line}</TableCell>
+                          <TableCell className="font-mono">
+                            {percent.format(row.result.final_score)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge tone={row.result.decision === "review" ? "danger" : "ok"}>
+                              {row.result.decision === "review" ? "Send to review" : "Clear"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              aria-label={`Inspect CSV line ${row.line}`}
+                              aria-pressed={selected?.line === row.line}
+                              onClick={() => setSelected(row)}
+                            >
+                              Inspect
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableScroll>
+              )}
+            </Card>
+
+            {selected && (
+              <Card className="lg:col-span-6">
+                <div
+                  ref={detail}
+                  tabIndex={-1}
+                  aria-label={`Scoring trace for CSV line ${selected.line}`}
+                  className="outline-none"
+                >
+                  <p className="muted font-mono text-xs mb-3">CSV line {selected.line}</p>
+                  <ScoreTrace result={selected.result} />
+                </div>
+              </Card>
+            )}
           </div>
-        </Card>
+        </>
       )}
     </div>
   );

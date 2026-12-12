@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { EvidenceSourceControls, EvidenceSourceProvider, useEvidenceSource } from "@/components/common/evidence-source";
+import {
+  EvidenceSourceControls,
+  EvidenceSourceProvider,
+  useEvidenceSource,
+} from "@/components/common/evidence-source";
 import {
   DashboardTopbar,
   MobileNavDrawer,
@@ -39,16 +43,29 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
         <aside
           className={cn(
             "hidden md:flex shrink-0 flex-col justify-between border-r border-rule bg-surface py-5 transition-[width] duration-200",
-            collapsed ? "w-16 px-2" : "w-56 px-3",
+            collapsed ? "w-16 px-2" : "w-64 px-3",
           )}
         >
           <Navigation collapsed={collapsed} />
-          <div className="border-t border-rule pt-3">
+          <div className="space-y-3 border-t border-rule pt-4">
+            {!collapsed && (
+              <div className="border border-rule bg-elevated px-3 py-2.5 space-y-1">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-subtle">
+                  Execution backend
+                </div>
+                <div className="font-mono text-[11.5px] text-ink">
+                  XGBoost + QSVM simulator
+                </div>
+                <div className="text-[11px] text-muted">
+                  Chronological ULB benchmark
+                </div>
+              </div>
+            )}
             <Link
               href="/"
               title="Back to landing page"
               className={cn(
-                "flex items-center gap-2 rounded-xs px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted hover:bg-elevated hover:text-accent no-underline",
+                "flex items-center gap-2 border border-transparent px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted hover:border-rule hover:bg-elevated hover:text-accent no-underline",
                 collapsed && "justify-center px-1",
               )}
             >
@@ -61,16 +78,16 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
         <main
           id="workspace-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 py-6 sm:px-8 outline-none"
+          className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-6 outline-none"
         >
           <EvidenceSourceControls scoring={scoring} />
-          {children}
-          <footer className="mt-8 border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
+          <div className="space-y-6">{children}</div>
+          <footer className="mt-10 border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
             <div className="flex items-center gap-2">
               <span>Needlecast</span>
               <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
             </div>
-            <span>Research prototype · not a payment-decision system</span>
+            <span>Research prototype · simulator-first · not a payment-decision system</span>
           </footer>
         </main>
       </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TransactionCard } from "@/components/brand/transaction-card";
 import { DataTable } from "@/components/charts/charts";
+import { MeterBar } from "@/components/dashboard/primitives";
 import { Badge } from "@/components/ui/badge";
 import { TableScroll } from "@/components/ui/table";
 import type { ScoreResponse } from "@/lib/api";
@@ -30,16 +31,26 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
   const threshold = result.threshold ?? null;
   const route = result.route ?? "classical_only";
 
+  const maxLatency = Math.max(
+    0.01,
+    ...result.stages.map((s) => (typeof s.latency_ms === "number" ? s.latency_ms : 0)),
+  );
+  const maxAbsShap = Math.max(
+    0.01,
+    ...(result.evidence?.shap ?? []).map((item) => Math.abs(item.margin_contribution)),
+  );
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono text-sm font-medium uppercase tracking-[0.12em] text-ink m-0">Scoring trace</h2>
+        <h2 className="font-mono text-sm font-medium uppercase tracking-[0.12em] text-ink m-0">
+          Scoring trace
+        </h2>
         <Badge tone={result.decision === "review" ? "danger" : "ok"}>
           {result.decision === "review" ? "Send to review" : "Clear"}
         </Badge>
       </div>
 
-      {/* Transaction card visualization */}
       <TransactionCard
         title={result.mode === "live" ? "Live scoring trace" : "Sample scoring trace"}
         cardLast4={result.request_id ? result.request_id.slice(-4).toUpperCase() : "0001"}
@@ -82,8 +93,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
         className="max-w-lg"
       />
 
-      {/* Decision summary + metadata */}
-      <div className="border border-rule bg-elevated p-4 rounded-xs space-y-3">
+      <div className="border border-rule bg-elevated p-4 space-y-3">
         <p className="m-0 text-sm">
           <strong>{result.decision === "review" ? "Send to review" : "Clear"}</strong>
           {" · "}
@@ -108,7 +118,6 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
           </div>
         </dl>
 
-        {/* Score axis */}
         <div className="pt-2 border-t border-rule">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted mb-2">
             <span>Score axis (0% – 100%)</span>
@@ -121,7 +130,7 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
           <div
             role="img"
             aria-label={`Score axis showing final score ${percent.format(result.final_score)}${threshold !== null ? ` against ${percent.format(threshold)} threshold` : ""}`}
-            className="relative h-6 rounded-xs border border-rule bg-surface overflow-hidden"
+            className="relative h-6 border border-rule bg-surface overflow-hidden"
           >
             {threshold !== null && (
               <div
@@ -165,13 +174,17 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
         </div>
       )}
 
-      {reason && <p className="run-guidance font-mono text-xs text-warn">{reason} Applied the classical threshold.</p>}
+      {reason && (
+        <p className="run-guidance font-mono text-xs text-warn">
+          {reason} Applied the classical threshold.
+        </p>
+      )}
 
       <div>
         <h3 className="nc-eyebrow text-muted mb-2">Stage pipeline & latency</h3>
         <ol className="trace m-0">
           {result.stages.map((stage) => (
-            <li key={stage.name} data-invoked={stage.invoked}>
+            <li key={stage.name} data-invoked={stage.invoked} className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong className="font-mono text-xs text-ink">{stage.name}</strong>
                 <div className="font-mono text-xs tabular-nums">
@@ -187,6 +200,14 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
                   )}
                 </div>
               </div>
+              {stage.invoked && stage.latency_ms != null && (
+                <div className="h-1 w-full bg-elevated overflow-hidden">
+                  <div
+                    style={{ width: `${Math.max(4, Math.min(100, (stage.latency_ms / maxLatency) * 100))}%` }}
+                    className="h-full bg-accent/70"
+                  />
+                </div>
+              )}
               <p className="muted mt-1 mb-0 text-xs">{stage.notes}</p>
             </li>
           ))}
@@ -208,10 +229,21 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
               Classical feature contributions
             </h2>
             {result.evidence?.shap?.length ? (
-              <>
-                <p className="muted text-xs mb-2">
+              <div className="space-y-3">
+                <p className="muted text-xs mb-0">
                   Largest TreeSHAP contributions to the raw XGBoost margin, before calibration.
                 </p>
+                <div className="space-y-2 border border-rule bg-elevated p-3">
+                  {result.evidence.shap.slice(0, 6).map((item) => (
+                    <MeterBar
+                      key={item.feature}
+                      label={item.feature}
+                      valueLabel={`${item.margin_contribution >= 0 ? "+" : ""}${item.margin_contribution.toFixed(3)}`}
+                      fraction={Math.abs(item.margin_contribution) / maxAbsShap}
+                      tone={item.margin_contribution >= 0 ? "danger" : "ok"}
+                    />
+                  ))}
+                </div>
                 <TableScroll label="Classical feature contributions">
                   <DataTable
                     headers={["Feature", "Margin contribution"]}
@@ -221,20 +253,33 @@ export function ScoreTrace({ result }: { result: ScoreResponse }) {
                     ])}
                   />
                 </TableScroll>
-              </>
+              </div>
             ) : (
               <p className="muted text-xs m-0">Feature contributions are unavailable for this trace.</p>
             )}
           </div>
 
           {supportingMatches.length > 0 && (
-            <div>
-              <h2 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-1">
-                Nearest QSVM support matches
-              </h2>
-              <p className="muted text-xs mb-2">
-                Similarity only. Individual transaction values are withheld.
-              </p>
+            <div className="space-y-3">
+              <div>
+                <h2 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-ink m-0 mb-1">
+                  Nearest QSVM support matches
+                </h2>
+                <p className="muted text-xs m-0">
+                  Similarity only. Individual transaction values are withheld.
+                </p>
+              </div>
+              <div className="space-y-2 border border-rule bg-elevated p-3">
+                {supportingMatches.map((value, index) => (
+                  <MeterBar
+                    key={index}
+                    label={`Support vector #${index + 1}`}
+                    valueLabel={percent.format(value)}
+                    fraction={value}
+                    tone="accent"
+                  />
+                ))}
+              </div>
               <TableScroll label="Nearest QSVM support matches">
                 <DataTable
                   headers={["Match rank", "Similarity"]}
