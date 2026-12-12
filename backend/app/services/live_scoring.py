@@ -112,6 +112,7 @@ class LiveScoringService:
             deadline_seconds=bundle.config.deadline_seconds,
         )
         used_quantum = decision.route == "quantum"
+        classical_threshold = bundle.policy.classical_threshold
         fallback: FallbackReason | None = None
         if decision.fallback_reason is not None:
             fallback = (
@@ -146,10 +147,11 @@ class LiveScoringService:
             if used_quantum and quantum is not None
             else None,
             final_score=decision.score,
-            threshold=bundle.policy.combined_threshold
-            if used_quantum
-            else bundle.policy.classical_threshold,
+            threshold=bundle.policy.combined_threshold if used_quantum else classical_threshold,
             decision="review" if decision.review else "clear",
+            classical_decision="review"
+            if classical_threshold is not None and score >= classical_threshold
+            else "clear",
             route="quantum_rescored"
             if used_quantum
             else "classical_fallback"

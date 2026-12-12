@@ -235,6 +235,64 @@ Each cell shows **TN / FP / FN / TP** at the frozen threshold.
 | XGBoost alone | 56,880 / 7 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,881 / 6 / 19 / 56 |
 | Validation-selected policy | 56,879 / 8 / 19 / 56 | 56,880 / 7 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,881 / 6 / 19 / 56 | 56,880 / 7 / 19 / 56 |
 
+### Equal review workload replay
+
+The replay used each seed's frozen XGBoost alert count as the review budget. It ranked the same test transactions by hybrid score and took exactly that many alerts, breaking score ties by frozen test order. Each seed allowed 62 or 63 reviews. Both policies selected the same 56 fraud cases in each seed, with zero frauds added to or removed from review. The replay uses the same held-out labels as the original ULB evaluation and leaves the serving thresholds unchanged.
+
+```bash
+PYTHONPATH=.:ml/src python scripts/compare_ulb_review_workload.py \
+  datasets/creditcard.csv artifacts/ulb-2013-kaggle-v3-splits.json \
+  artifacts/release-candidate-v0.1.0
+```
+
+### Validation-selected routing and score blends
+
+This follow-up reuses the five saved M07 XGBoost and QSVM pairs. We tested five distinct score bands per seed by shifting the band around or below the XGBoost cutoff. Each candidate routed at most 1% of the validation rows. We also tested an additive adjustment to the XGBoost log odds based on the second-stage margin. The adjustment centers that margin on the routed validation median and divides by the interquartile range. Five weights control how much the second opinion changes the score. The classical RBF-SVM control used the same 2,000 training rows, eight fitted PCA inputs, and test routing band as the joint QSVM challenger.
+
+Each candidate family selected its band and blend on validation by frauds caught at the frozen XGBoost workload. Validation AP and fewer routed cases resolved ties. The test replay applied the selected rankers to the same ULB transactions, with 63 review slots for seeds 42–44 and 62 for seeds 45–46, as determined by the original XGBoost cutoff. The five seeds share the previously evaluated ULB test window, so these are exploratory results.
+
+| Policy | Test frauds caught across seeds 42–46 | Mean test AP | Mean test share routed |
+| --- | --- | ---: | ---: |
+| XGBoost alone | 56, 56, 56, 56, 56 | 0.7913 | 0% |
+| Published hybrid | 56, 56, 56, 56, 56 | 0.7959 | 0.69% |
+| QSVM with a new score blend | 56, 56, 56, 56, 56 | 0.7956 | 0.69% |
+| QSVM with validation-selected routing | 56, 56, 56, 56, 56 | 0.7959 | 0.82% |
+| QSVM with validation-selected routing and blend | 56, 56, 56, 56, 56 | 0.7955 | 0.82% |
+| RBF-SVM blend on the joint QSVM routing band | 56, 56, 56, 56, 55 | 0.7946 | 0.82% |
+
+In seed 42, validation selected the published routing band again. It reached 8 of the 19 frauds that XGBoost missed, and the new blend added zero frauds to the 63 available review slots. Across all five seeds, every QSVM variant selected the same frauds as XGBoost in the equal-workload replay. RBF-SVM dropped one fraud from review in seed 46. The published hybrid retained the highest mean AP before rounding.
+
+```bash
+PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python scripts/evaluate_ulb_reranking.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts/release-candidate-v0.1.0 \
+  > artifacts/ulb-reranking-v1.json
+```
+
+### Score combiners for disagreement cases
+
+We trained a logistic regression model on the original training window to find cases below the XGBoost routing band that another model considered risky. Within each batch replay, we replaced the lowest-scoring quarter of the original routing slots with the highest logistic regression scores from below the band. The number of second-stage calls and analyst reviews matched the published hybrid and XGBoost review budget, respectively.
+
+Each new combiner fitted the disagreement cases in the validation window. One used XGBoost and logistic regression scores. The other two added either a QSVM or classical RBF-SVM score. The kernels used the same matched training rows and eight-component PCA transform. Every comparison on the new route retained the original QSVM combiner for the cases that stayed in the band.
+
+| Method | Frauds caught per run | Mean test AP |
+| --- | --- | ---: |
+| XGBoost alone | 56 of 75 | 0.79228 |
+| Published hybrid | 56 of 75 | 0.79800 |
+| Disagreement routing with original combiner | 56 of 75 | 0.79740 |
+| Specialist using only XGBoost and logistic regression scores on disagreement cases | 56 of 75 | 0.80064 |
+| Specialist with QSVM on disagreement cases | 56 of 75 | 0.80064 |
+| Specialist with RBF-SVM on disagreement cases | 56 of 75 | 0.80061 |
+
+The table covers seeds 42, 43, 44, and 46. Seed 45's published policy had zero second-stage calls. Each specialist trained on 142 disagreement cases with one labeled fraud per seed. In seed 43, the new route reached three additional frauds that XGBoost had missed. They stayed below the review queue in all variants. The three specialist rankers had nearly identical mean AP. This is an exploratory batch replay on the previously examined ULB test window.
+
+```bash
+PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python scripts/evaluate_ulb_disagreement.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts/release-candidate-v0.1.0 \
+  > artifacts/ulb-disagreement-v1.json
+```
+
 ## Per-seed test results
 
 Each cell shows **AP / fraud recall** for the indicated seed. The run files preserve the full precision and the actual FPR for each seed.

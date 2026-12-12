@@ -94,6 +94,13 @@ Use **Data source → Published runs** to view the active run. Enter a retained 
 
 The comparisons use the M07 held-out report. The dashboard also looks for the M01 split manifest and the M05, M06, and M10 reports inside `BUNDLE_DIR`. Supplementary evidence is displayed when it matches the published run provenance. The Noise tab shows finite-shot and depolarization results from the matching M10 study. An unavailable section shows an empty state.
 
+On **Scoring**, submit any valid `ulb-v1` feature object or open **Batch review** to upload or paste a CSV of up to 100 transactions. Include `V1` through `V28` and `Amount`. The dashboard shows the review count and individual scoring traces, and uses the active bundle for every transaction. The two built-in synthetic examples are available when the published seed-42 hybrid policy is active. One bypasses QSVM and the other changes from clear to review after re-scoring.
+
+```bash
+python -m backend.app.publish activate ulb-hybrid-demo \
+  --report m07-ulb-cascade-v1/report.json --seed 42 --enable-quantum
+```
+
 ### M09 dashboard verification
 
 The production build displayed real ULB benchmark, kernel, and score evidence through the Next.js proxy. Browser checks exercised a retained run, a missing run, sortable benchmark metrics, and a live TreeSHAP trace. At a 390 px viewport, keyboard activation of the skip link targeted the workspace and the page fit without horizontal overflow. The checked light and dark text pairs exceeded 4.5:1 contrast. Charts have data tables and use static rendering transitions. Loading placeholders respect the reduced-motion preference.

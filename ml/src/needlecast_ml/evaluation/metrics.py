@@ -55,6 +55,17 @@ def frozen_threshold_metrics(
     return decision_metrics(labels, p, alerts)
 
 
+def top_review_mask(scores: ArrayLike, review_count: int) -> NDArray[np.bool_]:
+    """Flag the highest scores at an exact workload, breaking ties by input order."""
+    values = np.asarray(scores, dtype=float)
+    if values.ndim != 1 or not np.isfinite(values).all() or not 0 <= review_count <= len(values):
+        raise ValueError("Provide finite scores and a review count within the evaluation window.")
+    order = np.argsort(-values, kind="stable")
+    flags = np.zeros(len(values), dtype=bool)
+    flags[order[:review_count]] = True
+    return flags
+
+
 def decision_metrics(
     labels: ArrayLike, scores: ArrayLike, decisions: ArrayLike
 ) -> dict[str, float | int]:

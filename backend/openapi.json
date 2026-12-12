@@ -1291,6 +1291,17 @@
             "title": "Alignment",
             "type": "number"
           },
+          "classes": {
+            "items": {
+              "enum": [
+                0,
+                1
+              ],
+              "type": "integer"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
           "concentration": {
             "items": {
               "$ref": "#/components/schemas/Trend"
@@ -1797,6 +1808,21 @@
           },
           "classical": {
             "$ref": "#/components/schemas/ScoredModel"
+          },
+          "classical_decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clear",
+                  "review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classical Decision"
           },
           "decision": {
             "enum": [

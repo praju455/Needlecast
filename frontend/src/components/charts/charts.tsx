@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useThemeMode } from "@/components/layout/theme-toggle";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
@@ -20,11 +20,15 @@ function Chart({
   description,
   option,
   table,
+  height = 300,
+  legend,
 }: {
   title: string;
   description: string;
   option: Record<string, unknown>;
   table: ReactNode;
+  height?: number;
+  legend?: ReactNode;
 }) {
   const theme = useThemeMode();
   const baseOption = buildChartThemeOption(theme);
@@ -37,6 +41,7 @@ function Chart({
             <CardDescription className="mt-1">{description}</CardDescription>
           </div>
         </CardHeader>
+        {legend}
         <div aria-label={title} role="img" className="my-2">
           <ECharts
             option={{
@@ -47,7 +52,7 @@ function Chart({
                 ...((option.tooltip as Record<string, unknown> | undefined) ?? {}),
               },
             }}
-            style={{ height: "300px", width: "100%" }}
+            style={{ height: `${height}px`, width: "100%" }}
             notMerge
           />
         </div>
@@ -125,6 +130,76 @@ export function BarChart({ title, description, data }: { title: string; descript
         ],
       }}
       table={<DataTable headers={["Category", "Value"]} rows={data.map((i) => [i.label, i.value])} />}
+    />
+  );
+}
+
+export function PolicyMetricChart({
+  title,
+  description,
+  classical,
+  hybrid,
+  maximum,
+  formatValue,
+  formatAxis,
+}: {
+  title: string;
+  description: string;
+  classical: number;
+  hybrid: number;
+  maximum: number;
+  formatValue: (value: number) => string;
+  formatAxis?: (value: number) => string;
+}) {
+  const palette = getChartPalette(useThemeMode());
+  const policies = ["XGBoost only", "XGBoost + QSVM"];
+  const values = [classical, hybrid];
+  return (
+    <Chart
+      title={title}
+      description={description}
+      height={168}
+      option={{
+        grid: { left: 112, right: 64, top: 12, bottom: 28 },
+        xAxis: {
+          type: "value",
+          min: 0,
+          max: maximum,
+          splitNumber: 2,
+          axisLabel: { color: palette.muted, fontSize: 10, formatter: formatAxis },
+          splitLine: { lineStyle: { color: palette.splitLine } },
+        },
+        yAxis: {
+          type: "category",
+          inverse: true,
+          data: policies,
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: palette.text, fontSize: 11 },
+        },
+        tooltip: { trigger: "item", valueFormatter: formatValue },
+        series: [{
+          type: "bar",
+          barMaxWidth: 20,
+          label: {
+            show: true,
+            position: "right",
+            color: palette.text,
+            fontSize: 11,
+            formatter: ({ dataIndex }: { dataIndex: number }) => formatValue(values[dataIndex]),
+          },
+          data: values.map((value, index) => ({
+            value,
+            itemStyle: { color: palette.series[index === 0 ? 0 : 2], borderRadius: [0, 3, 3, 0] },
+          })),
+        }],
+      }}
+      table={
+        <DataTable
+          headers={["Policy", title]}
+          rows={policies.map((policy, index) => [policy, formatValue(values[index])])}
+        />
+      }
     />
   );
 }
@@ -247,49 +322,145 @@ export function PRCurveChart({
 
 export function HeatmapChart({
   matrix,
-  description = "Synthetic pairwise similarities from 0 to 1. The table samples the first eight rows and columns.",
-  tableSize = 8,
+  classes,
+  description = "Illustrative similarity scores for pairs of transactions.",
 }: {
   matrix: number[][];
+  classes?: readonly (0 | 1)[];
   description?: string;
-  tableSize?: number;
 }) {
+  const [zoomColors, setZoomColors] = useState(false);
   const theme = useThemeMode();
   const palette = getChartPalette(theme);
-  const axes = matrix.map((_, i) => i);
-  const values = matrix.flatMap((row, y) => row.map((value, x) => [x, y, value]));
-  const sample = matrix.slice(0, tableSize).map((row) => row.slice(0, tableSize));
+  const indices = matrix.map((_, i) => i);
+  const labeled = classes?.length === matrix.length && matrix.length > 0;
+  const groups = labeled
+    ? [
+        { prefix: "G", label: "Genuine", rows: indices.filter((i) => classes[i] === 0) },
+        { prefix: "F", label: "Fraud", rows: indices.filter((i) => classes[i] === 1) },
+      ].filter((group) => group.rows.length > 0)
+    : [{ prefix: "T", label: "Transaction", rows: indices }];
+  const transactions = groups.flatMap(({ rows, prefix, label }) =>
+    rows.map((row, i) => ({ row, id: `${prefix}${i + 1}`, label })),
+  );
+  const axes = transactions.map((transaction) => transaction.id);
+  const tableTransactions = groups.flatMap(({ prefix }) =>
+    transactions.filter((transaction) => transaction.id.startsWith(prefix)).slice(0, 8),
+  );
+  let sampleMin = 1;
+  let sampleMax = 0;
+  const points = transactions.flatMap(({ row }, y) =>
+    transactions.map(({ row: column }, x) => {
+      const value = matrix[row][column];
+      sampleMin = Math.min(sampleMin, value);
+      sampleMax = Math.max(sampleMax, value);
+      return [x, y, value];
+    }),
+  );
+  const canZoom = sampleMax > sampleMin && (sampleMin > 0 || sampleMax < 1);
+  const detail = zoomColors && canZoom;
+  const scaleMin = detail ? sampleMin : 0;
+  const scaleMax = detail ? sampleMax : 1;
+  const scaleValue = (value: number) => (detail ? value.toPrecision(4) : String(value));
+  const axisName = { color: palette.text, fontSize: 11 };
   return (
     <Chart
-      title="Class-sorted kernel"
+      title={labeled ? "Class-sorted kernel" : "Transaction similarity kernel"}
       description={description}
+      legend={
+        <div className="my-3 space-y-2 rounded-xs border border-rule bg-elevated px-3 py-2.5 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-medium text-ink">Transaction labels</span>
+            {groups.map(({ prefix, label, rows }) => (
+              <span key={prefix}>
+                <strong className="font-mono text-ink">
+                  {prefix}1{rows.length > 1 ? `–${prefix}${rows.length}` : ""}
+                </strong>{" "}
+                {label}
+              </span>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <div className="min-w-36 flex-1">
+              <p className="mb-1 font-medium text-ink">Kernel similarity scale</p>
+              <div
+                aria-hidden="true"
+                className="h-2 rounded-sm"
+                style={{ background: `linear-gradient(to right, ${palette.heatmap.join(", ")})` }}
+              />
+              <div className="mt-1 flex justify-between gap-2 font-mono text-[10px]">
+                <span>{scaleValue(scaleMin)} · Lower similarity</span>
+                <span>{scaleValue(scaleMax)} · Higher similarity</span>
+              </div>
+            </div>
+            {canZoom && (
+              <label className="shrink-0">
+                Color scale
+                <select
+                  className="text-xs"
+                  value={detail ? "detail" : "full"}
+                  onChange={(event) => setZoomColors(event.target.value === "detail")}
+                >
+                  <option value="full">Full scale (0–1)</option>
+                  <option value="detail">Zoom to sample range</option>
+                </select>
+              </label>
+            )}
+          </div>
+          <p className="m-0">
+            Each cell compares the row and column transactions. Diagonal cells compare a transaction
+            with itself. Hover to see the similarity value.
+            {tableTransactions.length < transactions.length && " The data table shows the first eight transactions per group."}
+          </p>
+        </div>
+      }
       option={{
-        grid: { left: 42, right: 32, bottom: 40, top: 16 },
+        grid: { left: 64, right: 14, bottom: 52, top: 14 },
         xAxis: {
           type: "category",
           data: axes,
+          name: "Column transaction",
+          nameLocation: "middle",
+          nameGap: 29,
+          nameTextStyle: axisName,
           axisLine: { lineStyle: { color: palette.axisLine } },
           axisLabel: { color: palette.muted, fontSize: 10 },
         },
         yAxis: {
           type: "category",
           data: axes,
+          inverse: true,
+          name: "Row transaction",
+          nameLocation: "middle",
+          nameGap: 39,
+          nameTextStyle: axisName,
           axisLine: { lineStyle: { color: palette.axisLine } },
           axisLabel: { color: palette.muted, fontSize: 10 },
         },
         visualMap: {
-          min: 0,
-          max: 1,
+          min: scaleMin,
+          max: scaleMax,
           show: false,
           inRange: { color: palette.heatmap },
         },
-        tooltip: {},
-        series: [{ type: "heatmap", data: values }],
+        tooltip: {
+          trigger: "item",
+          renderMode: "richText",
+          formatter: ({ value: [x, y, similarity] }: { value: [number, number, number] }) => {
+            const row = transactions[y];
+            const column = transactions[x];
+            return `${row.id} (${row.label}) × ${column.id} (${column.label})\nSimilarity ${similarity.toFixed(4)}`;
+          },
+        },
+        series: [{ type: "heatmap", data: points }],
       }}
       table={
         <DataTable
-          headers={["Row", ...axes.slice(0, tableSize).map(String)]}
-          rows={sample.map((row, i) => [i, ...row])}
+          headers={["Row / column", ...tableTransactions.map(({ id }) => id)]}
+          rows={tableTransactions.map(({ row, id }) => [
+            id,
+            ...tableTransactions.map(({ row: column }) => matrix[row][column].toFixed(4)),
+          ])}
         />
       }
     />

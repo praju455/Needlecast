@@ -131,6 +131,7 @@ def _quantum(
         return KernelSummary(
             name=name,
             matrix=grid,
+            classes=labels[sample].tolist(),
             alignment=full_width.centered_label_alignment,
             concentration=[
                 Trend(label=str(point.width), value=point.off_diagonal_variance)
