@@ -6,11 +6,14 @@ import useSWR from "swr";
 import { PlaceholderBanner } from "@/components/common/placeholder-banner";
 import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/icons";
+import { benchmarks, type DatasetId } from "@/lib/benchmarks";
 import { readActiveRun, readEvidence, type PublishedRun } from "@/lib/api";
 
 type Mode = "stub" | "live";
 
 interface WorkspaceContextValue {
+  dataset: DatasetId;
+  setDataset: (dataset: DatasetId) => void;
   mode: Mode;
   runId: string;
   runInput: string;
@@ -21,6 +24,8 @@ interface WorkspaceContextValue {
 }
 
 const Workspace = createContext<WorkspaceContextValue>({
+  dataset: "ulb",
+  setDataset: () => {},
   mode: "stub",
   runId: "active",
   runInput: "active",
@@ -34,6 +39,7 @@ export function EvidenceSourceProvider({ children }: { children: ReactNode }) {
   const [modeChoice, setModeChoice] = useState<Mode>();
   const { data: activeRun } = useSWR("active-score-run", readActiveRun, { shouldRetryOnError: false });
   const mode: Mode = modeChoice ?? (activeRun ? "live" : "stub");
+  const [dataset, setDataset] = useState<DatasetId>("ulb");
   const [runId, setRunId] = useState("active");
   const [runInput, setRunInput] = useState("active");
 
@@ -44,21 +50,49 @@ export function EvidenceSourceProvider({ children }: { children: ReactNode }) {
 
   return (
     <Workspace.Provider
-      value={{ mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun }}
+      value={{ dataset, setDataset, mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun }}
     >
       {children}
     </Workspace.Provider>
   );
 }
 
+export function DatasetSwitch() {
+  const { dataset, setDataset } = useEvidenceSource();
+  return (
+    <div className="actions m-0" role="group" aria-label="Dataset">
+      {(Object.keys(benchmarks) as DatasetId[]).map((id) => (
+        <Button
+          key={id}
+          size="sm"
+          variant={dataset === id ? "primary" : "secondary"}
+          aria-pressed={dataset === id}
+          onClick={() => setDataset(id)}
+        >
+          {benchmarks[id].label}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 export function EvidenceSourceControls({ scoring = false }: { scoring?: boolean }) {
-  const { mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun } =
+  const { dataset, mode, runId, runInput, activeRun, setModeChoice, setRunInput, submitRun } =
     useEvidenceSource();
+
+  if (!scoring && dataset === "ieee") {
+    return (
+      <div className="mb-5 border border-rule bg-surface px-4 py-3">
+        <DatasetSwitch />
+      </div>
+    );
+  }
 
   return (
     <div className="mb-5 space-y-2.5">
       <div className="flex flex-wrap items-end justify-between gap-3 border border-rule bg-surface px-4 py-3">
         <div className="flex flex-wrap items-end gap-3">
+          {!scoring && <DatasetSwitch />}
           <label className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
             Data source
             <select

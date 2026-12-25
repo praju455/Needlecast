@@ -19,10 +19,14 @@ export const dashboardSections = [
   { href: "/scoring", label: "Scoring", code: "04", group: "Evaluation", hint: "Live trace & CSV batch" },
   { href: "/comparison", label: "Model comparison", code: "05", group: "Evaluation", hint: "Budgets, PR/ROC & cost" },
   { href: "/diagnostics", label: "Diagnostics", code: "06", group: "Evaluation", hint: "Circuits, kernel & noise" },
-  { href: "/roadmap", label: "Roadmap", code: "07", group: "Project", hint: "Milestone ledger" },
+  { href: "/stream", label: "Live stream", code: "07", group: "Analyst desk", hint: "Watch transactions arrive" },
+  { href: "/cases", label: "Case queue", code: "08", group: "Analyst desk", hint: "Review flagged cases" },
+  { href: "/budget", label: "Review budget", code: "09", group: "Analyst desk", hint: "Frauds caught by workload" },
+  { href: "/monitoring", label: "Monitoring", code: "10", group: "Analyst desk", hint: "Alerts, fallbacks & speed" },
+  { href: "/roadmap", label: "Roadmap", code: "11", group: "Project", hint: "Milestone ledger" },
 ] as const;
 
-const navGroups = ["Pipeline", "Evaluation", "Project"] as const;
+const navGroups = ["Pipeline", "Evaluation", "Analyst desk", "Project"] as const;
 
 export function Navigation({
   collapsed = false,
@@ -99,7 +103,7 @@ export function DashboardTopbar({
   onToggleCollapse,
   onOpenMobileMenu,
 }: {
-  mode: "stub" | "live";
+  mode: "stub" | "live" | "offline";
   runId: string;
   collapsed: boolean;
   onToggleCollapse: () => void;
@@ -147,7 +151,7 @@ export function DashboardTopbar({
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <Badge
             tone={mode === "live" ? "live" : "stub"}
-            title={mode === "live" ? `Active run: ${runId}` : "Sample demo mode"}
+            title={mode === "live" ? `Active run: ${runId}` : mode === "offline" ? "The scoring API is not connected" : "Sample demo mode"}
           >
             <span
               aria-hidden="true"
@@ -156,7 +160,7 @@ export function DashboardTopbar({
             {mode === "live" ? (
               <span className="max-w-[140px] truncate">Live · {runId}</span>
             ) : (
-              <span>Sample demo</span>
+              <span>{mode === "offline" ? "API offline" : "Sample demo"}</span>
             )}
           </Badge>
           <ThemeToggle />

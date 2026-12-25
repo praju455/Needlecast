@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/overview", "/data", "/reduction", "/scoring", "/comparison", "/diagnostics", "/roadmap"];
+  const routes = ["", "/overview", "/data", "/reduction", "/scoring", "/comparison", "/diagnostics", "/stream", "/cases", "/budget", "/monitoring", "/roadmap"];
   return routes.map((route) => ({
     url: `http://127.0.0.1:3000${route}`,
     changeFrequency: "weekly",

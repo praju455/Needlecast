@@ -8,10 +8,12 @@ import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { BatchReview } from "@/components/scoring/batch";
 import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
+import { WhatIf } from "@/components/scoring/what-if";
 import { ScoreTrace } from "@/components/scoring/trace";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { recordScore, timedScore } from "@/lib/activity";
 import { readActiveRun, score, type ScoreResponse } from "@/lib/api";
 
 export default function ScoringPage() {
@@ -28,13 +30,15 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
   const [transaction, setTransaction] = useState("");
   const [result, setResult] = useState<ScoreResponse>();
   const [error, setError] = useState("");
+  const [caseError, setCaseError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [batch, setBatch] = useState(false);
+  const [view, setView] = useState<"single" | "batch" | "what-if">("single");
   const showDemoCases = active.data?.quantum_routing_enabled && active.data.policy_id === demoPolicyId;
 
   async function runScore(input: string) {
     setBusy(true);
     setError("");
+    setCaseError("");
     setResult(undefined);
     try {
       if (live) {
@@ -59,13 +63,14 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
             "Provide finite numeric values for all required features and a nonnegative Amount.",
           );
         }
-        const response = await score({
+        const { result: response, responseMs } = await timedScore({
           feature_schema_id: active.data.feature_schema_id,
           transaction: record,
           explain: true,
           mode,
         });
         setResult(response);
+        setCaseError(recordScore({ transaction: record, result: response, origin: "Single transaction", responseMs }));
         if (response.bundle_id !== active.data.run_id || response.policy_id !== active.data.policy_id) {
           void active.mutate();
         }
@@ -118,34 +123,36 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
               </Badge>
             </p>
             <div className="actions m-0" role="group" aria-label="Scoring view">
-              <Button
-                variant={batch ? "secondary" : "primary"}
-                size="sm"
-                aria-pressed={!batch}
-                onClick={() => setBatch(false)}
-              >
-                Single transaction
-              </Button>
-              <Button
-                variant={batch ? "primary" : "secondary"}
-                size="sm"
-                aria-pressed={batch}
-                onClick={() => setBatch(true)}
-              >
-                Batch review
-              </Button>
+              {([["single", "Single transaction"], ["batch", "Batch review"], ["what-if", "What-if"]] as const).map(
+                ([key, label]) => (
+                  <Button
+                    key={key}
+                    variant={view === key ? "primary" : "secondary"}
+                    size="sm"
+                    aria-pressed={view === key}
+                    onClick={() => setView(key)}
+                  >
+                    {label}
+                  </Button>
+                ),
+              )}
             </div>
           </div>
         </Card>
       )}
 
       {active.data && (
-        <div hidden={!batch}>
-          <BatchReview run={active.data} />
-        </div>
+        <>
+          <div hidden={view !== "batch"}>
+            <BatchReview run={active.data} />
+          </div>
+          <div hidden={view !== "what-if"}>
+            <WhatIf key={active.data.policy_id} run={active.data} current={transaction} />
+          </div>
+        </>
       )}
 
-      <div hidden={batch}>
+      <div hidden={view !== "single"}>
         {live && (active.error || !active.data) ? (
           <ResourceState
             error={active.error}
@@ -291,7 +298,14 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
                   {error}
                 </p>
               ) : result ? (
-                <ScoreTrace result={result} />
+                <>
+                  {caseError && (
+                    <p role="alert" className="mt-0 text-sm font-medium text-danger">
+                      This result was not added to the case queue. {caseError}
+                    </p>
+                  )}
+                  <ScoreTrace result={result} />
+                </>
               ) : (
                 <div className="py-8 space-y-3">
                   <span className="nc-eyebrow text-muted">Awaiting request</span>

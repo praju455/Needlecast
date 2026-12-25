@@ -29,3 +29,51 @@ Browser calls use the same-origin Next.js rewrite via `BACKEND_URL` (`/api/*`). 
 - **Placeholder data notice**: Sample demo mode displays a persistent **Placeholder data** banner across all dashboard views.
 
 See [the UI design guide](ui/DESIGN.md), [reference analysis](ui/REFERENCE_ANALYSIS.md), [developer guide](21-developer-guide.md), and [placeholder data policy](stub-data-policy.md).
+
+## Analyst desk
+
+These pages show how an analyst would work with the model's review recommendations. They extend the research dashboard and do not make payment decisions.
+
+| Page | What it does |
+| --- | --- |
+| Live stream | Sends 50 synthetic transactions through the active model one at a time. If the API is offline, it replays scores recorded from the seed-42 hybrid. |
+| Case queue | Opens a case for each flagged transaction from the stream, batch, or single scoring form. An analyst records a decision and notes and downloads a PDF report. |
+| Review budget | Shows frauds caught, false alerts, and illustrative cost at each review budget using the saved test scores. |
+| Monitoring | Summarizes alerts, QSVM use, fallbacks, failures, and response times for activity in the current browser. |
+
+**What-if** on the Scoring page changes a transaction's inputs and re-scores it. These tests do not open cases or count toward monitoring.
+
+Cases and activity stay in browser storage. Cases keep the amount, scores, and decision evidence and leave out V1 through V28. The browser holds up to 500 cases and 1,000 activity events. A deployment would need server storage, sign-in, and access control before several analysts could share a queue.
+
+### Refresh the recorded data
+
+Run these from the repository root. The first command needs the ULB CSV and saved bundles. The second needs a running API with an active hybrid bundle and a CSV of synthetic rows.
+
+```bash
+PYTHONPATH=.:ml/src python scripts/export_review_curves.py ulb datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts \
+  --output frontend/src/content/review-curves-ulb.json
+python scripts/record_demo_stream.py synthetic.csv \
+  --output frontend/src/content/stream-recording.json
+```
+
+### Add IEEE-CIS results
+
+The dataset switch shows IEEE-CIS as **Training pending** until its held-out results are added. Save one CSV per seed, such as `seed-42.csv`, with the test rows in chronological order.
+
+| Column | Value |
+| --- | --- |
+| `label` | 1 for fraud and 0 for legitimate |
+| `amount` | Transaction amount |
+| `xgboost` | XGBoost score |
+| `hybrid` | Final score after routing and combining, for every test row |
+| `xgboost_flag`, `hybrid_flag` | 1 if the threshold frozen on validation sends the row to review, otherwise 0 |
+
+Keep these CSVs out of Git. Convert them to totals with the command below, choosing a maximum budget that suits the dataset, then rebuild the dashboard.
+
+```bash
+PYTHONPATH=.:ml/src python scripts/export_review_curves.py scores IEEE-CIS seed-42.csv seed-43.csv \
+  --max-budget 6000 --step 25 --output frontend/src/content/review-curves-ieee.json
+```
+
+The import adds the benchmark table and simulator. Live IEEE-CIS scoring needs its own API input schema and model bundle.

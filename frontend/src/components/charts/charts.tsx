@@ -204,6 +204,56 @@ export function PolicyMetricChart({
   );
 }
 
+export function PolicyCurveChart({
+  title,
+  description,
+  budgets,
+  classical,
+  hybrid,
+  selected,
+}: {
+  title: string;
+  description: string;
+  budgets: number[];
+  classical: number[];
+  hybrid: number[];
+  selected: number;
+}) {
+  const palette = getChartPalette(useThemeMode());
+  const step = Math.max(1, Math.floor(budgets.length / 20));
+  const axis = { axisLine: { lineStyle: { color: palette.axisLine } }, axisLabel: { color: palette.muted, fontSize: 11 }, nameTextStyle: { color: palette.muted, fontSize: 11 } };
+  const line = (name: string, values: number[], color: string, type: string) => ({
+    name, type: "line", step: "end", showSymbol: false, lineStyle: { width: 2, color, type }, itemStyle: { color },
+    data: values.map((value, index) => [budgets[index], value]),
+  });
+  return (
+    <Chart
+      title={title}
+      description={description}
+      option={{
+        legend: { top: 0, textStyle: { color: palette.text } },
+        grid: { left: 52, right: 24, top: 40, bottom: 52 },
+        tooltip: { trigger: "axis" },
+        xAxis: { ...axis, type: "value", name: "Transactions reviewed", nameLocation: "middle", nameGap: 30, max: budgets.at(-1), splitLine: { show: false } },
+        yAxis: { ...axis, type: "value", name: "Frauds caught", splitLine: { lineStyle: { color: palette.splitLine } } },
+        series: [
+          {
+            ...line("XGBoost only", classical, palette.series[0], "solid"),
+            markLine: { symbol: "none", label: { show: false }, lineStyle: { color: palette.muted, type: "dotted" }, data: [{ xAxis: budgets[selected] }] },
+          },
+          line("XGBoost + QSVM", hybrid, palette.series[3], "dashed"),
+        ],
+      }}
+      table={
+        <DataTable
+          headers={["Reviewed", "XGBoost only", "XGBoost + QSVM"]}
+          rows={budgets.flatMap((budget, index) => (index % step === 0 || index === selected ? [[budget, classical[index], hybrid[index]]] : []))}
+        />
+      }
+    />
+  );
+}
+
 export function LineBandChart({
   title,
   description,

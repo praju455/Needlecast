@@ -6,6 +6,7 @@ import { useEvidenceSource } from "@/components/common/evidence-source";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
 import { KpiStrip } from "@/components/dashboard/primitives";
+import { DatasetComparison } from "@/components/run/dataset-comparison";
 import { PublishedPage } from "@/components/run/published";
 import { ModelBadge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -22,7 +23,12 @@ const fields = [
 
 export default function ComparisonPage() {
   const { mode } = useEvidenceSource();
-  return mode === "live" ? <PublishedPage section="comparison" /> : <SamplePage />;
+  return (
+    <>
+      {mode === "live" ? <PublishedPage section="comparison" /> : <SamplePage />}
+      <DatasetComparison />
+    </>
+  );
 }
 
 function SamplePage() {

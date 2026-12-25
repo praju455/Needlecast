@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { KpiStrip } from "@/components/dashboard/primitives";
 import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
@@ -17,7 +18,8 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
-import { score, type PublishedRun, type ScoreResponse } from "@/lib/api";
+import { recordScore, timedScore } from "@/lib/activity";
+import type { PublishedRun, ScoreResponse } from "@/lib/api";
 import { count, percent } from "@/lib/format";
 
 type ScoredRow = { line: number; result: ScoreResponse };
@@ -29,6 +31,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
   const [selected, setSelected] = useState<ScoredRow>();
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [error, setError] = useState("");
+  const [caseError, setCaseError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const detail = useRef<HTMLDivElement>(null);
@@ -41,6 +44,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
     event.preventDefault();
     setBusy(true);
     setError("");
+    setCaseError("");
     setSelected(undefined);
     setResults([]);
     setExpected(0);
@@ -50,7 +54,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
       setExpected(rows.length);
       for (const { line, transaction } of rows) {
         currentLine = line;
-        const result = await score({
+        const { result, responseMs } = await timedScore({
           mode: "live",
           feature_schema_id: run.feature_schema_id,
           transaction,
@@ -60,6 +64,8 @@ export function BatchReview({ run }: { run: PublishedRun }) {
           throw new Error("The active model changed. Refresh the page before starting another batch.");
         }
         setResults((previous) => [...previous, { line, result }]);
+        const problem = recordScore({ transaction, result, origin: `Batch CSV line ${line}`, responseMs });
+        if (problem) setCaseError(problem);
       }
     } catch (failure) {
       const message = failure instanceof Error ? failure.message : "Batch scoring failed.";
@@ -155,6 +161,11 @@ export function BatchReview({ run }: { run: PublishedRun }) {
             Scored {results.length} of {expected} transactions…
           </p>
         )}
+        {caseError && (
+          <p role="alert" className="run-guidance text-xs font-medium text-danger">
+            Some flagged rows were not added to the case queue. {caseError}
+          </p>
+        )}
         {error && (
           <p role="alert" className="run-guidance text-xs font-medium text-danger">
             {error}
@@ -209,6 +220,11 @@ export function BatchReview({ run }: { run: PublishedRun }) {
                     </span>
                   </p>
                 </div>
+                {flagged.length > 0 && (
+                  <Link href="/cases" className="text-xs text-accent underline underline-offset-4">
+                    Open flagged cases in the queue →
+                  </Link>
+                )}
               </CardHeader>
 
               <label

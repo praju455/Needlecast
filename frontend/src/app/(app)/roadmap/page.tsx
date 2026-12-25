@@ -42,7 +42,7 @@ export default function RoadmapPage() {
   return (
     <>
       <PageIntro
-        eyebrow="07 · Delivery milestones"
+        eyebrow="11 · Delivery milestones"
         title="Development roadmap"
         description="Structured progression from the initial scaffold and chronological data discipline through validated hybrid serving and release hardening."
       />

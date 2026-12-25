@@ -10,17 +10,22 @@ import {
 } from "@/components/common/evidence-source";
 import {
   DashboardTopbar,
+  dashboardSections,
   MobileNavDrawer,
   Navigation,
   useSidebarState,
 } from "@/components/layout/navigation";
+import { IeeeBenchmark } from "@/components/run/ieee-benchmark";
 import { cn } from "@/components/ui/utils";
 
 function WorkspaceChrome({ children }: { children: ReactNode }) {
-  const { mode, runId, activeRun } = useEvidenceSource();
+  const { dataset, mode, runId, activeRun } = useEvidenceSource();
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen } = useSidebarState();
-  const scoring = usePathname() === "/scoring";
-  const requestedRun = scoring ? "active" : runId;
+  const path = usePathname();
+  const scoring = path === "/scoring";
+  const desk = dashboardSections.some((item) => item.href === path && item.group === "Analyst desk");
+  const benchmarkPage = !scoring && !desk && path !== "/roadmap";
+  const requestedRun = scoring || desk ? "active" : runId;
   const resolvedRunLabel = requestedRun === "active" ? activeRun?.run_id ?? "active" : requestedRun;
 
   return (
@@ -30,7 +35,7 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
       </a>
 
       <DashboardTopbar
-        mode={mode}
+        mode={desk ? (activeRun ? "live" : "offline") : mode}
         runId={resolvedRunLabel}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
@@ -80,8 +85,10 @@ function WorkspaceChrome({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-6 outline-none"
         >
-          <EvidenceSourceControls scoring={scoring} />
-          <div className="space-y-6">{children}</div>
+          {!desk && <EvidenceSourceControls scoring={scoring || !benchmarkPage} />}
+          <div className="space-y-6">
+            {benchmarkPage && dataset === "ieee" ? <IeeeBenchmark /> : children}
+          </div>
           <footer className="mt-10 border-t border-rule pt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
             <div className="flex items-center gap-2">
               <span>Needlecast</span>
