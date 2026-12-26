@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 import { readAssistant, requestVerdicts, type BatchSummary, type ScoredItem, type Verdict } from "./api";
 import { attachVerdicts } from "./cases";
@@ -23,12 +23,26 @@ const chunk = 10;
 /** Verdicts by scoring request, kept while the app is open so revisiting a page costs no extra calls. */
 const known = new Map<string, Verdict>();
 
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+/** One transaction's verdict, updated when any part of the page receives it. */
+export function useVerdict(item: ScoredItem) {
+  const read = () => verdictFor(item);
+  return useSyncExternalStore(subscribe, read, read);
+}
+
 export function verdictFor(item: ScoredItem) {
   return known.get(item.result.request_id);
 }
 
 export function rememberVerdicts(entries: [string, Verdict][]) {
   for (const [id, verdict] of entries) known.set(id, verdict);
+  for (const listener of listeners) listener();
   try {
     attachVerdicts(new Map(entries));
   } catch {

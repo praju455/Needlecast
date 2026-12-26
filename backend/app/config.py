@@ -25,6 +25,8 @@ class ApiSettings(Settings):
     llm_backup_api_key: SecretStr | None = None
     llm_timeout_seconds: float = Field(default=25, gt=0, le=60)
     assistant_calls_per_minute: int = Field(default=30, ge=1, le=600)
+    # Analyst notes use open-source Mem0 in this PostgreSQL database, or else Mem0's hosted service.
+    mem0_database_url: SecretStr | None = None
     mem0_api_key: SecretStr | None = None
 
     @field_validator(
@@ -32,6 +34,7 @@ class ApiSettings(Settings):
         "llm_api_key",
         "llm_backup_model",
         "llm_backup_api_key",
+        "mem0_database_url",
         "mem0_api_key",
         mode="before",
     )
@@ -39,3 +42,14 @@ class ApiSettings(Settings):
     def blank_is_unset(cls, value: object) -> object:
         """Compose passes an empty string for a variable that is not set."""
         return None if value == "" else value
+
+    @property
+    def google_api_key(self) -> SecretStr | None:
+        """The Gemini key, whether Gemini is the main or the backup model."""
+        for name, key in (
+            (self.llm_model, self.llm_api_key),
+            (self.llm_backup_model, self.llm_backup_api_key),
+        ):
+            if name and name.startswith("google_genai:") and key is not None:
+                return key
+        return None

@@ -104,7 +104,8 @@ LangChain connects the API to a language model. Set these on the server and neve
 | `LLM_BACKUP_MODEL`, `LLM_BACKUP_API_KEY` | Optional second model. It answers when the first one fails or returns broken JSON twice. |
 | `LLM_TIMEOUT_SECONDS` | Time limit for each model request, 25 by default |
 | `ASSISTANT_CALLS_PER_MINUTE` | Shared limit for each API process, 30 by default |
-| `MEM0_API_KEY` | Turns on analyst notes in Mem0's hosted service |
+| `MEM0_DATABASE_URL` | Turns on analyst notes with open-source Mem0 in a PostgreSQL database that offers pgvector. Needs a Gemini key as the main or backup model, which makes notes searchable. The role must be able to create tables and the `vector` extension. |
+| `MEM0_API_KEY` | Uses Mem0's hosted service instead when `MEM0_DATABASE_URL` is not set |
 
 Without `LLM_MODEL`, fixed rules write the verdicts and summary, and chat is off. The rules also take over when every model fails, the call limit is reached, or the text does not pass the checks. The dashboard labels which one wrote each verdict.
 
@@ -113,7 +114,7 @@ Without `LLM_MODEL`, fixed rules write the verdicts and summary, and chat is off
 - **Chat cannot act.** Its tools only read the transactions sent with the question or re-score a copy. An untested what-if answer is replaced, and unmatched figures are marked.
 - **Notes stay out of scoring.** The analyst chooses which notes to save. Mem0 stores them under a random browser ID, which is not a sign-in. Chat reads them, and scores and flags never do.
 
-A typical setup uses `google_genai:gemini-3.8-flash` first and `groq:openai/gpt-oss-120b` as the backup. A model without a key is skipped, so scoring still starts. Mem0 can refuse new notes when its plan limit is reached, and the dashboard then shows a message.
+A typical setup uses `google_genai:gemini-3.8-flash` first and `groq:openai/gpt-oss-120b` as the backup. A model without a key is skipped, so scoring still starts. Mem0's hosted service can refuse new notes when its plan limit is reached, and the dashboard then shows a message.
 
 Each language model provider used receives scores, amounts, input names, and analyst notes. It does not receive V1 to V28 values. The public endpoints have no sign-in, so set a spending limit with the provider as well.
 

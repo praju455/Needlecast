@@ -32,7 +32,7 @@ from backend.app.services.database import RunCatalog
 from backend.app.services.errors import ServiceError
 from backend.app.services.job_service import InMemoryJobStore, PostgresJobStore
 from backend.app.services.live_scoring import LiveScoringService, QuantumWorkers
-from backend.app.services.memory import AnalystNotes
+from backend.app.services.memory import build_notes
 from backend.app.services.model_bundles import ModelBundles
 from backend.app.services.scoring_service import StubScoringService
 
@@ -72,9 +72,7 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         service.state.bundles = None
         service.state.scorer = StubScoringService()
         service.state.jobs = InMemoryJobStore()
-    service.state.assistant = Assistant(
-        settings, AnalystNotes(settings.mem0_api_key), service.state.scorer
-    )
+    service.state.assistant = Assistant(settings, build_notes(settings), service.state.scorer)
     log = logging.getLogger("uvicorn.error").getChild("needlecast")
     log.setLevel(settings.log_level)
     if settings.allowed_origins:

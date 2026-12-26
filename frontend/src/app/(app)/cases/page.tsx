@@ -210,7 +210,7 @@ function CaseDetail({ item, cases }: { item: FraudCase; cases: FraudCase[] }) {
           {assistant?.memory && (
             <label style={{ display: "inline-flex" }} className="flex-row items-center gap-2 text-xs">
               <input type="checkbox" checked={remember} disabled={!notes.trim()} onChange={(event) => setRemember(event.target.checked)} />
-              <span>Let the assistant remember this note (sent to Mem0)</span>
+              <span>Let the assistant remember this note (saved with Mem0)</span>
             </label>
           )}
           <div className="actions">

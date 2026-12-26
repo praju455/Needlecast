@@ -14,7 +14,7 @@ from backend.app.main import create_app
 from backend.app.schemas.assistant import ScoredItem
 from backend.app.services.assistant import Assistant, build_models
 from backend.app.services.case_facts import batch_summary, case_facts, unsupported_numbers
-from backend.app.services.memory import AnalystNotes
+from backend.app.services.memory import AnalystNotes, build_notes, connect_database
 
 RECORDING = json.loads(
     (Path(__file__).parents[2] / "frontend/src/content/stream-recording.json").read_text()
@@ -67,7 +67,7 @@ def client(*replies, memory=None, per_minute=30, backup=()):
     models = [("test:main", FakeModel(messages=iter(replies)))] if replies or backup else []
     if backup:
         models.append(("test:backup", FakeModel(messages=iter(backup))))
-    notes = AnalystNotes(SecretStr("key") if memory else None, lambda _: memory)
+    notes = AnalystNotes((lambda: memory) if memory else None)
     app.state.assistant = Assistant(settings, notes, app.state.scorer, models)
     return TestClient(app)
 
@@ -305,3 +305,15 @@ def test_notes_report_when_memory_is_off_or_failing():
 def test_blank_settings_leave_the_assistant_off():
     settings = ApiSettings(_env_file=None, llm_model="", llm_api_key="", mem0_api_key="")
     assert (settings.llm_model, settings.llm_api_key, settings.mem0_api_key) == (None, None, None)
+
+
+def test_note_storage_follows_the_settings():
+    def enabled(**values):
+        return build_notes(ApiSettings(_env_file=None, **values)).enabled
+
+    gemini = {"llm_backup_model": "google_genai:gemini-3.8-flash", "llm_backup_api_key": "g"}
+    url = {"mem0_database_url": "postgresql+psycopg://user@localhost/notes"}
+    assert enabled(**url, **gemini) and enabled(mem0_api_key="m")
+    assert not enabled() and not enabled(**url)
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        connect_database(SecretStr("sqlite:///notes.db"), SecretStr("g"))

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CasesPage from "@/app/(app)/cases/page";
 import { plain } from "@/components/assistant/chat";
-import { BatchVerdicts } from "@/components/assistant/verdict";
+import { BatchVerdicts, InspectedVerdict } from "@/components/assistant/verdict";
 import recording from "@/content/stream-recording.json";
 import saved from "@/content/stream-verdicts.json";
 import { recordScore } from "@/lib/activity";
@@ -65,6 +65,15 @@ describe("batch verdicts", () => {
     await screen.findByText("Start with the highest score.");
     expect(sent("verdicts").map(({ body }) => (body.items as unknown[]).length)).toEqual([10, 10, 5]);
     expect(JSON.stringify([...sent("verdicts"), ...sent("summary")])).not.toContain('"V28":');
+  });
+
+  it("shows the inspected transaction's own verdict when it arrives, without another request", async () => {
+    const rows = items(entries.slice(25, 30));
+    show(<><InspectedVerdict item={rows[3]} /><BatchVerdicts items={rows} complete /></>);
+    const panel = screen.getByRole("region", { name: `Verdict for ${rows[3].ref}` });
+    expect(panel.textContent).toContain("as soon as it is written");
+    await waitFor(() => expect(panel.textContent).toContain("Next step:"));
+    expect(sent("verdicts")).toHaveLength(1);
   });
 
   it("waits for a full group while scoring is still running", async () => {

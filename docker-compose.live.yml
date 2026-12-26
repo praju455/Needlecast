@@ -9,6 +9,7 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_BACKUP_MODEL: ${LLM_BACKUP_MODEL:-}
       LLM_BACKUP_API_KEY: ${LLM_BACKUP_API_KEY:-}
+      MEM0_DATABASE_URL: ${MEM0_DATABASE_URL:-}
       MEM0_API_KEY: ${MEM0_API_KEY:-}
     read_only: true
     tmpfs:

@@ -65,7 +65,7 @@ export function SavedNotes() {
           ))}
         </ul>
       ) : <p className="muted mb-0 text-sm">Nothing saved yet.</p>)}
-      <p className="muted mt-3 mb-0 text-xs">Stored by Mem0 under a random ID kept in this browser. Do not save cardholder details.</p>
+      <p className="muted mt-3 mb-0 text-xs">Stored with Mem0 under a random ID kept in this browser. Do not save cardholder details.</p>
     </Card>
   );
 }

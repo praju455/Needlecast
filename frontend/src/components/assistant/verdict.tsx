@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
 import { requestSummary, type BatchSummary, type ChatItem, type ScoredItem, type Verdict } from "@/lib/api";
-import { actionLabels, rulesReasons, useAssistant, useVerdicts, verdictFor, type SavedVerdicts } from "@/lib/assistant";
+import { actionLabels, rulesReasons, useAssistant, useVerdict, useVerdicts, verdictFor, type SavedVerdicts } from "@/lib/assistant";
 import { count } from "@/lib/format";
 
 const tones: Record<Verdict["action"], BadgeTone> = { likely_fraud: "danger", needs_checks: "warn", likely_legitimate: "ok" };
@@ -78,6 +78,21 @@ export function TransactionVerdict({ item, saved, context }: { item: ChatItem; s
       </Card>
       <AnalystChat key={item.ref} items={context ?? [item]} focus={item.ref} />
     </>
+  );
+}
+
+/** The verdict for a transaction opened from a batch. The batch table requests it. */
+export function InspectedVerdict({ item }: { item: ScoredItem }) {
+  const verdict = useVerdict(item);
+  return (
+    <section aria-label={`Verdict for ${item.ref}`} aria-live="polite" className="mb-5 border border-rule bg-elevated p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <CardTitle>Verdict for {item.ref}</CardTitle>
+        {verdict && <ActionBadge verdict={verdict} />}
+      </div>
+      {verdict ? <VerdictBody verdict={verdict} />
+        : <p className="muted m-0 text-sm">The verdict appears here as soon as it is written.</p>}
+    </section>
   );
 }
 

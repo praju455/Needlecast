@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BatchVerdicts } from "@/components/assistant/verdict";
+import { BatchVerdicts, InspectedVerdict } from "@/components/assistant/verdict";
 import { KpiStrip } from "@/components/dashboard/primitives";
 import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
 import { ScoreTrace } from "@/components/scoring/trace";
@@ -301,6 +301,9 @@ export function BatchReview({ run }: { run: PublishedRun }) {
                   className="outline-none"
                 >
                   <p className="muted font-mono text-xs mb-3">CSV line {selected.line}</p>
+                  <InspectedVerdict
+                    item={{ ref: `Line ${selected.line}`, amount: selected.transaction.Amount, result: selected.result }}
+                  />
                   <ScoreTrace result={selected.result} />
                 </div>
               </Card>
