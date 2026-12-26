@@ -3,6 +3,7 @@ import { SWRConfig } from "swr";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CasesPage from "@/app/(app)/cases/page";
+import { plain } from "@/components/assistant/chat";
 import { BatchVerdicts } from "@/components/assistant/verdict";
 import recording from "@/content/stream-recording.json";
 import saved from "@/content/stream-verdicts.json";
@@ -160,4 +161,8 @@ describe("case verdicts", () => {
     decideCase(third.id, "confirmed", "");
     expect(suggestionAgreement(readCases())).toEqual({ decided: 3, compared: 2, agreed: 1, checks: 1 });
   });
+});
+
+it("chat replies drop Markdown bold but keep other asterisks", () => {
+  expect(plain("It was **flagged** at **30.2%**. 2 * 3")).toBe("It was flagged at 30.2%. 2 * 3");
 });

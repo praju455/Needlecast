@@ -17,6 +17,9 @@ const toolLabels: Record<string, string> = {
 const singleQuestions = ["Why did the models decide this?", "Did the QSVM change the result?", "What if the Amount were 20?"];
 const batchQuestions = ["What should I review first, and why?", "Which decisions did the QSVM change?", "Which cleared ones deserve a second look?"];
 
+/** Some models write Markdown bold, which this plain-text view would show as asterisks. */
+export const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, "$1");
+
 export function AnalystChat({ items, focus }: { items: ChatItem[]; focus?: string }) {
   const { data: status, error: offline } = useAssistant();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -124,7 +127,7 @@ function Exchange({ turn: { question, reply } }: { turn: Turn }) {
     <div className="grid gap-2">
       <Question text={question} />
       <div className="max-w-[95%] border border-rule bg-elevated px-3 py-2">
-        <p className="m-0 whitespace-pre-wrap text-sm">{reply.reply}</p>
+        <p className="m-0 whitespace-pre-wrap text-sm">{plain(reply.reply)}</p>
         {actions.length > 0 && <p className="muted mt-2 mb-0 text-xs">The assistant {actions.join(", ")}.</p>}
       </div>
       {reply.unverified_numbers.length > 0 && (
