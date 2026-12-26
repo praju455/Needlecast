@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
+import { BatchVerdicts } from "@/components/assistant/verdict";
 import { useEvidenceSource } from "@/components/common/evidence-source";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
@@ -13,10 +14,11 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
 import { recordScore, timedScore } from "@/lib/activity";
 import type { ScoreResponse } from "@/lib/api";
+import type { SavedVerdicts } from "@/lib/assistant";
 import { count, percent } from "@/lib/format";
 
 type Entry = { transaction: Record<string, number>; result: ScoreResponse };
-type Row = { number: number; amount: number; result: ScoreResponse };
+type Row = { number: number; transaction: Record<string, number>; amount: number; result: ScoreResponse };
 const speeds = { Slow: 2000, Normal: 1000, Fast: 300 } as const;
 
 async function loadRecording() {
@@ -24,9 +26,14 @@ async function loadRecording() {
   return recording.default.entries as Entry[];
 }
 
+async function loadVerdicts() {
+  return (await import("@/content/stream-verdicts.json")).default as SavedVerdicts;
+}
+
 export default function StreamPage() {
   const { activeRun } = useEvidenceSource();
   const recording = useSWR("stream-recording", loadRecording, { revalidateOnFocus: false });
+  const savedVerdicts = useSWR("stream-verdicts", loadVerdicts, { revalidateOnFocus: false });
   const [choice, setChoice] = useState<"live" | "recorded">();
   const [speed, setSpeed] = useState<keyof typeof speeds>("Normal");
   const [playing, setPlaying] = useState(false);
@@ -52,7 +59,7 @@ export default function StreamPage() {
           ({ result, responseMs } = await timedScore({ feature_schema_id: schema, transaction, mode: "live", explain: true }));
         }
         if (cancelled) return;
-        setRows((previous) => [...previous, { number: next + 1, amount: transaction.Amount, result }]);
+        setRows((previous) => [...previous, { number: next + 1, transaction, amount: transaction.Amount, result }]);
         const problem = recordScore({ transaction, result, origin: `Stream transaction ${next + 1}`, recorded: source === "recorded", responseMs });
         if (problem) setError(problem);
       } catch (failure) {
@@ -126,6 +133,13 @@ export default function StreamPage() {
             ]}
           />
           {latest && <Journey row={latest} />}
+          <BatchVerdicts
+            complete={!running}
+            saved={savedVerdicts.data}
+            items={rows.map(({ number, amount, transaction, result }) => ({
+              ref: `Transaction ${number}`, amount, transaction, result,
+            }))}
+          />
           {next > 0 && (
             <Card>
               <CardTitle className="mb-3">Latest transactions</CardTitle>

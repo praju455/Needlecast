@@ -3,6 +3,7 @@ export interface components {
   schemas: {
     "Ablation": { "interval": string; "policy": string; "pr_auc_delta": number; "routed_share": number; };
     "Ablations": { "rows": Array<components["schemas"]["Ablation"]>; };
+    "Accepted": { "accepted"?: true; };
     "Artifact_Ablations_": { "created_at": string; "data": components["schemas"]["Ablations"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
     "Artifact_Circuits_": { "created_at": string; "data": components["schemas"]["Circuits"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
     "Artifact_Comparison_": { "created_at": string; "data": components["schemas"]["Comparison"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
@@ -11,7 +12,12 @@ export interface components {
     "Artifact_Kernel_": { "created_at": string; "data": components["schemas"]["Kernel"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
     "Artifact_Noise_": { "created_at": string; "data": components["schemas"]["Noise"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
     "Artifact_Reduction_": { "created_at": string; "data": components["schemas"]["Reduction"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
+    "AssistantStatus": { "memory": boolean; "model": string | null; };
     "BenchmarkPolicy": { "metrics": components["schemas"]["OperatingMetrics"]; "precision_recall": components["schemas"]["PrecisionRecallCurve"]; "routing_budget": number; "selected": boolean; "test_cost_inr": number; "test_roc_recall_at_fpr_cap": number; "test_routed_share": number; };
+    "ChatItem": { "amount"?: number | null; "notes"?: string; "ref": string; "result": components["schemas"]["ScoreResponse"]; "status"?: "open" | "verify" | "confirmed" | "genuine" | null; "transaction"?: Record<string, number> | null; };
+    "ChatMessage": { "content": string; "role": "user" | "assistant"; };
+    "ChatRequest": { "analyst_id"?: string | null; "focus"?: string | null; "items"?: Array<components["schemas"]["ChatItem"]>; "messages": Array<components["schemas"]["ChatMessage"]>; };
+    "ChatResponse": { "model": string; "notes_used": Array<components["schemas"]["Note"]>; "reply": string; "tools_used": Array<string>; "unverified_numbers": Array<string>; };
     "Circuit": { "depth": number; "gates": number; "name": string; "svg_url": string; "transpiled_depth": number; "width": number; };
     "CircuitSummary": { "depth": number; "name": string; "transpiled_depth": number; "two_qubit_gates": number; "width": number; };
     "Circuits": { "circuits": Array<components["schemas"]["Circuit"]>; };
@@ -21,6 +27,7 @@ export interface components {
     "CurvePoint": { "high"?: number | null; "low"?: number | null; "x": number; "y": number; };
     "Dataset": { "id": string; "name": string; "source": string; "splits": Array<components["schemas"]["Counts"]>; };
     "Datasets": { "datasets": Array<components["schemas"]["Dataset"]>; };
+    "Driver": { "cases": number; "feature": string; };
     "Error": { "code": string; "disclaimer"?: string | null; "message": string; "mode"?: "stub" | "live"; "request_id": string; };
     "Evidence": { "classical"?: Array<string>; "quantum"?: Array<string>; "shap"?: Array<components["schemas"]["FeatureContribution"]>; "support_similarities"?: Array<number>; };
     "FeatureContribution": { "feature": string; "margin_contribution": number; };
@@ -34,6 +41,11 @@ export interface components {
     "Metric": { "f1": number; "mcc": number; "model": string; "pr_auc": number; "recall_at_fixed_fpr": number; };
     "Noise": { "ideal_recall": number; "shot_recall": Array<components["schemas"]["Trend"]>; };
     "NoiseSummary": { "ideal_recall": number; "paired_rows": number; "scenarios": Array<components["schemas"]["ShotSummary"]>; "seed": number; };
+    "Note": { "created_at"?: string | null; "id": string; "text": string; };
+    "NoteDelete": { "analyst_id": string; "id": string; };
+    "NoteList": { "notes": Array<components["schemas"]["Note"]>; };
+    "NoteRequest": { "analyst_id": string; "text": string; };
+    "NoteSearch": { "analyst_id": string; "query"?: string; };
     "OperatingMetrics": { "alerts": number; "average_precision": number; "f1": number; "false_negatives": number; "false_positive_rate": number; "false_positives": number; "mcc": number; "recall": number; "true_negatives": number; "true_positives": number; };
     "PrecisionRecallCurve": { "precision": Array<number>; "recall": Array<number>; };
     "PublishedRun": { "dataset_sha256": string; "feature_names": Array<string>; "feature_schema_id": string; "mode"?: "live"; "policy_id": string; "quantum_routing_enabled": boolean; "run_id": string; "seed": number; "split_manifest_sha256": string; };
@@ -41,16 +53,88 @@ export interface components {
     "RunEvidence": { "benchmark": Array<components["schemas"]["BenchmarkPolicy"]>; "circuits": Array<components["schemas"]["CircuitSummary"]>; "explained_variance": Array<number>; "hqnn_gradients": Array<components["schemas"]["Trend"]>; "kernel": components["schemas"]["KernelSummary"] | null; "mode"?: "live"; "noise"?: components["schemas"]["NoiseSummary"] | null; "qubits": Array<string>; "reducer": string; "run": components["schemas"]["PublishedRun"]; "splits": Array<components["schemas"]["SplitSummary"]>; "test_fraud": number; "test_transactions": number; "validation_fpr_cap": number; };
     "ScoreRequest": { "explain"?: boolean; "feature_schema_id": string; "mode"?: "stub" | "live"; "transaction": Record<string, unknown>; };
     "ScoreResponse": { "bundle_id": string; "classical": components["schemas"]["ScoredModel"]; "classical_decision"?: "clear" | "review" | null; "decision": "clear" | "review"; "disclaimer"?: string | null; "evidence"?: components["schemas"]["Evidence"]; "fallback_reason"?: "quantum_timeout" | "quantum_unavailable" | null; "final_score": number; "mode"?: "stub" | "live"; "policy_id": string; "quantum": components["schemas"]["ScoredModel"] | null; "request_id": string; "route": "classical_only" | "quantum_rescored" | "classical_fallback"; "schema_version"?: "1"; "stages": Array<components["schemas"]["TraceStage"]>; "threshold": number | null; };
+    "ScoredItem": { "amount"?: number | null; "notes"?: string; "ref": string; "result": components["schemas"]["ScoreResponse"]; "status"?: "open" | "verify" | "confirmed" | "genuine" | null; };
     "ScoredModel": { "elapsed_ms": number | null; "model_id": string; "score": number; };
     "ShotSummary": { "depolarization": number; "kernel_rmse": number; "mean_review_flips": number; "recall": number; "shots": number; };
     "SplitSummary": { "end_seconds": number; "fraud_transactions": number; "start_seconds": number; "transactions": number; "window": string; };
+    "SummaryRequest": { "items": Array<components["schemas"]["ScoredItem"]>; };
+    "SummaryResponse": { "cleared": number; "drivers": Array<components["schemas"]["Driver"]>; "fallbacks": number; "flagged": number; "model"?: string | null; "near_threshold": Array<string>; "near_threshold_total": number; "overview": string; "quantum_changed": number; "quantum_rescored": number; "review_first": Array<string>; "rules_reason"?: "not_configured" | "unavailable" | "rate_limited" | "failed_checks" | null; "scored": number; "source": "ai" | "rules"; };
     "TraceStage": { "invoked": boolean; "latency_ms": number | null; "name": string; "notes": string; "score": number | null; };
     "Trend": { "label": string; "value": number; };
     "ValidationError": { "loc": Array<string | number>; "msg": string; "type": string; };
+    "Verdict": { "action": "likely_fraud" | "needs_checks" | "likely_legitimate"; "evidence": Array<string>; "missing": string; "model"?: string | null; "next_step": string; "ref": string; "rules_reason"?: "not_configured" | "unavailable" | "rate_limited" | "failed_checks" | null; "source": "ai" | "rules"; "summary": string; };
+    "VerdictRequest": { "items": Array<components["schemas"]["ScoredItem"]>; };
+    "VerdictResponse": { "verdicts": Array<components["schemas"]["Verdict"]>; };
   };
 }
 
 export interface paths {
+  "/api/assistant/chat": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["ChatRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["ChatResponse"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+        503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/notes": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["NoteRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["Accepted"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+        503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/notes/delete": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["NoteDelete"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["Accepted"] } };
+        404: { content: { "application/json": components["schemas"]["Error"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+        503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/notes/search": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["NoteSearch"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["NoteList"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+        503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/status": {
+    get: {
+      responses: {
+        200: { content: { "application/json": components["schemas"]["AssistantStatus"] } };
+      };
+    };
+  };
+  "/api/assistant/summary": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["SummaryRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["SummaryResponse"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/verdicts": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["VerdictRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["VerdictResponse"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
   "/api/circuit-assets/{name}": {
     get: {
       responses: {

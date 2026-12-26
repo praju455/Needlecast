@@ -49,6 +49,19 @@
         "title": "Ablations",
         "type": "object"
       },
+      "Accepted": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "const": true,
+            "default": true,
+            "title": "Accepted",
+            "type": "boolean"
+          }
+        },
+        "title": "Accepted",
+        "type": "object"
+      },
       "Artifact_Ablations_": {
         "additionalProperties": false,
         "properties": {
@@ -601,6 +614,32 @@
         "title": "Artifact[Reduction]",
         "type": "object"
       },
+      "AssistantStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "memory": {
+            "title": "Memory",
+            "type": "boolean"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "required": [
+          "model",
+          "memory"
+        ],
+        "title": "AssistantStatus",
+        "type": "object"
+      },
       "BenchmarkPolicy": {
         "additionalProperties": false,
         "properties": {
@@ -647,6 +686,201 @@
           "precision_recall"
         ],
         "title": "BenchmarkPolicy",
+        "type": "object"
+      },
+      "ChatItem": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[\\w .#-]+$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ScoreResponse"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "verify",
+                  "confirmed",
+                  "genuine"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "transaction": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "maxProperties": 32,
+                "propertyNames": {
+                  "maxLength": 50
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transaction"
+          }
+        },
+        "required": [
+          "ref",
+          "result"
+        ],
+        "title": "ChatItem",
+        "type": "object"
+      },
+      "ChatMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatMessage",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "analyst_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analyst Id"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "pattern": "^[\\w .#-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChatItem"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "title": "ChatRequest",
+        "type": "object"
+      },
+      "ChatResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "notes_used": {
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            },
+            "title": "Notes Used",
+            "type": "array"
+          },
+          "reply": {
+            "title": "Reply",
+            "type": "string"
+          },
+          "tools_used": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools Used",
+            "type": "array"
+          },
+          "unverified_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unverified Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reply",
+          "model",
+          "tools_used",
+          "notes_used",
+          "unverified_numbers"
+        ],
+        "title": "ChatResponse",
         "type": "object"
       },
       "Circuit": {
@@ -927,6 +1161,25 @@
           "datasets"
         ],
         "title": "Datasets",
+        "type": "object"
+      },
+      "Driver": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "cases"
+        ],
+        "title": "Driver",
         "type": "object"
       },
       "Error": {
@@ -1433,6 +1686,119 @@
           "scenarios"
         ],
         "title": "NoiseSummary",
+        "type": "object"
+      },
+      "Note": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "Note",
+        "type": "object"
+      },
+      "NoteDelete": {
+        "additionalProperties": false,
+        "properties": {
+          "analyst_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Analyst Id",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\w-]+$",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "analyst_id",
+          "id"
+        ],
+        "title": "NoteDelete",
+        "type": "object"
+      },
+      "NoteList": {
+        "additionalProperties": false,
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "title": "NoteList",
+        "type": "object"
+      },
+      "NoteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "analyst_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Analyst Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "analyst_id",
+          "text"
+        ],
+        "title": "NoteRequest",
+        "type": "object"
+      },
+      "NoteSearch": {
+        "additionalProperties": false,
+        "properties": {
+          "analyst_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Analyst Id",
+            "type": "string"
+          },
+          "query": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "analyst_id"
+        ],
+        "title": "NoteSearch",
         "type": "object"
       },
       "OperatingMetrics": {
@@ -1946,6 +2312,62 @@
         "title": "ScoreResponse",
         "type": "object"
       },
+      "ScoredItem": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[\\w .#-]+$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ScoreResponse"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "verify",
+                  "confirmed",
+                  "genuine"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "ref",
+          "result"
+        ],
+        "title": "ScoredItem",
+        "type": "object"
+      },
       "ScoredModel": {
         "additionalProperties": false,
         "properties": {
@@ -2051,6 +2473,135 @@
         "title": "SplitSummary",
         "type": "object"
       },
+      "SummaryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredItem"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SummaryRequest",
+        "type": "object"
+      },
+      "SummaryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cleared": {
+            "title": "Cleared",
+            "type": "integer"
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/Driver"
+            },
+            "title": "Drivers",
+            "type": "array"
+          },
+          "fallbacks": {
+            "title": "Fallbacks",
+            "type": "integer"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "integer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "near_threshold": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Near Threshold",
+            "type": "array"
+          },
+          "near_threshold_total": {
+            "title": "Near Threshold Total",
+            "type": "integer"
+          },
+          "overview": {
+            "title": "Overview",
+            "type": "string"
+          },
+          "quantum_changed": {
+            "title": "Quantum Changed",
+            "type": "integer"
+          },
+          "quantum_rescored": {
+            "title": "Quantum Rescored",
+            "type": "integer"
+          },
+          "review_first": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Review First",
+            "type": "array"
+          },
+          "rules_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_configured",
+                  "unavailable",
+                  "rate_limited",
+                  "failed_checks"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Reason"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "overview",
+          "scored",
+          "flagged",
+          "cleared",
+          "quantum_rescored",
+          "quantum_changed",
+          "fallbacks",
+          "review_first",
+          "near_threshold",
+          "near_threshold_total",
+          "drivers"
+        ],
+        "title": "SummaryResponse",
+        "type": "object"
+      },
       "TraceStage": {
         "additionalProperties": false,
         "properties": {
@@ -2152,6 +2703,126 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "Verdict": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "likely_fraud",
+              "needs_checks",
+              "likely_legitimate"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "next_step": {
+            "title": "Next Step",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "rules_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_configured",
+                  "unavailable",
+                  "rate_limited",
+                  "failed_checks"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Reason"
+          },
+          "source": {
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "source",
+          "action",
+          "summary",
+          "evidence",
+          "missing",
+          "next_step"
+        ],
+        "title": "Verdict",
+        "type": "object"
+      },
+      "VerdictRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredItem"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VerdictRequest",
+        "type": "object"
+      },
+      "VerdictResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "verdicts": {
+            "items": {
+              "$ref": "#/components/schemas/Verdict"
+            },
+            "title": "Verdicts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "verdicts"
+        ],
+        "title": "VerdictResponse",
+        "type": "object"
       }
     }
   },
@@ -2162,6 +2833,323 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/assistant/chat": {
+      "post": {
+        "operationId": "chat_api_assistant_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Chat",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/notes": {
+      "post": {
+        "operationId": "add_note_api_assistant_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Add Note",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/notes/delete": {
+      "post": {
+        "operationId": "delete_note_api_assistant_notes_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteDelete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The requested resource is unavailable."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Delete Note",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/notes/search": {
+      "post": {
+        "operationId": "search_notes_api_assistant_notes_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteSearch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Search Notes",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/status": {
+      "get": {
+        "operationId": "status_api_assistant_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/summary": {
+      "post": {
+        "operationId": "summary_api_assistant_summary_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummaryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          }
+        },
+        "summary": "Summary",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/verdicts": {
+      "post": {
+        "operationId": "verdicts_api_assistant_verdicts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerdictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerdictResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          }
+        },
+        "summary": "Verdicts",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
     "/api/circuit-assets/{name}": {
       "get": {
         "operationId": "circuit_svg_api_circuit_assets__name__get",

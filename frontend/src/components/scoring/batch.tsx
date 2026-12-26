@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BatchVerdicts } from "@/components/assistant/verdict";
 import { KpiStrip } from "@/components/dashboard/primitives";
 import { demoCases, demoPolicyId, demoTransaction } from "@/components/scoring/demo-cases";
 import { ScoreTrace } from "@/components/scoring/trace";
@@ -22,7 +23,7 @@ import { recordScore, timedScore } from "@/lib/activity";
 import type { PublishedRun, ScoreResponse } from "@/lib/api";
 import { count, percent } from "@/lib/format";
 
-type ScoredRow = { line: number; result: ScoreResponse };
+type ScoredRow = { line: number; transaction: Record<string, number>; result: ScoreResponse };
 
 export function BatchReview({ run }: { run: PublishedRun }) {
   const [csv, setCsv] = useState("");
@@ -63,7 +64,7 @@ export function BatchReview({ run }: { run: PublishedRun }) {
         if (result.bundle_id !== run.run_id || result.policy_id !== run.policy_id) {
           throw new Error("The active model changed. Refresh the page before starting another batch.");
         }
-        setResults((previous) => [...previous, { line, result }]);
+        setResults((previous) => [...previous, { line, transaction, result }]);
         const problem = recordScore({ transaction, result, origin: `Batch CSV line ${line}`, responseMs });
         if (problem) setCaseError(problem);
       }
@@ -200,6 +201,13 @@ export function BatchReview({ run }: { run: PublishedRun }) {
                 hint: "Entered Stage 2 uncertainty band",
               },
             ]}
+          />
+
+          <BatchVerdicts
+            complete={!busy}
+            items={results.map(({ line, transaction, result }) => ({
+              ref: `Line ${line}`, amount: transaction.Amount, transaction, result,
+            }))}
           />
 
           <div className="space-y-4">

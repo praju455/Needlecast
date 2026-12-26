@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal
 
 from needlecast_ml.config import Settings
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -17,3 +17,15 @@ class ApiSettings(Settings):
     database_url: SecretStr | None = None
     job_api_token: SecretStr | None = None
     quantum_workers: int = Field(default=2, ge=1, le=16)
+    # LangChain "provider:model" name, such as "groq:<model>". Leave unset for rule-based verdicts.
+    llm_model: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_timeout_seconds: float = Field(default=25, gt=0, le=60)
+    assistant_calls_per_minute: int = Field(default=30, ge=1, le=600)
+    mem0_api_key: SecretStr | None = None
+
+    @field_validator("llm_model", "llm_api_key", "mem0_api_key", mode="before")
+    @classmethod
+    def blank_is_unset(cls, value: object) -> object:
+        """Compose passes an empty string for a variable that is not set."""
+        return None if value == "" else value

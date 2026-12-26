@@ -45,6 +45,17 @@ These pages show how an analyst would work with the model's review recommendatio
 
 Cases and activity stay in browser storage. Cases keep the amount, scores, and decision evidence and leave out V1 through V28. The browser holds up to 500 cases and 1,000 activity events. A deployment would need server storage, sign-in, and access control before several analysts could share a queue.
 
+### Suggested verdicts and chat
+
+Every scored transaction gets a suggested verdict that explains why it was flagged or cleared. A finished batch or stream also gets a summary and a chat about all of its transactions. The models decide first, the assistant explains, and the analyst makes the final decision. See [AI verdicts, chat, and notes](serving-and-deployment.md#ai-verdicts-chat-and-notes) to set it up.
+
+If the API is offline, the recorded stream shows verdicts saved in `stream-verdicts.json`. To replace the rule-based ones with AI verdicts, start the API with a language model and run:
+
+```bash
+python scripts/record_demo_verdicts.py frontend/src/content/stream-recording.json \
+  --output frontend/src/content/stream-verdicts.json
+```
+
 ### Refresh the recorded data
 
 Run these from the repository root. The first command needs the ULB CSV and saved bundles. The second needs a running API with an active hybrid bundle and a CSV of synthetic rows.

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
 
+import { TransactionVerdict } from "@/components/assistant/verdict";
 import { useEvidenceSource } from "@/components/common/evidence-source";
 import { PageIntro } from "@/components/common/page-intro";
 import { ResourceState } from "@/components/common/resource-state";
@@ -29,6 +30,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
   const [amount, setAmount] = useState("");
   const [transaction, setTransaction] = useState("");
   const [result, setResult] = useState<ScoreResponse>();
+  const [scoredInput, setScoredInput] = useState<Record<string, number>>();
   const [error, setError] = useState("");
   const [caseError, setCaseError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,6 +71,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
           explain: true,
           mode,
         });
+        setScoredInput(record);
         setResult(response);
         setCaseError(recordScore({ transaction: record, result: response, origin: "Single transaction", responseMs }));
         if (response.bundle_id !== active.data.run_id || response.policy_id !== active.data.policy_id) {
@@ -288,7 +291,8 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
               </Card>
             </div>
 
-            <Card aria-live="polite" className="lg:col-span-7">
+            <div className="space-y-5 lg:col-span-7">
+            <Card aria-live="polite">
               {busy ? (
                 <p role="status" className="font-mono text-xs text-muted m-0">
                   Scoring transaction…
@@ -317,6 +321,13 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
                 </div>
               )}
             </Card>
+            {live && result && scoredInput && (
+              <TransactionVerdict
+                key={result.request_id}
+                item={{ ref: "This transaction", amount: scoredInput.Amount, transaction: scoredInput, result }}
+              />
+            )}
+            </div>
           </div>
         )}
       </div>

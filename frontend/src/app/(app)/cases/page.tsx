@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { mutate } from "swr";
+import { SavedNotes } from "@/components/assistant/notes";
+import { TransactionVerdict } from "@/components/assistant/verdict";
 import { PageIntro } from "@/components/common/page-intro";
 import { KpiStrip } from "@/components/dashboard/primitives";
 import { ScoreTrace } from "@/components/scoring/trace";
@@ -9,12 +12,17 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
+import { saveNote, type ChatItem } from "@/lib/api";
+import { analystId, actionLabels, useAssistant } from "@/lib/assistant";
 import { downloadReport, routeLabels } from "@/lib/case-report";
 import { byRisk, caseStatuses, clearCases, decideCase, useCases, type CaseStatus, type FraudCase } from "@/lib/cases";
 import { count, percent } from "@/lib/format";
 
 const tones: Record<CaseStatus, BadgeTone> = { open: "info", verify: "warn", confirmed: "danger", genuine: "ok" };
 const decisions = ["confirmed", "genuine", "verify"] as const;
+const toItem = (item: FraudCase): ChatItem => ({
+  ref: item.id, amount: item.amount, result: item.result, status: item.status, notes: item.notes,
+});
 const message = (failure: unknown) => (failure instanceof Error ? failure.message : "The change was not saved.");
 
 export default function CasesPage() {
@@ -105,6 +113,7 @@ export default function CasesPage() {
                           </button>
                           <span className="mt-1 block text-xs text-muted">{item.origin}</span>
                           <span className="block text-xs text-muted">Amount {item.amount.toFixed(2)}</span>
+                          {item.verdict && <span className="block text-xs text-muted">Suggested: {actionLabels[item.verdict.action].toLowerCase()}</span>}
                         </TableCell>
                         <TableCell className="font-mono">{percent.format(item.result.final_score)}</TableCell>
                         <TableCell><Badge tone={tones[item.status]}>{caseStatuses[item.status]}</Badge></TableCell>
@@ -119,12 +128,12 @@ export default function CasesPage() {
               <Button size="sm" variant="ghost" onClick={() => clear(false)}>Clear all</Button>
             </div>
             <p className="muted text-xs mt-3 mb-0">
-              Cases stay in this browser. V1–V28 values are not saved. Scoring the same input again reuses its case.
+              Cases are saved in this browser without V1–V28 values. Verdicts and chat send scores and notes to the server and its language model. Scoring the same input again reuses its case.
             </p>
           </Card>
           <div className="space-y-5 xl:col-span-7">
             {selected ? (
-              <CaseDetail key={selected.id} item={selected} />
+              <CaseDetail key={selected.id} item={selected} cases={cases} />
             ) : (
               <Card><p className="m-0 text-sm text-muted">Open a case to see why it was flagged and record a decision.</p></Card>
             )}
@@ -135,12 +144,39 @@ export default function CasesPage() {
   );
 }
 
-function CaseDetail({ item }: { item: FraudCase }) {
+function CaseDetail({ item, cases }: { item: FraudCase; cases: FraudCase[] }) {
+  const { data: assistant } = useAssistant();
+  const [remember, setRemember] = useState(false);
+  const [remembered, setRemembered] = useState("");
   const [status, setStatus] = useState(item.status);
   const [notes, setNotes] = useState(item.notes);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const changed = status !== item.status || notes !== item.notes;
+  // The API accepts 100 transactions, so send this case and the most recent others.
+  const context = [item, ...cases.filter((other) => other.id !== item.id).slice(-99)].map(toItem);
+
+  async function save() {
+    try {
+      decideCase(item.id, status, notes);
+      setError("");
+      setRemembered("");
+    } catch (failure) {
+      setError(message(failure));
+      return;
+    }
+    const analyst = analystId();
+    if (!remember || !notes.trim() || !analyst) return;
+    try {
+      const drivers = (item.result.evidence?.shap ?? []).filter((entry) => entry.margin_contribution > 0).slice(0, 3).map((entry) => entry.feature);
+      await saveNote(analyst, `Case ${item.id} was marked ${caseStatuses[status].toLowerCase()}. ${drivers.length ? `Raised by ${drivers.join(", ")}. ` : ""}Analyst note: ${notes.trim()}`);
+      setRemember(false);
+      setRemembered("The assistant will remember this note.");
+      void mutate((key) => Array.isArray(key) && key[0] === "analyst-notes");
+    } catch (failure) {
+      setError(`The decision was saved, but the note was not remembered. ${message(failure)}`);
+    }
+  }
 
   return (
     <>
@@ -171,18 +207,17 @@ function CaseDetail({ item }: { item: FraudCase }) {
               <textarea rows={3} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} />
             </label>
           </div>
+          {assistant?.memory && (
+            <label style={{ display: "inline-flex" }} className="flex-row items-center gap-2 text-xs">
+              <input type="checkbox" checked={remember} disabled={!notes.trim()} onChange={(event) => setRemember(event.target.checked)} />
+              <span>Let the assistant remember this note (sent to Mem0)</span>
+            </label>
+          )}
           <div className="actions">
             <Button
               size="sm"
-              disabled={!changed}
-              onClick={() => {
-                try {
-                  decideCase(item.id, status, notes);
-                  setError("");
-                } catch (failure) {
-                  setError(message(failure));
-                }
-              }}
+              disabled={!changed && !(remember && notes.trim())}
+              onClick={() => void save()}
             >
               Save decision
             </Button>
@@ -206,7 +241,7 @@ function CaseDetail({ item }: { item: FraudCase }) {
             </Button>
           </div>
           <p role="status" className="muted text-xs m-0">
-            {changed ? "Save the decision to include it in the report." : item.history.length ? "Decision saved." : "No decision saved yet."}
+            {changed ? "Save the decision to include it in the report." : item.history.length ? `Decision saved. ${remembered}` : "No decision saved yet."}
           </p>
           {error && <p role="alert" className="text-sm font-medium text-danger m-0">{error}</p>}
           {item.history.length > 0 && (
@@ -221,6 +256,8 @@ function CaseDetail({ item }: { item: FraudCase }) {
           )}
         </div>
       </Card>
+      <TransactionVerdict item={toItem(item)} saved={item.verdict} context={context} />
+      <SavedNotes />
       <Card><ScoreTrace result={item.result} /></Card>
       <Link href="/budget" className="text-xs text-accent">See how review capacity affects the frauds you catch →</Link>
     </>

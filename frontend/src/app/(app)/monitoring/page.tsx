@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { clearActivity, maxEvents, summarizeActivity, useActivity } from "@/lib/activity";
 import { readActiveRun } from "@/lib/api";
+import { suggestionAgreement, useCases } from "@/lib/cases";
 import { benchmarks } from "@/lib/benchmarks";
 import { count, percent, smallPercent } from "@/lib/format";
 
@@ -23,6 +24,7 @@ const ms = (value: number | null) => (value === null ? "—" : `${value.toFixed(
 
 export default function MonitoringPage() {
   const events = useActivity();
+  const agreement = suggestionAgreement(useCases());
   const api = useSWR("monitor-api", checkApi, { refreshInterval: 30_000, shouldRetryOnError: false });
   const [choice, setChoice] = useState<"live" | "recorded">();
   const source = choice ?? (events.some((event) => !event.recorded) || !events.length ? "live" : "recorded");
@@ -122,6 +124,18 @@ export default function MonitoringPage() {
             </Card>
           )}
         </>
+      )}
+      {agreement.decided > 0 && (
+        <Card>
+          <CardTitle className="mb-2">Analyst and suggested verdict</CardTitle>
+          <p className="m-0 text-sm">
+            {agreement.compared
+              ? `The analyst agreed with ${count.format(agreement.agreed)} of ${count.format(agreement.compared)} clear suggestions.`
+              : "No decided case had a clear suggestion to compare."}
+            {agreement.checks > 0 && ` ${count.format(agreement.checks)} decided ${agreement.checks === 1 ? "case" : "cases"} had asked for more checks.`}
+          </p>
+          <p className="muted mt-2 mb-0 text-xs">This measures agreement, not accuracy.</p>
+        </Card>
       )}
       <p className="muted text-xs">Shows up to the latest {count.format(maxEvents)} events in this browser. A deployment would collect these measures on the server for all analysts.</p>
     </>

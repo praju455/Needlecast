@@ -13,7 +13,7 @@ const trustChips = [
   "ULB benchmark",
   "Chronological splits",
   "Simulator-first",
-  "No raw data stored",
+  "Input features not stored",
 ] as const;
 
 export function HeroSection({ activeRun }: { activeRun: PublishedRun | undefined }) {

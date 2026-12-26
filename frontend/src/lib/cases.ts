@@ -1,4 +1,4 @@
-import type { ScoreResponse } from "./api";
+import type { ScoreResponse, Verdict } from "./api";
 import { createLocalList, isRecord } from "./local-store";
 
 export const caseStatuses = {
@@ -16,6 +16,7 @@ export type FraudCase = {
   recorded: boolean;
   amount: number;
   result: ScoreResponse;
+  verdict?: Verdict;
   status: CaseStatus;
   notes: string;
   history: { at: string; status: CaseStatus; notes: string }[];
@@ -95,6 +96,32 @@ export function decideCase(id: string, status: CaseStatus, notes: string) {
         : item,
     ),
   );
+}
+
+/** Keep the suggestion with its case. An AI verdict replaces a rule-based one, never the reverse. */
+export function attachVerdicts(verdicts: Map<string, Verdict>) {
+  const cases = store.read();
+  const next = cases.map((item) => {
+    const verdict = verdicts.get(item.result.request_id);
+    return verdict && (!item.verdict || verdict.source === "ai") ? { ...item, verdict } : item;
+  });
+  if (next.some((item, index) => item !== cases[index])) store.write(next);
+}
+
+const matching = { likely_fraud: "confirmed", likely_legitimate: "genuine" } as const;
+
+/** Compare clear suggestions with final decisions. This measures agreement, not accuracy. */
+export function suggestionAgreement(cases: FraudCase[]) {
+  const decided = cases.filter((item) => item.status === "confirmed" || item.status === "genuine");
+  const compared = decided.flatMap((item) =>
+    item.verdict && item.verdict.action !== "needs_checks" ? [matching[item.verdict.action] === item.status] : [],
+  );
+  return {
+    decided: decided.length,
+    compared: compared.length,
+    agreed: compared.filter(Boolean).length,
+    checks: decided.filter((item) => item.verdict?.action === "needs_checks").length,
+  };
 }
 
 export function clearCases(resolvedOnly: boolean) {

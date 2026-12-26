@@ -5,6 +5,9 @@ services:
       BUNDLE_DIR: /app/bundles
       JOB_API_TOKEN: ${JOB_API_TOKEN:-}
       QUANTUM_WORKERS: ${QUANTUM_WORKERS:-2}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      MEM0_API_KEY: ${MEM0_API_KEY:-}
     read_only: true
     tmpfs:
       - /tmp:rw,nosuid,nodev

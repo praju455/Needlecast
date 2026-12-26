@@ -1,4 +1,5 @@
 import type { jsPDF } from "jspdf";
+import { actionLabels, rulesReasons } from "./assistant";
 import { caseStatuses, type FraudCase } from "./cases";
 
 export const routeLabels = {
@@ -35,6 +36,21 @@ export function reportSections(item: FraudCase): { title: string; rows?: [string
       rows: [["Status", caseStatuses[item.status]]],
       text: [item.notes || "No notes recorded."],
     },
+    ...(item.verdict
+      ? [{
+          title: "Suggested verdict",
+          rows: [
+            ["Suggestion", actionLabels[item.verdict.action]],
+            ["Next step", item.verdict.next_step],
+          ] as [string, string][],
+          text: [
+            item.verdict.summary,
+            item.verdict.source === "ai"
+              ? `Written by AI (${item.verdict.model}) from the model scores. The analyst decides.`
+              : item.verdict.rules_reason ? rulesReasons[item.verdict.rules_reason] : "Written by fixed rules.",
+          ],
+        }]
+      : []),
     {
       title: "Transaction and model decision",
       rows: [
