@@ -85,6 +85,11 @@ NOT_TESTED = (
     "I did not re-score this change, so I can't say what would happen. Name one input and its new "
     'value, such as "What if the Amount were 20?", or use What-if on the Scoring page.'
 )
+CANNOT_TEST = (
+    "I could not re-score this change here, so I can't say what would happen. Saved cases do not "
+    "keep the inputs needed for it. To test it, enter the transaction on the Scoring page and open "
+    "What-if."
+)
 
 PROJECT = """Project facts:
 - On the held-out ULB test of 56,962 transactions with 75 frauds, XGBoost and the hybrid both caught
@@ -374,7 +379,8 @@ class Assistant:
         if tested:
             used.insert(0, "rescore_what_if")
         elif what_if and "rescore_what_if" not in used:
-            reply = NOT_TESTED
+            # Do not ask for a value the analyst has already given.
+            reply = CANNOT_TEST if CHANGED_INPUT.search(question) else NOT_TESTED
         return ChatResponse(
             reply=reply,
             model=self.model_name or "",

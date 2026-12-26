@@ -219,7 +219,7 @@ def test_chat_never_shows_an_untested_what_if():
     assert tested["tools_used"] == ["rescore_what_if"] and "30.1%" in tested["reply"]
     assert tested["unverified_numbers"] == ["30.1"]
     # Without saved inputs, or without a value to test, the invented answer is replaced.
-    assert ask(question, FLAGGED)["reply"].startswith("I did not re-score")
+    assert ask(question, FLAGGED)["reply"].startswith("I could not re-score this change here")
     assert ask("What if it were cheaper?", inputs)["reply"].startswith("I did not re-score")
     assert ask("Why was this flagged?", FLAGGED)["reply"] == "It would be 30.1%."
 
