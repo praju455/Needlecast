@@ -32,6 +32,7 @@ class ChatItem(ScoredItem):
 
 class AssistantStatus(Record):
     model: str | None
+    backup: str | None
     memory: bool
 
 

@@ -168,17 +168,37 @@ class NotAvailable(Exception):
         self.reason = reason
 
 
-def build_model(settings: ApiSettings) -> BaseChatModel | None:
-    if not settings.llm_model:
-        return None
-    options: dict[str, Any] = {}
-    if settings.llm_api_key is not None:
-        options["api_key"] = settings.llm_api_key.get_secret_value()
-    if settings.llm_model.startswith("ollama:"):
-        options["client_kwargs"] = {"timeout": settings.llm_timeout_seconds}
-    else:
-        options.update(timeout=settings.llm_timeout_seconds, max_retries=1)
-    return init_chat_model(settings.llm_model, **options)
+Models = Sequence[tuple[str, BaseChatModel]]
+
+
+def build_models(settings: ApiSettings) -> Models:
+    """Return the language models in the order to try them."""
+    choices = [
+        (name, key)
+        for name, key in (
+            (settings.llm_model, settings.llm_api_key),
+            (settings.llm_backup_model, settings.llm_backup_api_key),
+        )
+        if name
+    ]
+    models = []
+    for position, (name, key) in enumerate(choices, 1):
+        options: dict[str, Any] = {}
+        if key is not None:
+            options["api_key"] = key.get_secret_value()
+        if name.startswith("ollama:"):
+            options["client_kwargs"] = {"timeout": settings.llm_timeout_seconds}
+        else:
+            # Move to the backup at once instead of retrying. Google counts the first try as 1.
+            last = position == len(choices)
+            retries = 1 if last or name.startswith("google_genai:") else 0
+            options.update(timeout=settings.llm_timeout_seconds, max_retries=retries)
+        try:
+            models.append((name, init_chat_model(name, **options)))
+        except Exception as error:
+            # A missing key must not stop scoring from starting. The error text may hold the key.
+            log.warning("Language model %s was not set up: %s", name, type(error).__name__)
+    return models
 
 
 def rules_verdict(item: ScoredItem, facts: Facts, reason: RulesReason) -> Verdict:
@@ -200,28 +220,46 @@ class Assistant:
         settings: ApiSettings,
         notes: AnalystNotes,
         scorer: ScoringService,
-        model: BaseChatModel | None = None,
+        models: Models | None = None,
     ) -> None:
-        self.model = model or build_model(settings)
-        self.model_name = (settings.llm_model or "test") if self.model is not None else None
+        self.models = build_models(settings) if models is None else models
         self.notes = notes
         self.scorer = scorer
         self.budget = CallBudget(settings.assistant_calls_per_minute)
 
     def status(self) -> AssistantStatus:
-        return AssistantStatus(model=self.model_name, memory=self.notes.enabled)
+        names = [name for name, _ in self.models]
+        return AssistantStatus(
+            model=names[0] if names else None,
+            backup=names[1] if len(names) > 1 else None,
+            memory=self.notes.enabled,
+        )
 
-    def _ask(self, prompt: ChatPromptTemplate, values: dict[str, str]) -> dict[str, Any]:
-        if self.model is None:
-            raise NotAvailable("not_configured")
+    def _ask(
+        self, prompt: ChatPromptTemplate, values: dict[str, str]
+    ) -> tuple[dict[str, Any], str]:
+        """Return the parsed reply and the name of the model that wrote it."""
+        problem = NotAvailable("not_configured")
+        for name, model in self.models:
+            try:
+                return self._ask_one(name, model, prompt, values), name
+            except NotAvailable as error:
+                problem = error
+                if error.reason == "rate_limited":  # The limit is shared by every model.
+                    break
+        raise problem
+
+    def _ask_one(
+        self, name: str, model: BaseChatModel, prompt: ChatPromptTemplate, values: dict[str, str]
+    ) -> dict[str, Any]:
         for _ in range(2):  # Smaller models sometimes return broken JSON, so ask once more.
             if not self.budget.take():
                 raise NotAvailable("rate_limited")
             try:
-                reply = (prompt | self.model).invoke(values)
+                reply = (prompt | model).invoke(values)
             except Exception as error:
                 # Providers raise their own types. Rules must still answer, whatever the failure.
-                log.warning("Language model request failed: %s", type(error).__name__)
+                log.warning("Language model %s failed: %s", name, type(error).__name__)
                 raise NotAvailable("unavailable") from error
             try:
                 parsed = JsonOutputParser().invoke(reply)
@@ -244,8 +282,9 @@ class Assistant:
         ]
         reason: RulesReason = "failed_checks"
         drafts: dict[str, Draft] = {}
+        writer = ""
         try:
-            reply = self._ask(
+            reply, writer = self._ask(
                 VERDICT_PROMPT, {"transactions": json.dumps(payload, ensure_ascii=False)}
             )
             rows = reply.get("verdicts")
@@ -258,12 +297,17 @@ class Assistant:
         except NotAvailable as error:
             reason = error.reason
         return [
-            self._checked(item, fact, drafts.get(item.ref), reason)
+            self._checked(item, fact, drafts.get(item.ref), writer, reason)
             for item, fact in zip(items, facts, strict=True)
         ]
 
     def _checked(
-        self, item: ScoredItem, facts: Facts, draft: Draft | None, reason: RulesReason
+        self,
+        item: ScoredItem,
+        facts: Facts,
+        draft: Draft | None,
+        writer: str,
+        reason: RulesReason,
     ) -> Verdict:
         if (
             draft is None
@@ -280,7 +324,7 @@ class Assistant:
         return Verdict(
             ref=item.ref,
             source="ai",
-            model=self.model_name,
+            model=writer,
             action=draft.action,
             summary=draft.summary,
             evidence=[text for key, text in facts.evidence.items() if key in chosen],
@@ -292,7 +336,8 @@ class Assistant:
         summary = batch_summary(items)
         findings = summary.overview
         try:
-            overview = self._ask(SUMMARY_PROMPT, {"findings": findings}).get("overview")
+            reply, writer = self._ask(SUMMARY_PROMPT, {"findings": findings})
+            overview = reply.get("overview")
             refs = [*summary.review_first, *summary.near_threshold]
             if (
                 not isinstance(overview, str)
@@ -302,14 +347,12 @@ class Assistant:
                 raise NotAvailable("failed_checks")
         except NotAvailable as error:
             return summary.model_copy(update={"rules_reason": error.reason})
-        return summary.model_copy(
-            update={"source": "ai", "model": self.model_name, "overview": overview}
-        )
+        return summary.model_copy(update={"source": "ai", "model": writer, "overview": overview})
 
     def chat(self, payload: ChatRequest, request_id: str) -> ChatResponse:
         if payload.messages[-1].role != "user":
             raise ServiceError(422, "question_missing", "End the conversation with a question.")
-        if self.model is None:
+        if not self.models:
             raise ServiceError(503, "assistant_disabled", "Chat needs a language model.")
         if not self.budget.take():
             raise ServiceError(503, "assistant_busy", "The assistant is busy. Try again shortly.")
@@ -348,27 +391,12 @@ class Assistant:
                 tested = outcome.startswith("{")
                 context.append("Result of re-scoring the change in this question: " + outcome)
         system = "\n\n".join(context)
-        agent = create_agent(
-            self.model,
-            tools=list(tools.values()),
-            system_prompt=system,
-            middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],
-        )
         history = [
             HumanMessage(entry.content) if entry.role == "user" else AIMessage(entry.content)
             for entry in payload.messages
         ]
-        try:
-            state: Any = {"messages": history}
-            messages = agent.invoke(state)["messages"][len(history) :]
-        except Exception as error:
-            log.warning("Assistant chat failed: %s", type(error).__name__)
-            raise ServiceError(
-                503, "assistant_unavailable", "The assistant could not answer. Try again shortly."
-            ) from error
-        reply = messages[-1].text.strip() if messages else ""
-        if not reply:
-            raise ServiceError(503, "assistant_unavailable", "The assistant returned no answer.")
+        messages, writer = self._converse(history, system, list(tools.values()))
+        reply = messages[-1].text.strip()
         results = [message for message in messages if isinstance(message, ToolMessage)]
         sources = [
             system,
@@ -383,10 +411,39 @@ class Assistant:
             reply = CANNOT_TEST if CHANGED_INPUT.search(question) else NOT_TESTED
         return ChatResponse(
             reply=reply,
-            model=self.model_name or "",
+            model=writer,
             tools_used=list(dict.fromkeys(used)),
             notes_used=recalled,
             unverified_numbers=unsupported_numbers(reply, sources, items),
+        )
+
+    def _converse(
+        self, history: list[Any], system: str, tools: list[Callable[..., str]]
+    ) -> tuple[list[Any], str]:
+        """Return the new messages and the model that wrote them.
+
+        The tools only read or re-score copies, so the backup can safely start the question again.
+        """
+        for position, (name, model) in enumerate(self.models):
+            if position and not self.budget.take():
+                break
+            agent = create_agent(
+                model,
+                tools=tools,
+                system_prompt=system,
+                middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],
+            )
+            try:
+                state: Any = {"messages": history}
+                messages = agent.invoke(state)["messages"][len(history) :]
+            except Exception as error:
+                log.warning("Assistant chat with %s failed: %s", name, type(error).__name__)
+                continue
+            if messages and messages[-1].text.strip():
+                return messages, name
+            log.warning("Assistant chat with %s returned no answer", name)
+        raise ServiceError(
+            503, "assistant_unavailable", "The assistant could not answer. Try again shortly."
         )
 
     def _recall(self, payload: ChatRequest) -> list[Note]:

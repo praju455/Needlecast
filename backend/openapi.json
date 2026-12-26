@@ -617,6 +617,17 @@
       "AssistantStatus": {
         "additionalProperties": false,
         "properties": {
+          "backup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup"
+          },
           "memory": {
             "title": "Memory",
             "type": "boolean"
@@ -635,6 +646,7 @@
         },
         "required": [
           "model",
+          "backup",
           "memory"
         ],
         "title": "AssistantStatus",

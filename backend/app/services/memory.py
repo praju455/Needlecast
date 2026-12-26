@@ -52,6 +52,13 @@ class AnalystNotes:
         except Exception as error:
             # Log the type only, because client messages can contain note text.
             log.warning("Mem0 request failed: %s", type(error).__name__)
+            if type(error).__name__ in {"RateLimitError", "MemoryQuotaExceededError"}:
+                raise ServiceError(
+                    503,
+                    "memory_limit",
+                    "Mem0 refused this request because of its plan or rate limit. "
+                    "Check the Mem0 account.",
+                ) from error
             raise ServiceError(
                 503, "memory_unavailable", "Analyst memory is unavailable. Try again shortly."
             ) from error

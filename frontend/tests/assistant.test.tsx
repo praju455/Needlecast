@@ -40,7 +40,7 @@ beforeEach(() => {
   });
   calls.length = 0;
   handlers = {
-    status: () => ({ model: "groq:test", memory: false }),
+    status: () => ({ model: "groq:test", backup: null, memory: false }),
     verdicts: ({ items: group }: { items: ScoredItem[] }) => ({ verdicts: group.map((item) => verdict(item.ref)) }),
     summary: () => ({ ...offline.summary, source: "ai", model: "groq:test", overview: "Start with the highest score." }),
   };
@@ -108,7 +108,7 @@ describe("chat", () => {
   });
 
   it("explains how to turn chat on when no model is set", async () => {
-    handlers.status = () => ({ model: null, memory: false });
+    handlers.status = () => ({ model: null, backup: null, memory: false });
     show(<BatchVerdicts items={items(entries.slice(0, 1))} complete />);
     await screen.findByText(/Set LLM_MODEL/);
   });
@@ -126,7 +126,7 @@ describe("case verdicts", () => {
   });
 
   it("remembers a note only when the analyst asks", async () => {
-    handlers.status = () => ({ model: "groq:test", memory: true });
+    handlers.status = () => ({ model: "groq:test", backup: null, memory: true });
     handlers.notes = () => ({ accepted: true });
     handlers["notes/search"] = () => ({ notes: [] });
     const [entry] = items([flagged[0]]);

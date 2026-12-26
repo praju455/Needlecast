@@ -106,7 +106,7 @@ export function AnalystChat({ items, focus }: { items: ChatItem[]; focus?: strin
           </form>
           {error && <p role="alert" className="m-0 text-sm font-medium text-danger">{error}</p>}
           <p className="muted m-0 text-xs">
-            Scores and analyst notes are sent to {status.model}. V1–V28 values are not sent to it. AI can make mistakes, so check answers against the scoring trace.
+            Scores and analyst notes are sent to {status.model}{status.backup ? `, or to ${status.backup} if it fails` : ""}. V1–V28 values are not sent to it. AI can make mistakes, so check answers against the scoring trace.
           </p>
         </div>
       )}

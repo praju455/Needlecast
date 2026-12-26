@@ -12,7 +12,7 @@ export interface components {
     "Artifact_Kernel_": { "created_at": string; "data": components["schemas"]["Kernel"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
     "Artifact_Noise_": { "created_at": string; "data": components["schemas"]["Noise"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
     "Artifact_Reduction_": { "created_at": string; "data": components["schemas"]["Reduction"]; "dataset_id": string; "disclaimer"?: string | null; "generated_by": string; "mode": "stub" | "live"; "run_id": string; "schema_version": "1"; "seed": number; "split_id": string; };
-    "AssistantStatus": { "memory": boolean; "model": string | null; };
+    "AssistantStatus": { "backup": string | null; "memory": boolean; "model": string | null; };
     "BenchmarkPolicy": { "metrics": components["schemas"]["OperatingMetrics"]; "precision_recall": components["schemas"]["PrecisionRecallCurve"]; "routing_budget": number; "selected": boolean; "test_cost_inr": number; "test_roc_recall_at_fpr_cap": number; "test_routed_share": number; };
     "ChatItem": { "amount"?: number | null; "notes"?: string; "ref": string; "result": components["schemas"]["ScoreResponse"]; "status"?: "open" | "verify" | "confirmed" | "genuine" | null; "transaction"?: Record<string, number> | null; };
     "ChatMessage": { "content": string; "role": "user" | "assistant"; };

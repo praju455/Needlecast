@@ -101,18 +101,21 @@ LangChain connects the API to a language model. Set these on the server and neve
 | --- | --- |
 | `LLM_MODEL` | LangChain `provider:model` name. Installed providers are `google_genai`, `groq`, `openai`, `anthropic`, and `ollama`. |
 | `LLM_API_KEY` | Key for that provider. Ollama does not need one. |
+| `LLM_BACKUP_MODEL`, `LLM_BACKUP_API_KEY` | Optional second model. It answers when the first one fails or returns broken JSON twice. |
 | `LLM_TIMEOUT_SECONDS` | Time limit for each model request, 25 by default |
 | `ASSISTANT_CALLS_PER_MINUTE` | Shared limit for each API process, 30 by default |
 | `MEM0_API_KEY` | Turns on analyst notes in Mem0's hosted service |
 
-Without `LLM_MODEL`, fixed rules write the verdicts and summary, and chat is off. The rules also take over when the model fails, reaches its limit, or returns text that does not pass the checks. The dashboard labels which one wrote each verdict.
+Without `LLM_MODEL`, fixed rules write the verdicts and summary, and chat is off. The rules also take over when every model fails, the call limit is reached, or the text does not pass the checks. The dashboard labels which one wrote each verdict.
 
 - **Evidence comes from code.** The API writes the evidence lines, counts, and rankings from the scores. The language model writes the explanation and chooses among the allowed actions.
 - **Verdicts are checked.** The API rejects figures, features, or context missing from the evidence, and claims that the models agreed when the QSVM changed the decision. These checks do not prove that every sentence is right.
 - **Chat cannot act.** Its tools only read the transactions sent with the question or re-score a copy. An untested what-if answer is replaced, and unmatched figures are marked.
 - **Notes stay out of scoring.** The analyst chooses which notes to save. Mem0 stores them under a random browser ID, which is not a sign-in. Chat reads them, and scores and flags never do.
 
-The language model provider receives scores, amounts, input names, and analyst notes. It does not receive V1 to V28 values. The public endpoints have no sign-in, so set a spending limit with the provider as well.
+A typical setup uses `google_genai:gemini-3.8-flash` first and `groq:openai/gpt-oss-120b` as the backup. A model without a key is skipped, so scoring still starts. Mem0 can refuse new notes when its plan limit is reached, and the dashboard then shows a message.
+
+Each language model provider used receives scores, amounts, input names, and analyst notes. It does not receive V1 to V28 values. The public endpoints have no sign-in, so set a spending limit with the provider as well.
 
 ## Dashboard
 

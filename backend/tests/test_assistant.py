@@ -12,7 +12,7 @@ from pydantic import SecretStr
 from backend.app.config import ApiSettings
 from backend.app.main import create_app
 from backend.app.schemas.assistant import ScoredItem
-from backend.app.services.assistant import Assistant
+from backend.app.services.assistant import Assistant, build_models
 from backend.app.services.case_facts import batch_summary, case_facts, unsupported_numbers
 from backend.app.services.memory import AnalystNotes
 
@@ -58,14 +58,17 @@ class FakeMem0:
         del self.rows[note_id]
 
 
-def client(*replies, memory=None, per_minute=30):
+def client(*replies, memory=None, per_minute=30, backup=()):
     settings = ApiSettings(
         _env_file=None, database_url=None, assistant_calls_per_minute=per_minute, llm_model=None
     )
     app = create_app(settings)
-    model = FakeModel(messages=iter(replies)) if replies else None
+    # An empty fake model raises when called, like a provider outage.
+    models = [("test:main", FakeModel(messages=iter(replies)))] if replies or backup else []
+    if backup:
+        models.append(("test:backup", FakeModel(messages=iter(backup))))
     notes = AnalystNotes(SecretStr("key") if memory else None, lambda _: memory)
-    app.state.assistant = Assistant(settings, notes, app.state.scorer, model)
+    app.state.assistant = Assistant(settings, notes, app.state.scorer, models)
     return TestClient(app)
 
 
@@ -88,7 +91,11 @@ def verdict(service, item):
 
 def test_rules_cover_every_recorded_transaction_without_a_model():
     service = client()
-    assert service.get("/api/assistant/status").json() == {"model": None, "memory": False}
+    assert service.get("/api/assistant/status").json() == {
+        "model": None,
+        "backup": None,
+        "memory": False,
+    }
     for item in ITEMS:
         result = verdict(service, item)
         assert result["source"] == "rules" and result["rules_reason"] == "not_configured"
@@ -133,6 +140,39 @@ def test_broken_and_failing_models_fall_back_to_rules():
     assert verdict(client("not json", "[1]"), FLAGGED)["rules_reason"] == "failed_checks"
     # The fake model raises once it runs out of replies, like a provider outage.
     assert verdict(client("not json"), FLAGGED)["rules_reason"] == "unavailable"
+
+
+def test_backup_model_answers_when_the_main_model_fails():
+    good = json.dumps({"verdicts": [draft(FLAGGED)]})
+    chat = {"messages": [{"role": "user", "content": "Why?"}]}
+    summary = json.dumps({"overview": "12 of 50 were flagged."})
+
+    status = client(backup=[good]).get("/api/assistant/status").json()
+    assert (status["model"], status["backup"]) == ("test:main", "test:backup")
+    assert verdict(client(good, backup=["unused"]), FLAGGED)["model"] == "test:main"
+    assert verdict(client(backup=[good]), FLAGGED)["model"] == "test:backup"
+    assert verdict(client("not json", "not json", backup=[good]), FLAGGED)["model"] == "test:backup"
+    result = client(backup=[summary]).post("/api/assistant/summary", json={"items": ITEMS}).json()
+    assert result["model"] == "test:backup"
+    reply = client(backup=["It was borderline."]).post("/api/assistant/chat", json=chat).json()
+    assert (reply["model"], reply["reply"]) == ("test:backup", "It was borderline.")
+    # Trying the backup counts toward the shared limit.
+    capped = client(backup=[good], per_minute=1)
+    assert verdict(capped, FLAGGED)["rules_reason"] == "rate_limited"
+
+
+def test_models_are_ordered_and_a_missing_key_is_skipped(monkeypatch):
+    for name in ("GOOGLE_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    names = {
+        "llm_model": "google_genai:gemini-3.8-flash",
+        "llm_backup_model": "groq:openai/gpt-oss-120b",
+    }
+    both = ApiSettings(_env_file=None, **names, llm_api_key="a", llm_backup_api_key="b")
+    assert [name for name, _ in build_models(both)] == list(names.values())
+    backup_only = ApiSettings(_env_file=None, **names, llm_backup_api_key="b")
+    assert [name for name, _ in build_models(backup_only)] == [names["llm_backup_model"]]
+    assert build_models(ApiSettings(_env_file=None, **names)) == []
 
 
 def test_call_budget_limits_the_public_endpoint():
@@ -250,6 +290,16 @@ def test_notes_report_when_memory_is_off_or_failing():
     assert off.status_code == 503 and off.json()["code"] == "memory_disabled"
     broken = client(memory=object()).post("/api/assistant/notes", json=body)
     assert broken.status_code == 503 and broken.json()["code"] == "memory_unavailable"
+
+    class RateLimitError(Exception):
+        pass
+
+    class Full(FakeMem0):
+        def add(self, messages, user_id, infer):
+            raise RateLimitError
+
+    limited = client(memory=Full()).post("/api/assistant/notes", json=body)
+    assert limited.status_code == 503 and limited.json()["code"] == "memory_limit"
 
 
 def test_blank_settings_leave_the_assistant_off():
