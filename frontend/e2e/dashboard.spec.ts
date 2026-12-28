@@ -218,6 +218,9 @@ test.describe("published run", () => {
       await page.getByRole("link", { name: new RegExp(link) }).click();
       await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
+    await expect(page.getByText("Used in our model")).toBeVisible();
+    await page.getByRole("radio", { name: "IQP" }).check();
+    await expect(page.getByRole("img", { name: /IQP circuit with 8 qubits, 176 gates/ })).toBeVisible();
     await page.getByRole("radio", { name: "Kernel" }).check();
     await expect(page.getByRole("heading", { name: "Class-sorted kernel" })).toBeVisible();
     await page.getByRole("radio", { name: "Noise" }).check();

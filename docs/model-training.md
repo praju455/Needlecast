@@ -146,6 +146,14 @@ needlecast-ml run-diagnostics datasets/creditcard.csv \
 
 The circuit comparison uses IBM Qiskit and a synthetic bidirectional line at bandwidth 0.5. The report records the compiler seed, basis, layout, and optimization level. The eight SVG exports include the class-sorted heatmaps, sweep chart, and raw and compiled circuits. The report's circuit fidelity checks are ideal simulation results. [Diagnostics and compiler settings](roadmap/M05-quantum-diagnostics.md#ulb-diagnostics-results)
 
+These pictures show the three circuits before compiling, with θ for the payment being scored and φ for a stored example. The model uses Angle. The dashboard's Diagnostics page shows the same drawings.
+
+![Angle circuit with 8 qubits, 16 gates and no links between qubits](diagrams/img/angle-circuit.png)
+
+![ZZ circuit with 8 qubits, 46 gates and 14 links between neighbouring qubits](diagrams/img/zz-circuit.png)
+
+![IQP circuit with 8 qubits, 176 gates and 112 links between qubits](diagrams/img/iqp-circuit.png)
+
 ## M06 · Compare the HQNN and classical neural network
 
 ```bash
