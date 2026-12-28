@@ -25,6 +25,8 @@ The API and dashboard support seeded demo responses and live scoring from a vali
 | `POST /api/assistant/notes`, `/notes/search`, `/notes/delete` | Save, find, and delete one analyst's notes |
 | `GET /api/runs/{id}` | Active or retained published run metadata and input schema |
 | `GET /api/runs/{id}/evidence` | Held-out comparison and available split, transform, circuit, kernel, and HQNN summaries |
+| `GET /api/compliance/status` | Audit configuration, live model and activation history |
+| `GET /api/audit/predictions`, `GET`, `POST /api/audit/reviews` | Token-protected [audit trail](standards-compliance.md#the-audit-trail) |
 | `POST /api/jobs/run` | Queue an approved experiment preset for an authorized caller |
 | `GET /api/jobs/{id}` | Return the job state and the published run ID when available |
 

@@ -25,7 +25,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit, timeout = 6000): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit, timeout = 6000): Promise<T> {
   try {
     const response = await fetch(path, { ...init, signal: AbortSignal.timeout(timeout) });
     if (!response.ok) {

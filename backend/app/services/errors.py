@@ -12,7 +12,8 @@ class ServiceError(Exception):
 
 
 ERROR_RESPONSES = {
-    401: {"model": Error, "description": "An authorized job token is required."},
+    401: {"model": Error, "description": "An authorized token is required."},
+    403: {"model": Error, "description": "The token does not allow this action."},
     404: {"model": Error, "description": "The requested resource is unavailable."},
     409: {"model": Error, "description": "The retry key belongs to a different request."},
     422: {"model": Error, "description": "The request did not match the API contract."},

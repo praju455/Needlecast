@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ClerkAccount } from "@/components/auth/clerk";
 import { NeedlecastMark } from "@/components/brand/mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ export const dashboardSections = [
   { href: "/budget", label: "Review budget", code: "09", group: "Analyst desk", hint: "Frauds caught by workload" },
   { href: "/monitoring", label: "Monitoring", code: "10", group: "Analyst desk", hint: "Alerts, fallbacks & speed" },
   { href: "/roadmap", label: "Roadmap", code: "11", group: "Project", hint: "Milestone ledger" },
+  { href: "/compliance", label: "Compliance", code: "12", group: "Project", hint: "Standards, risks & audit" },
 ] as const;
 
 const navGroups = ["Pipeline", "Evaluation", "Analyst desk", "Project"] as const;
@@ -163,6 +165,7 @@ export function DashboardTopbar({
               <span>{mode === "offline" ? "API offline" : "Sample demo"}</span>
             )}
           </Badge>
+          <ClerkAccount />
           <ThemeToggle />
         </div>
       </div>

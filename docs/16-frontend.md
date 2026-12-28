@@ -16,6 +16,7 @@ Routes are organized into two Next.js route groups so the landing page and dashb
 | `/comparison` | `(app)` | `GET /api/models/comparison` and `GET /api/models/ablations`, or published benchmark policies |
 | `/diagnostics` | `(app)` | Circuit, kernel, HQNN, and noise diagnostic reads |
 | `/roadmap` | `(app)` | Typed roadmap summary matching M00 through M11 |
+| `/compliance` | `(app)` | `content/compliance.json`, `GET /api/compliance/status` and the token-protected audit endpoints |
 
 Browser calls use the same-origin Next.js rewrite via `BACKEND_URL` (`/api/*`). SWR handles read caching, deduplication, and loading state. Scoring uses an explicit non-cached `POST` with a typed client (`src/lib/types/api.d.ts`), a 6-second timeout, and safe error messages carrying the server `request_id`.
 

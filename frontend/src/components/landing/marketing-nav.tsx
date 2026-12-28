@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ClerkAccount } from "@/components/auth/clerk";
 import { NeedlecastMark } from "@/components/brand/mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
@@ -130,13 +131,14 @@ export function MarketingNav() {
           >
             Live scorer
           </Link>
+          <ClerkAccount />
           <ThemeToggle />
           <ButtonLink
             href="/overview"
             variant="heroDark"
             size="sm"
             ticks
-            className="hidden sm:inline-flex h-9 !border-ink !bg-ink px-4 text-[13px] font-medium !text-canvas"
+            className="hidden sm:inline-flex max-sm:!hidden h-9 !border-ink !bg-ink px-4 text-[13px] font-medium !text-canvas"
           >
             <span>Open dashboard</span>
             <ArrowRightIcon className="h-3.5 w-3.5" />

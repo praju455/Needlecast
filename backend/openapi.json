@@ -62,6 +62,48 @@
         "title": "Accepted",
         "type": "object"
       },
+      "Activation": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "previous_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Run Id"
+          },
+          "report_sha256": {
+            "title": "Report Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "action",
+          "run_id",
+          "previous_run_id",
+          "report_sha256"
+        ],
+        "title": "Activation",
+        "type": "object"
+      },
       "Artifact_Ablations_": {
         "additionalProperties": false,
         "properties": {
@@ -1034,6 +1076,64 @@
         "title": "Comparison",
         "type": "object"
       },
+      "ComplianceStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "activations": {
+            "items": {
+              "$ref": "#/components/schemas/Activation"
+            },
+            "title": "Activations",
+            "type": "array"
+          },
+          "analyst_access_configured": {
+            "title": "Analyst Access Configured",
+            "type": "boolean"
+          },
+          "audit_tables_ready": {
+            "title": "Audit Tables Ready",
+            "type": "boolean"
+          },
+          "clerk_configured": {
+            "title": "Clerk Configured",
+            "type": "boolean"
+          },
+          "database_configured": {
+            "title": "Database Configured",
+            "type": "boolean"
+          },
+          "live_model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "viewer_access_configured": {
+            "title": "Viewer Access Configured",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "database_configured",
+          "audit_tables_ready",
+          "analyst_access_configured",
+          "viewer_access_configured",
+          "clerk_configured",
+          "live_model",
+          "activations"
+        ],
+        "title": "ComplianceStatus",
+        "type": "object"
+      },
       "Cost": {
         "additionalProperties": false,
         "properties": {
@@ -1600,6 +1700,75 @@
         "title": "KernelSummary",
         "type": "object"
       },
+      "LiveModel": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_sha256": {
+            "title": "Dataset Sha256",
+            "type": "string"
+          },
+          "feature_map": {
+            "title": "Feature Map",
+            "type": "string"
+          },
+          "qsvm_sha256": {
+            "title": "Qsvm Sha256",
+            "type": "string"
+          },
+          "quantum_routing_enabled": {
+            "title": "Quantum Routing Enabled",
+            "type": "boolean"
+          },
+          "qubits": {
+            "title": "Qubits",
+            "type": "integer"
+          },
+          "routing_band": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routing Band"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "split_manifest_sha256": {
+            "title": "Split Manifest Sha256",
+            "type": "string"
+          },
+          "xgboost_sha256": {
+            "title": "Xgboost Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "seed",
+          "dataset_sha256",
+          "split_manifest_sha256",
+          "xgboost_sha256",
+          "qsvm_sha256",
+          "feature_map",
+          "qubits",
+          "quantum_routing_enabled",
+          "routing_band"
+        ],
+        "title": "LiveModel",
+        "type": "object"
+      },
       "Metric": {
         "additionalProperties": false,
         "properties": {
@@ -1918,6 +2087,149 @@
         "title": "PrecisionRecallCurve",
         "type": "object"
       },
+      "PredictionList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PredictionList",
+        "type": "object"
+      },
+      "PredictionRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "bundle_id": {
+            "title": "Bundle Id",
+            "type": "string"
+          },
+          "classical_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Classical Score",
+            "type": "number"
+          },
+          "decision": {
+            "enum": [
+              "clear",
+              "review"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quantum_timeout",
+                  "quantum_unavailable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "final_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Final Score",
+            "type": "number"
+          },
+          "mode": {
+            "enum": [
+              "stub",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "policy_id": {
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "quantum_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantum Score"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "route": {
+            "enum": [
+              "classical_only",
+              "quantum_rescored",
+              "classical_fallback"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "route_reason": {
+            "title": "Route Reason",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "request_id",
+          "occurred_at",
+          "mode",
+          "bundle_id",
+          "policy_id",
+          "classical_score",
+          "quantum_score",
+          "final_score",
+          "threshold",
+          "decision",
+          "route",
+          "route_reason",
+          "fallback_reason"
+        ],
+        "title": "PredictionRecord",
+        "type": "object"
+      },
       "PublishedRun": {
         "additionalProperties": false,
         "properties": {
@@ -2021,6 +2333,222 @@
           "explained_variance"
         ],
         "title": "Reduction",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "reject",
+              "escalate"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "ai_decision": {
+            "enum": [
+              "clear",
+              "review"
+            ],
+            "title": "Ai Decision",
+            "type": "string"
+          },
+          "ai_route": {
+            "enum": [
+              "classical_only",
+              "quantum_rescored",
+              "classical_fallback"
+            ],
+            "title": "Ai Route",
+            "type": "string"
+          },
+          "ai_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ai Score",
+            "type": "number"
+          },
+          "ai_verified": {
+            "title": "Ai Verified",
+            "type": "boolean"
+          },
+          "analyst_id": {
+            "title": "Analyst Id",
+            "type": "string"
+          },
+          "analyst_verified": {
+            "title": "Analyst Verified",
+            "type": "boolean"
+          },
+          "bundle_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Bundle Id",
+            "type": "string"
+          },
+          "case_ref": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[\\w .#-]+$",
+            "title": "Case Ref",
+            "type": "string"
+          },
+          "comment": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "policy_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[\\w-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "case_ref",
+          "analyst_id",
+          "action",
+          "ai_decision",
+          "ai_score",
+          "ai_route",
+          "bundle_id",
+          "policy_id",
+          "analyst_verified",
+          "id",
+          "occurred_at",
+          "ai_verified"
+        ],
+        "title": "Review",
+        "type": "object"
+      },
+      "ReviewList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ReviewList",
+        "type": "object"
+      },
+      "ReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "reject",
+              "escalate"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "ai_decision": {
+            "enum": [
+              "clear",
+              "review"
+            ],
+            "title": "Ai Decision",
+            "type": "string"
+          },
+          "ai_route": {
+            "enum": [
+              "classical_only",
+              "quantum_rescored",
+              "classical_fallback"
+            ],
+            "title": "Ai Route",
+            "type": "string"
+          },
+          "ai_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ai Score",
+            "type": "number"
+          },
+          "analyst_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Analyst Id",
+            "type": "string"
+          },
+          "bundle_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Bundle Id",
+            "type": "string"
+          },
+          "case_ref": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[\\w .#-]+$",
+            "title": "Case Ref",
+            "type": "string"
+          },
+          "comment": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "policy_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[\\w-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "case_ref",
+          "analyst_id",
+          "action",
+          "ai_decision",
+          "ai_score",
+          "ai_route",
+          "bundle_id",
+          "policy_id"
+        ],
+        "title": "ReviewRequest",
         "type": "object"
       },
       "RunEvidence": {
@@ -3162,6 +3690,317 @@
         ]
       }
     },
+    "/api/audit/predictions": {
+      "get": {
+        "operationId": "audit_predictions_api_audit_predictions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "decision",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "clear",
+                    "review"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Decision"
+            }
+          },
+          {
+            "in": "query",
+            "name": "route",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "classical_only",
+                    "quantum_rescored",
+                    "classical_fallback"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "An authorized token is required."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Audit Predictions",
+        "tags": [
+          "Compliance"
+        ]
+      }
+    },
+    "/api/audit/reviews": {
+      "get": {
+        "operationId": "audit_reviews_api_audit_reviews_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "approve",
+                    "reject",
+                    "escalate"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "An authorized token is required."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Audit Reviews",
+        "tags": [
+          "Compliance"
+        ]
+      },
+      "post": {
+        "operationId": "record_review_api_audit_reviews_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "An authorized token is required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token does not allow this action."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Record Review",
+        "tags": [
+          "Compliance"
+        ]
+      }
+    },
     "/api/circuit-assets/{name}": {
       "get": {
         "operationId": "circuit_svg_api_circuit_assets__name__get",
@@ -3194,6 +4033,28 @@
         "summary": "Circuit Svg",
         "tags": [
           "Diagnostics"
+        ]
+      }
+    },
+    "/api/compliance/status": {
+      "get": {
+        "description": "Facts about this deployment. It never fails just because something is not configured.",
+        "operationId": "compliance_status_api_compliance_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Compliance Status",
+        "tags": [
+          "Compliance"
         ]
       }
     },
@@ -3611,7 +4472,7 @@
                 }
               }
             },
-            "description": "An authorized job token is required."
+            "description": "An authorized token is required."
           },
           "409": {
             "content": {
@@ -3700,7 +4561,7 @@
                 }
               }
             },
-            "description": "An authorized job token is required."
+            "description": "An authorized token is required."
           },
           "404": {
             "content": {

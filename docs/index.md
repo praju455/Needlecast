@@ -9,6 +9,7 @@
 | [Model training and results](model-training.md) | Reproduction commands and measured outcomes from M01 onward |
 | [Evaluation protocol](experiment-protocol.md) | Experimental controls and decision policy |
 | [Serving and deployment](serving-and-deployment.md) | HTTP contract and deployment checks |
+| [Standards and compliance](standards-compliance.md) | ISO/IEC alignment checklists, audit trail and gaps |
 | [Developer guide](21-developer-guide.md) | Setup, local commands, and quality checks |
 | [Dashboard](16-frontend.md) | Routes, the generated client, and chart tooling |
 | [Placeholder data policy](stub-data-policy.md) | Data labeling and artifact regeneration |

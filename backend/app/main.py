@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException
 from backend.app.config import VERSION, ApiSettings
 from backend.app.routers import (
     assistant,
+    audit,
     datasets,
     diagnostics,
     health,
@@ -28,6 +29,8 @@ from backend.app.routers import (
 from backend.app.schemas.api import Error
 from backend.app.services.artifact_store import LocalArtifactStore
 from backend.app.services.assistant import Assistant
+from backend.app.services.audit import AuditTrail
+from backend.app.services.clerk import ClerkVerifier
 from backend.app.services.database import RunCatalog
 from backend.app.services.errors import ServiceError
 from backend.app.services.job_service import InMemoryJobStore, PostgresJobStore
@@ -63,6 +66,13 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     service.state.artifacts = LocalArtifactStore(settings.artifact_dir)
+    service.state.settings = settings
+    service.state.audit = AuditTrail(engine) if engine is not None else None
+    service.state.clerk = (
+        ClerkVerifier(settings.clerk_issuer, settings.clerk_authorized_parties)
+        if settings.clerk_issuer
+        else None
+    )
     if engine is not None and workers is not None:
         bundles = ModelBundles(settings.bundle_dir, RunCatalog(engine))
         service.state.bundles = bundles
@@ -134,7 +144,18 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
             request, error.status_code, "http_error", "The requested operation is unavailable."
         )
 
-    for module in (health, datasets, pipeline, models, diagnostics, score, jobs, runs, assistant):
+    for module in (
+        health,
+        datasets,
+        pipeline,
+        models,
+        diagnostics,
+        score,
+        jobs,
+        runs,
+        assistant,
+        audit,
+    ):
         service.include_router(module.router)
     return service
 

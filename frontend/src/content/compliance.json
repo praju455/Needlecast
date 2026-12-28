@@ -1,0 +1,277 @@
+{
+  "reviewed": "2026-12-28",
+  "standards": [
+    {
+      "id": "iso23053",
+      "code": "ISO/IEC 23053:2022",
+      "title": "Framework for AI systems using machine learning",
+      "purpose": "A common description of the parts and stages of a machine learning system.",
+      "relation": "Used to describe the Needlecast pipeline: data, features, training, evaluation, serving and monitoring."
+    },
+    {
+      "id": "iso23894",
+      "code": "ISO/IEC 23894:2023",
+      "title": "Guidance on AI risk management",
+      "purpose": "How to identify, assess, treat and monitor risks that AI systems introduce.",
+      "relation": "Used to structure the risk register for false alerts, missed fraud, drift and quantum-stage failure."
+    },
+    {
+      "id": "iso42001",
+      "code": "ISO/IEC 42001:2023",
+      "title": "AI management system",
+      "purpose": "Requirements for how an organisation governs the AI systems it builds or uses.",
+      "relation": "Used to check human oversight, traceability and accountability. Needlecast has no organisational management system."
+    },
+    {
+      "id": "iso27001",
+      "code": "ISO/IEC 27001:2022",
+      "title": "Information security management",
+      "purpose": "Requirements for managing risks to the confidentiality, integrity and availability of information.",
+      "relation": "Used to check access control, data handling, logging and error handling."
+    }
+  ],
+  "controls": [
+    {
+      "id": "pipeline",
+      "title": "Documented machine learning pipeline",
+      "standards": ["iso23053"],
+      "status": "implemented",
+      "security": false,
+      "summary": "Chronological train, validation and test windows, with preprocessing fitted on training data only.",
+      "evidence": ["ml/src/needlecast_ml/data/splits.py", "ml/src/needlecast_ml/data/leakage.py", "docs/model-training.md"],
+      "gap": ""
+    },
+    {
+      "id": "evaluation",
+      "title": "Held-out evaluation against a classical baseline",
+      "standards": ["iso23053"],
+      "status": "implemented",
+      "security": false,
+      "summary": "The hybrid is compared with XGBoost on the same later transactions and review workload. Ties are reported.",
+      "evidence": ["docs/ulb-benchmark.md", "ml/src/needlecast_ml/evaluation/metrics.py"],
+      "gap": ""
+    },
+    {
+      "id": "versioning",
+      "title": "Model version management",
+      "standards": ["iso23053", "iso42001"],
+      "status": "implemented",
+      "security": true,
+      "summary": "Bundles are checksum-verified before activation. Activations and rollbacks are recorded.",
+      "evidence": ["backend/app/services/model_bundles.py", "backend/app/publish.py", "backend/migrations/versions/0002_activation_events.py"],
+      "gap": ""
+    },
+    {
+      "id": "fallback",
+      "title": "Classical fallback when the quantum stage fails",
+      "standards": ["iso23894"],
+      "status": "implemented",
+      "security": true,
+      "summary": "A QSVM timeout, error or full worker pool returns the XGBoost decision with a recorded reason.",
+      "evidence": ["backend/app/services/live_scoring.py", "ml/src/needlecast_ml/cascade/policy.py", "backend/tests/test_live.py"],
+      "gap": ""
+    },
+    {
+      "id": "risk-register",
+      "title": "AI risk register",
+      "standards": ["iso23894"],
+      "status": "partial",
+      "security": false,
+      "summary": "Seven risks with severity, likelihood, mitigation and status.",
+      "evidence": ["frontend/src/content/compliance.json"],
+      "gap": "No named risk owners, review schedule or recorded risk acceptance."
+    },
+    {
+      "id": "drift",
+      "title": "Data drift monitoring",
+      "standards": ["iso23894", "iso23053"],
+      "status": "partial",
+      "security": false,
+      "summary": "The Monitoring page compares recent inputs with a training reference.",
+      "evidence": ["frontend/src/lib/drift.ts", "frontend/src/components/monitoring/drift.tsx"],
+      "gap": "It covers one browser only, sends no alerts and cannot measure accuracy without later fraud labels."
+    },
+    {
+      "id": "oversight",
+      "title": "Analyst review of flagged transactions",
+      "standards": ["iso42001"],
+      "status": "partial",
+      "security": false,
+      "summary": "An analyst can approve, reject or escalate a flagged case with comments. The model never declines a payment itself.",
+      "evidence": ["frontend/src/lib/cases.ts", "backend/app/routers/audit.py"],
+      "gap": "Analyst identity is verified only where Clerk sign-in is configured. Otherwise it is a browser ID."
+    },
+    {
+      "id": "audit",
+      "title": "Audit logging of predictions and decisions",
+      "standards": ["iso42001", "iso27001"],
+      "status": "partial",
+      "security": true,
+      "summary": "With a database, each score and analyst action is stored with a time. The API offers no way to edit or delete them.",
+      "evidence": ["backend/app/services/audit.py", "backend/migrations/versions/0003_audit_trail.py", "backend/tests/test_audit.py"],
+      "gap": "Not tamper-evident against database administrators, no retention period, and logging is best effort."
+    },
+    {
+      "id": "traceability",
+      "title": "Prediction traceability",
+      "standards": ["iso42001"],
+      "status": "partial",
+      "security": false,
+      "summary": "Records hold the model bundle, policy, scores, route and routing reason. Bundles hold dataset and split checksums.",
+      "evidence": ["backend/app/services/audit.py", "backend/app/services/run_evidence.py"],
+      "gap": "Model bundles do not record training or evaluation dates."
+    },
+    {
+      "id": "validation",
+      "title": "Input validation",
+      "standards": ["iso27001"],
+      "status": "implemented",
+      "security": true,
+      "summary": "Requests are checked against a schema. Live scoring requires the exact features, finite values and a nonnegative amount.",
+      "evidence": ["backend/app/schemas/api.py", "backend/app/services/live_scoring.py", "backend/tests/test_http.py"],
+      "gap": ""
+    },
+    {
+      "id": "errors",
+      "title": "Safe error handling",
+      "standards": ["iso27001"],
+      "status": "implemented",
+      "security": true,
+      "summary": "Failures return a stable code and request ID without internal detail.",
+      "evidence": ["backend/app/main.py", "backend/app/services/errors.py"],
+      "gap": ""
+    },
+    {
+      "id": "authentication",
+      "title": "API authentication and authorization",
+      "standards": ["iso27001"],
+      "status": "partial",
+      "security": true,
+      "summary": "The audit trail accepts Clerk sign-in, or shared tokens where Clerk is not configured. Experiment jobs require a token.",
+      "evidence": ["backend/app/services/clerk.py", "backend/app/routers/audit.py", "backend/app/services/job_service.py"],
+      "gap": "Scoring and assistant endpoints are public, and scoring has no rate limit."
+    },
+    {
+      "id": "rbac",
+      "title": "Role-based access control",
+      "standards": ["iso27001"],
+      "status": "partial",
+      "security": true,
+      "summary": "On the audit trail an analyst can read and write, and a viewer can only read. The role comes from the Clerk account.",
+      "evidence": ["backend/app/routers/audit.py", "backend/tests/test_clerk.py", "backend/tests/test_audit.py"],
+      "gap": "Only the audit trail has roles. Without Clerk configured, they are two shared tokens."
+    },
+    {
+      "id": "data",
+      "title": "Secure handling of transaction data",
+      "standards": ["iso27001"],
+      "status": "partial",
+      "security": true,
+      "summary": "Feature values are not written to request logs or audit tables. Raw datasets are kept out of the repository.",
+      "evidence": ["backend/app/services/database.py", "backend/app/main.py", ".gitignore"],
+      "gap": "Language model providers receive scores, amounts and analyst notes. No retention policy or application-level encryption."
+    },
+    {
+      "id": "ai-policy",
+      "title": "AI policy, roles and management review",
+      "standards": ["iso42001"],
+      "status": "missing",
+      "security": false,
+      "summary": "An organisation-level AI management system.",
+      "evidence": [],
+      "gap": "No AI policy, assigned responsibilities, objectives, internal audit or management review."
+    },
+    {
+      "id": "impact",
+      "title": "AI system impact assessment",
+      "standards": ["iso42001", "iso23894"],
+      "status": "missing",
+      "security": false,
+      "summary": "An assessment of effects on cardholders, including unequal error rates.",
+      "evidence": [],
+      "gap": "Not performed. The ULB features are anonymised, so group fairness cannot be tested on that data."
+    },
+    {
+      "id": "isms",
+      "title": "Information security management system",
+      "standards": ["iso27001"],
+      "status": "missing",
+      "security": true,
+      "summary": "Scope, security risk treatment, internal audit and incident response.",
+      "evidence": [],
+      "gap": "No defined scope, statement of applicability, incident process or supplier review."
+    }
+  ],
+  "risks": [
+    {
+      "id": "false-positive",
+      "title": "False positives",
+      "description": "Legitimate transactions flagged as fraud.",
+      "severity": "medium",
+      "likelihood": "high",
+      "mitigation": "Thresholds are fixed on validation data under a false-positive limit. Flags go to an analyst, not to an automatic decline.",
+      "status": "partial",
+      "gap": "No cardholder appeal process and no measurement on live traffic."
+    },
+    {
+      "id": "false-negative",
+      "title": "False negatives",
+      "description": "Fraudulent transactions classified as legitimate.",
+      "severity": "high",
+      "likelihood": "high",
+      "mitigation": "Recall is reported at a fixed review workload. Both policies missed 19 of 75 frauds on the held-out ULB test.",
+      "status": "open",
+      "gap": "Cleared transactions are never reviewed, and no chargeback feedback loop exists."
+    },
+    {
+      "id": "drift",
+      "title": "Model drift and changing fraud patterns",
+      "description": "Fraud behaviour moves away from the training data.",
+      "severity": "high",
+      "likelihood": "high",
+      "mitigation": "Drift check against a training reference, and versioned activation with rollback.",
+      "status": "partial",
+      "gap": "No alerting or scheduled retraining."
+    },
+    {
+      "id": "bad-input",
+      "title": "Invalid or missing transaction data",
+      "description": "Malformed or incomplete requests reach the model.",
+      "severity": "medium",
+      "likelihood": "medium",
+      "mitigation": "Schema, feature-name, range and finiteness checks reject the request before scoring.",
+      "status": "mitigated",
+      "gap": "Values that are valid but wrong are not detected."
+    },
+    {
+      "id": "qsvm-failure",
+      "title": "QSVM execution failure",
+      "description": "The simulated quantum stage times out or raises an error.",
+      "severity": "medium",
+      "likelihood": "low",
+      "mitigation": "Bounded workers and a deadline, then a validated XGBoost-only policy with a recorded fallback reason.",
+      "status": "mitigated",
+      "gap": "A timed-out thread keeps its worker slot until it finishes."
+    },
+    {
+      "id": "degradation",
+      "title": "Model performance degradation",
+      "description": "Detection quality falls after release.",
+      "severity": "high",
+      "likelihood": "medium",
+      "mitigation": "Frozen held-out benchmark and rollback to an earlier bundle.",
+      "status": "partial",
+      "gap": "Live accuracy is not measured because confirmed outcomes are not fed back."
+    },
+    {
+      "id": "security",
+      "title": "Security and data privacy",
+      "description": "Unauthorised access, abuse of public endpoints or exposure of transaction information.",
+      "severity": "high",
+      "likelihood": "medium",
+      "mitigation": "Feature values are kept out of logs, the audit trail needs a token and browser origins can be restricted.",
+      "status": "open",
+      "gap": "Public scoring and assistant endpoints and no rate limit on scoring."
+    }
+  ]
+}

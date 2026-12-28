@@ -32,6 +32,7 @@ Open [the dashboard](http://127.0.0.1:3000) or [the API documentation](http://12
 - [Experiments performed](#experiments-performed)
 - [Next benchmarks](#next-benchmarks)
 - [API and dashboard](#api-and-dashboard)
+- [Standards and compliance](#standards-and-compliance)
 - [Technology stack](#technology-stack)
 - [Development and deployment](#development-and-deployment)
 - [Implementation roadmap](docs/roadmap/README.md)
@@ -228,6 +229,10 @@ curl -sS http://127.0.0.1:8000/api/score \
 ```
 
 Use the dashboard’s **Data source** control to choose the sample demo or a published run. Published mode displays ULB benchmark curves, split counts, feature reduction, and available diagnostics. Scoring uses the active run and shows its bundle, decision route, threshold, fallback, and TreeSHAP evidence. Charts have data tables. See the [dashboard verification notes](docs/serving-and-deployment.md#m09-dashboard-verification).
+
+## Standards and compliance
+
+The dashboard page `/compliance` shows how Needlecast lines up with ISO/IEC 23053, 23894, 42001 and 27001, with a risk register, model traceability, analyst review and a security checklist. **Needlecast is not certified and has not been assessed.** All four standards are rated partially implemented, and user accounts, public-endpoint protection and a management system are still missing. [Controls, evidence and roadmap](docs/standards-compliance.md)
 
 ## Technology stack
 

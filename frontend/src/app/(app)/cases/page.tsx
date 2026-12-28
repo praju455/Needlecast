@@ -14,6 +14,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScroll } from "@/components/ui/table";
 import { saveNote, type ChatItem } from "@/lib/api";
 import { analystId, actionLabels, useAssistant } from "@/lib/assistant";
+import { actionForStatus, recordReview } from "@/lib/audit";
 import { downloadReport, routeLabels } from "@/lib/case-report";
 import { byRisk, caseStatuses, clearCases, decideCase, useCases, type CaseStatus, type FraudCase } from "@/lib/cases";
 import { count, percent } from "@/lib/format";
@@ -151,6 +152,7 @@ function CaseDetail({ item, cases }: { item: FraudCase; cases: FraudCase[] }) {
   const [status, setStatus] = useState(item.status);
   const [notes, setNotes] = useState(item.notes);
   const [error, setError] = useState("");
+  const [audit, setAudit] = useState("");
   const [busy, setBusy] = useState(false);
   const changed = status !== item.status || notes !== item.notes;
   // The API accepts 100 transactions, so send this case and the most recent others.
@@ -161,10 +163,13 @@ function CaseDetail({ item, cases }: { item: FraudCase; cases: FraudCase[] }) {
       decideCase(item.id, status, notes);
       setError("");
       setRemembered("");
+      setAudit("");
     } catch (failure) {
       setError(message(failure));
       return;
     }
+    const action = actionForStatus(status);
+    if (action) void recordReview(item, action, notes).then(setAudit);
     const analyst = analystId();
     if (!remember || !notes.trim() || !analyst) return;
     try {
@@ -244,6 +249,7 @@ function CaseDetail({ item, cases }: { item: FraudCase; cases: FraudCase[] }) {
             {changed ? "Save the decision to include it in the report." : item.history.length ? `Decision saved. ${remembered}` : "No decision saved yet."}
           </p>
           {error && <p role="alert" className="text-sm font-medium text-danger m-0">{error}</p>}
+          {audit && <p role="status" className="muted text-xs m-0">{audit}</p>}
           {item.history.length > 0 && (
             <details>
               <summary className="cursor-pointer text-xs text-muted">Decision history ({item.history.length})</summary>

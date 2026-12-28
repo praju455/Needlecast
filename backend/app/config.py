@@ -17,6 +17,12 @@ class ApiSettings(Settings):
     database_url: SecretStr | None = None
     job_api_token: SecretStr | None = None
     quantum_workers: int = Field(default=2, ge=1, le=16)
+    # Audit endpoints stay closed until a token is set. The viewer token can only read.
+    audit_analyst_token: SecretStr | None = None
+    audit_viewer_token: SecretStr | None = None
+    # Clerk Frontend API URL. When set, the audit trail accepts only Clerk sign-ins.
+    clerk_issuer: str | None = None
+    clerk_authorized_parties: list[str] = []
     # LangChain "provider:model" name, such as "groq:<model>". Leave unset for rule-based verdicts.
     llm_model: str | None = None
     llm_api_key: SecretStr | None = None
@@ -36,6 +42,7 @@ class ApiSettings(Settings):
         "llm_backup_api_key",
         "mem0_database_url",
         "mem0_api_key",
+        "clerk_issuer",
         mode="before",
     )
     @classmethod

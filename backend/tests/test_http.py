@@ -118,7 +118,7 @@ def test_export_openapi(tmp_path):
     target = tmp_path / "openapi.json"
     export(target)
     data = json.loads(target.read_text())
-    assert len(data["paths"]) == 22
+    assert len(data["paths"]) == 25
     assert "ScoreResponse" in data["components"]["schemas"]
     assert "/api/runs/{id}" in data["paths"]
     assert "/api/runs/{id}/evidence" in data["paths"]
