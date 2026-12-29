@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test("landing page renders hero, card-swap controls, reduced motion, and navigation to /overview", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Give every payment a second look" }),
+    page.getByRole("heading", { level: 1, name: "Every unsure transaction gets a second opinion" }),
   ).toBeVisible();
 
   // Pause/Play control is present and toggles
@@ -56,7 +56,7 @@ for (const [path, heading, evidence] of [
   ["/overview", "Fraud detection workspace", "Sample test transactions"],
   ["/data", "Datasets", "Fraud by split"],
   ["/reduction", "Feature reduction", "Explained variance"],
-  ["/scoring", "Transaction scoring", "Score transaction"],
+  ["/scoring", "Transaction scoring", "Score a transaction CSV"],
   ["/comparison", "Model comparison", "Benchmark metrics"],
   ["/diagnostics", "Diagnostics", "Circuit register"],
   ["/roadmap", "Development roadmap", "Foundation and scaffold"],
@@ -71,9 +71,14 @@ for (const [path, heading, evidence] of [
     await expect(page.getByText("Placeholder data", { exact: true })).toBeVisible();
     await expect(page.getByText(evidence).first()).toBeVisible();
     if (path === "/scoring") {
-      await page.getByRole("button", { name: "Pick a sample" }).click();
-      await page.getByRole("button", { name: "Score transaction" }).click();
-      await expect(page.getByRole("heading", { name: "Scoring trace" })).toBeVisible();
+      // Upload scoring needs no published run, so the form is ready once it has rows
+      const score = page.getByRole("button", { name: "Score batch" });
+      await expect(score).toBeDisabled();
+      await page.getByRole("textbox", { name: "CSV contents" }).fill([
+        ["Time", ...Array.from({ length: 28 }, (_, index) => `V${index + 1}`), "Amount"].join(","),
+        [0, ...Array(28).fill(0.1), 20].join(","),
+      ].join("\n"));
+      await expect(score).toBeEnabled();
     }
   });
 }
@@ -221,6 +226,9 @@ test.describe("published run", () => {
     await expect(page.getByText("Used in our model")).toBeVisible();
     await page.getByRole("radio", { name: "IQP" }).check();
     await expect(page.getByRole("img", { name: /IQP circuit with 8 qubits, 176 gates/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "PCA experiment: 4 qubits or 8?" })).toBeVisible();
+    await page.getByRole("radio", { name: "8 qubits" }).check();
+    await expect(page.getByText("Our choice")).toBeVisible();
     await page.getByRole("radio", { name: "Kernel" }).check();
     await expect(page.getByRole("heading", { name: "Class-sorted kernel" })).toBeVisible();
     await page.getByRole("radio", { name: "Noise" }).check();

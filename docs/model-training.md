@@ -277,6 +277,28 @@ PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
   > artifacts/ulb-reranking-v1.json
 ```
 
+### Four or eight qubits
+
+We repeated the hybrid with four PCA components instead of eight. Each width had the same QSVM tuning grid, routing band, and number of reviews. Validation chose the angle map for both. The eight-qubit run reproduces the published scores.
+
+| Measure | 4 qubits | 8 qubits |
+| --- | ---: | ---: |
+| Mean variance kept by PCA | 58.07% | 74.25% |
+| Mean validation AP, reducer check | 0.7101 | 0.7312 |
+| Mean validation AP, QSVM tuning rows | 0.7688 | 0.7761 |
+| Test frauds caught with the published blend, seeds 42–46 | 57, 57, 56, 56, 56 | 56, 56, 56, 56, 56 |
+| Test frauds caught with a refitted blend, seeds 42–46 | 56, 57, 56, 56, 56 | 56, 56, 56, 56, 56 |
+| Mean test AP with the published blend | 0.7975 | 0.7964 |
+
+The extra fraud is the same payment in both seeds. With the blend refitted for four qubits, it was caught only in seed 43. We keep eight components because validation selected them without using test results. The test window had already been viewed, so this comparison is exploratory. The small test difference does not show that either width catches more fraud.
+
+```bash
+PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python scripts/evaluate_ulb_qubits.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts \
+  > frontend/src/content/qubits-ulb.json
+```
+
 ### Score combiners for disagreement cases
 
 We trained a logistic regression model on the original training window to find cases below the XGBoost routing band that another model considered risky. Within each batch replay, we replaced the lowest-scoring quarter of the original routing slots with the highest logistic regression scores from below the band. The number of second-stage calls and analyst reviews matched the published hybrid and XGBoost review budget, respectively.

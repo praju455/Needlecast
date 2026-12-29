@@ -5,7 +5,7 @@
   --glow-a: rgba(190, 160, 255, .55); --glow-b: rgba(236, 160, 235, .45);
   --glass: rgba(255, 255, 255, .62); --glass-line: rgba(255, 255, 255, .75);
   --score: #08753f;
-  --ch: min(32vw, 54vh); --cw: calc(var(--ch) * .625); --fs: clamp(1.8rem, min(7.6vw, 15vh), 9rem);
+  --ch: min(32vw, 54vh); --cw: calc(var(--ch) * .625); --fs: clamp(1.8rem, min(6vw, 15vh), 9rem);
   --hero-ease: cubic-bezier(.22, 1, .36, 1);
   position: relative; height: 220vh; color: var(--hero-ink);
   font-family: "Space Grotesk Variable", var(--font-sans);

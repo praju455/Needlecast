@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -23,6 +24,7 @@ import {
   SplitTimeline,
 } from "@/components/dashboard/primitives";
 import { CircuitExplorer } from "@/components/run/circuit-explorer";
+import { QubitComparison } from "@/components/run/qubit-comparison";
 import { Badge, ModelBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -428,7 +430,8 @@ function Reduction({ data }: { data: RunEvidence }) {
         <Card className="lg:col-span-6">
           <CardTitle className="mb-2">{data.reducer.toUpperCase()} transformation</CardTitle>
           <p className="text-sm text-muted mb-3">
-            {data.run.feature_names.length} input features → {data.qubits.length} ordered circuit inputs
+            {data.run.feature_names.length} input features → {data.qubits.length} ordered circuit inputs. We also tried 4: see Circuits on the{" "}
+            <Link href="/diagnostics">Diagnostics page</Link>.
           </p>
           <TableScroll label="Reduced qubit mapping">
             <DataTable
@@ -709,6 +712,7 @@ function Diagnostics({ data }: { data: RunEvidence }) {
         (data.circuits.length ? (
           <>
             <CircuitExplorer key={data.run.run_id} circuits={data.circuits} used={data.kernel?.name} />
+            {data.reducer === "pca" && data.run.feature_names.length === 29 && data.qubits.length === 8 && <QubitComparison />}
             <Card>
               <CardTitle className="mb-3">Circuit register</CardTitle>
               <Table

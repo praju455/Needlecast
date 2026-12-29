@@ -5,7 +5,7 @@ import { count } from "@/lib/format";
 const row = 40, left = 40, top = 44, box = 30;
 const colors = { H: "var(--nc-model-classical)", RY: "var(--nc-model-quantum)", RZ: "var(--nc-model-quantum)", ZZ: "#9b5de5" };
 
-export function CircuitDrawing({ name, width }: { name: MapName; width: number }) {
+export function CircuitDrawing({ name, width, title = `${circuitMapLabel(name)} circuit` }: { name: MapName; width: number; title?: string }) {
   const { placed, half, columns } = layout(overlapCircuit(name, width), width);
   // A short circuit gets wider steps, so its two halves have room for their labels.
   const column = columns < 6 ? 130 : 46;
@@ -16,7 +16,7 @@ export function CircuitDrawing({ name, width }: { name: MapName; width: number }
   const height = y(width - 1) + 30;
   const links = placed.filter((gate) => gate.kind === "ZZ").length;
   return (
-    <div tabIndex={0} role="region" aria-label={`${circuitMapLabel(name)} circuit drawing, scrolls sideways`} className="overflow-x-auto rounded-xs border border-rule bg-elevated">
+    <div tabIndex={0} role="region" aria-label={`${title} drawing, scrolls sideways`} className="overflow-x-auto rounded-xs border border-rule bg-elevated">
       <svg
         role="img"
         aria-label={`${circuitMapLabel(name)} circuit with ${width} qubits, ${count.format(placed.length)} gates and ${links ? count.format(links) : "no"} links between qubits`}

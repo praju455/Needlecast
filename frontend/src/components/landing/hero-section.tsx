@@ -13,8 +13,8 @@ const { band } = landingEvidence;
 
 /** Two halves of the headline. They meet behind the card and slide apart on scroll. */
 const halves = [
-  ["Give every", "payment"],
-  ["a second", "look"],
+  ["Every unsure", "transaction"],
+  ["gets a second", "opinion"],
 ];
 
 function Letters({ text, offset }: { text: string; offset: number }) {
@@ -72,7 +72,7 @@ export function HeroSection() {
         <HeroWaves />
 
         <div className="pg-hero-stage">
-          <h1 className="pg-split" aria-label="Give every payment a second look">
+          <h1 className="pg-split" aria-label="Every unsure transaction gets a second opinion">
             {halves.map((lines, side) => (
               <span key={side} aria-hidden="true" className={side ? "pg-half-right" : "pg-half-left"}>
                 {lines.map((line, index) => <Letters key={line} text={line} offset={side * 12 + index * 6} />)}
