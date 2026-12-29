@@ -7,7 +7,7 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from threading import Lock
 from time import monotonic
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
@@ -419,7 +419,7 @@ class Assistant:
             return IdentifyResponse(
                 source="ai",
                 model=writer,
-                relation=reply.get("relation"),
+                relation=cast(Any, reply.get("relation", "unknown")),
                 explanation=str(reply.get("explanation", ""))[:600],
                 amount_column=amount if amount in columns else None,
             )
