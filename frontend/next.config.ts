@@ -15,6 +15,7 @@ function available(name: string) {
 }
 
 const options: NextConfig = {
+  experimental: { proxyTimeout: 90_000 },
   output: "standalone",
   outputFileTracingRoot: resolve(process.cwd(), ".."),
   env: {

@@ -1421,6 +1421,57 @@
         "title": "Evidence",
         "type": "object"
       },
+      "Explanation": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "overview": {
+            "title": "Overview",
+            "type": "string"
+          },
+          "rules_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_configured",
+                  "unavailable",
+                  "rate_limited",
+                  "failed_checks"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Reason"
+          },
+          "source": {
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "overview"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
       "FeatureContribution": {
         "additionalProperties": false,
         "properties": {
@@ -1517,6 +1568,293 @@
           "version"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "IdentifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "maxLength": 64,
+              "type": "string"
+            },
+            "maxItems": 600,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "columns"
+        ],
+        "title": "IdentifyRequest",
+        "type": "object"
+      },
+      "IdentifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Column"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "relation": {
+            "enum": [
+              "card_fraud",
+              "partly_related",
+              "unrelated",
+              "unknown"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "rules_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_configured",
+                  "unavailable",
+                  "rate_limited",
+                  "failed_checks"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Reason"
+          },
+          "source": {
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "relation",
+          "explanation"
+        ],
+        "title": "IdentifyResponse",
+        "type": "object"
+      },
+      "IeeeDriver": {
+        "properties": {
+          "column": {
+            "title": "Column",
+            "type": "string"
+          },
+          "contribution": {
+            "title": "Contribution",
+            "type": "number"
+          }
+        },
+        "required": [
+          "column",
+          "contribution"
+        ],
+        "title": "IeeeDriver",
+        "type": "object"
+      },
+      "IeeeExplainRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "filled": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Filled",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/components/schemas/IeeeResponse"
+          }
+        },
+        "required": [
+          "result",
+          "lines"
+        ],
+        "title": "IeeeExplainRequest",
+        "type": "object"
+      },
+      "IeeeRequest": {
+        "properties": {
+          "rows": {
+            "items": {
+              "additionalProperties": {
+                "maxLength": 200,
+                "type": "string"
+              },
+              "maxProperties": 500,
+              "minProperties": 1,
+              "propertyNames": {
+                "maxLength": 64,
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "IeeeRequest",
+        "type": "object"
+      },
+      "IeeeResponse": {
+        "properties": {
+          "column_coverage": {
+            "title": "Column Coverage",
+            "type": "number"
+          },
+          "genuine_flag_rate": {
+            "default": 0.01,
+            "title": "Genuine Flag Rate",
+            "type": "number"
+          },
+          "missing_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Columns",
+            "type": "array"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "required_coverage": {
+            "title": "Required Coverage",
+            "type": "number"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/IeeeResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "model_id",
+          "threshold",
+          "column_coverage",
+          "required_coverage",
+          "missing_columns",
+          "results"
+        ],
+        "title": "IeeeResponse",
+        "type": "object"
+      },
+      "IeeeResult": {
+        "properties": {
+          "blank": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Blank",
+            "type": "array"
+          },
+          "coverage": {
+            "title": "Coverage",
+            "type": "number"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clear",
+                  "review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "drivers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/IeeeDriver"
+            },
+            "title": "Drivers",
+            "type": "array"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "status": {
+            "enum": [
+              "scored",
+              "not_enough"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "status",
+          "coverage"
+        ],
+        "title": "IeeeResult",
         "type": "object"
       },
       "Job": {
@@ -3564,6 +3902,88 @@
         ]
       }
     },
+    "/api/assistant/explain-ieee": {
+      "post": {
+        "operationId": "explain_ieee_api_assistant_explain_ieee_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IeeeExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Explanation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          }
+        },
+        "summary": "Explain Ieee",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
+    "/api/assistant/identify": {
+      "post": {
+        "operationId": "identify_api_assistant_identify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          }
+        },
+        "summary": "Identify",
+        "tags": [
+          "Assistant"
+        ]
+      }
+    },
     "/api/assistant/notes": {
       "post": {
         "operationId": "add_note_api_assistant_notes_post",
@@ -4823,6 +5243,57 @@
         ]
       }
     },
+    "/api/ieee/score": {
+      "post": {
+        "operationId": "score_api_ieee_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IeeeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IeeeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Score",
+        "tags": [
+          "IEEE-CIS"
+        ]
+      }
+    },
     "/api/jobs/run": {
       "post": {
         "operationId": "run_job_api_jobs_run_post",
@@ -5399,6 +5870,58 @@
         "summary": "Score",
         "tags": [
           "Scoring"
+        ]
+      }
+    },
+    "/api/ulb/score": {
+      "post": {
+        "description": "Score uploaded ULB rows with XGBoost alone. The live cascade is served by /api/score.",
+        "operationId": "score_ulb_api_ulb_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IeeeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IeeeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request did not match the API contract."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Required assets or the selected mode are unavailable."
+          }
+        },
+        "summary": "Score Ulb",
+        "tags": [
+          "ULB upload"
         ]
       }
     },

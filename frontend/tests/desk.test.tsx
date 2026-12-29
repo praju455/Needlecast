@@ -107,13 +107,13 @@ describe("review budget", () => {
     expect(screen.getByRole("cell", { name: "57 of 75" })).toBeTruthy();
   });
 
-  it("shows IEEE-CIS as pending without inventing results", () => {
+  it("shows the measured IEEE-CIS results, where the hybrid adds nothing", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     render(<SWRConfig value={{ provider: () => new Map() }}><EvidenceSourceProvider><BudgetPage /></EvidenceSourceProvider></SWRConfig>);
     fireEvent.click(screen.getByRole("button", { name: "IEEE-CIS" }));
-    expect(screen.getByText(/simulator opens once held-out results are added/)).toBeTruthy();
-    expect(screen.queryByLabelText("Transactions to review")).toBeNull();
-    expect(screen.getAllByRole("cell", { name: "Training pending" })).toHaveLength(6);
+    expect(screen.getByLabelText("Transactions to review")).toBeTruthy();
+    expect(screen.queryByRole("cell", { name: "Training pending" })).toBeNull();
+    expect(screen.getByText("Both catch the same number of frauds at this budget.")).toBeTruthy();
   });
 });
 

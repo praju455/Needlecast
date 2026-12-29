@@ -1,0 +1,121 @@
+{
+  "runs": [
+    {
+      "seed": 42,
+      "quantum_weight": 0.0,
+      "routed_share": 0.039,
+      "xgboost": {
+        "average_precision": 0.51,
+        "caught": 1900,
+        "reviews": 3491,
+        "recall": 0.4675,
+        "precision": 0.5443
+      },
+      "hybrid": {
+        "average_precision": 0.51,
+        "caught": 1900,
+        "reviews": 3491,
+        "recall": 0.4675,
+        "precision": 0.5443
+      }
+    },
+    {
+      "seed": 43,
+      "quantum_weight": 0.0,
+      "routed_share": 0.039,
+      "xgboost": {
+        "average_precision": 0.51,
+        "caught": 1900,
+        "reviews": 3491,
+        "recall": 0.4675,
+        "precision": 0.5443
+      },
+      "hybrid": {
+        "average_precision": 0.51,
+        "caught": 1900,
+        "reviews": 3491,
+        "recall": 0.4675,
+        "precision": 0.5443
+      }
+    },
+    {
+      "seed": 44,
+      "quantum_weight": 0.0,
+      "routed_share": 0.039,
+      "xgboost": {
+        "average_precision": 0.51,
+        "caught": 1900,
+        "reviews": 3491,
+        "recall": 0.4675,
+        "precision": 0.5443
+      },
+      "hybrid": {
+        "average_precision": 0.51,
+        "caught": 1900,
+        "reviews": 3491,
+        "recall": 0.4675,
+        "precision": 0.5443
+      }
+    }
+  ],
+  "rows": 590540,
+  "test_rows": 118108,
+  "test_fraud": 4064,
+  "trees": 599,
+  "partial_columns": [
+    {
+      "share": 0.5,
+      "columns": 22,
+      "average_precision": 0.1581,
+      "caught": 568,
+      "reviews": 2306,
+      "recall": 0.1398,
+      "precision": 0.2463
+    },
+    {
+      "share": 0.7,
+      "columns": 51,
+      "average_precision": 0.2706,
+      "caught": 978,
+      "reviews": 2524,
+      "recall": 0.2406,
+      "precision": 0.3875
+    },
+    {
+      "share": 0.8,
+      "columns": 76,
+      "average_precision": 0.401,
+      "caught": 1142,
+      "reviews": 1673,
+      "recall": 0.281,
+      "precision": 0.6826
+    },
+    {
+      "share": 0.9,
+      "columns": 126,
+      "average_precision": 0.4582,
+      "caught": 1293,
+      "reviews": 1839,
+      "recall": 0.3182,
+      "precision": 0.7031
+    },
+    {
+      "share": 0.95,
+      "columns": 184,
+      "average_precision": 0.4887,
+      "caught": 1380,
+      "reviews": 1910,
+      "recall": 0.3396,
+      "precision": 0.7225
+    }
+  ],
+  "row_floor": 0.5680567219493516,
+  "fpr_cap": 0.01,
+  "transaction_file_only": {
+    "average_precision": 0.4999,
+    "caught": 1795,
+    "reviews": 3215,
+    "recall": 0.4417,
+    "precision": 0.5583
+  }
+}

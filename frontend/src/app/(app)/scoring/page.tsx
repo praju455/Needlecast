@@ -15,26 +15,27 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { recordScore, timedScore } from "@/lib/activity";
-import { readActiveRun, score, type ScoreResponse } from "@/lib/api";
+import { readActiveRun, type ScoreResponse } from "@/lib/api";
 
 export default function ScoringPage() {
   const { mode } = useEvidenceSource();
   return <ScoringForm key={mode} mode={mode} />;
 }
 
+type ViewKey = "single" | "batch" | "what-if";
+
 function ScoringForm({ mode }: { mode: "stub" | "live" }) {
   const live = mode === "live";
   const active = useSWR(live ? "active-score-run" : null, readActiveRun, {
     shouldRetryOnError: false,
   });
-  const [amount, setAmount] = useState("");
   const [transaction, setTransaction] = useState("");
   const [result, setResult] = useState<ScoreResponse>();
   const [scoredInput, setScoredInput] = useState<Record<string, number>>();
   const [error, setError] = useState("");
   const [caseError, setCaseError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<"single" | "batch" | "what-if">("single");
+  const [view, setView] = useState<ViewKey>(live ? "single" : "batch");
   const showDemoCases = active.data?.quantum_routing_enabled && active.data.policy_id === demoPolicyId;
 
   async function runScore(input: string) {
@@ -77,14 +78,6 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
         if (response.bundle_id !== active.data.run_id || response.policy_id !== active.data.policy_id) {
           void active.mutate();
         }
-      } else {
-        setResult(
-          await score({
-            feature_schema_id: "sample-v1",
-            transaction: { amount: Number(input) },
-            mode: "stub",
-          }),
-        );
       }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Scoring is unavailable.");
@@ -95,68 +88,81 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void runScore(live ? transaction : amount);
+    void runScore(transaction);
   }
+
+  const tabs: { key: ViewKey; label: string; shown: boolean }[] = [
+    { key: "single", label: "Single transaction", shown: true },
+    { key: "batch", label: "Batch review", shown: true },
+    { key: "what-if", label: "What-if", shown: Boolean(active.data) },
+  ];
 
   return (
     <>
       <PageIntro
         eyebrow={live ? "Live scoring" : "Sample scoring"}
         title="Transaction scoring"
-        description={
-          live
-            ? "Submit a single ULB feature vector or batch CSV against the active published bundle and inspect the cascade decision trace."
-            : "Enter a synthetic amount to inspect how the two-stage classical-quantum routing band behaves."
-        }
+        description="Score one transaction against the published cascade, or upload a ULB or IEEE-CIS CSV and review the whole batch: totals, a written summary, a verdict for every row, and the gaps worth filling."
       />
 
-      {active.data && (
-        <Card className="bg-elevated py-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="run-meta m-0 font-mono text-xs">
-              <span>
-                Active run <strong className="text-ink">{active.data.run_id}</strong>
-              </span>
-              <span className="text-rule-strong">·</span>
-              <span>
-                Seed <strong className="text-ink">{active.data.seed}</strong>
-              </span>
-              <Badge tone={active.data.quantum_routing_enabled ? "live" : "info"}>
-                {active.data.quantum_routing_enabled ? "QSVM routing enabled" : "XGBoost only"}
-              </Badge>
-            </p>
-            <div className="actions m-0" role="group" aria-label="Scoring view">
-              {([["single", "Single transaction"], ["batch", "Batch review"], ["what-if", "What-if"]] as const).map(
-                ([key, label]) => (
-                  <Button
-                    key={key}
-                    variant={view === key ? "primary" : "secondary"}
-                    size="sm"
-                    aria-pressed={view === key}
-                    onClick={() => setView(key)}
-                  >
-                    {label}
-                  </Button>
-                ),
-              )}
-            </div>
+      <Card className="bg-elevated py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="run-meta m-0 font-mono text-xs">
+            {active.data ? (
+              <>
+                <span>
+                  Active run <strong className="text-ink">{active.data.run_id}</strong>
+                </span>
+                <span className="text-rule-strong">·</span>
+                <span>
+                  Seed <strong className="text-ink">{active.data.seed}</strong>
+                </span>
+                <Badge tone={active.data.quantum_routing_enabled ? "live" : "info"}>
+                  {active.data.quantum_routing_enabled ? "QSVM routing enabled" : "XGBoost only"}
+                </Badge>
+              </>
+            ) : (
+              <span>Upload scoring needs no published run.</span>
+            )}
+          </p>
+          <div className="actions m-0" role="group" aria-label="Scoring view">
+            {tabs
+              .filter((tab) => tab.shown)
+              .map(({ key, label }) => (
+                <Button
+                  key={key}
+                  variant={view === key ? "primary" : "secondary"}
+                  size="sm"
+                  aria-pressed={view === key}
+                  onClick={() => setView(key)}
+                >
+                  {label}
+                </Button>
+              ))}
           </div>
-        </Card>
-      )}
+        </div>
+      </Card>
+
+      <div hidden={view !== "batch"}>
+        <BatchReview run={active.data} />
+      </div>
 
       {active.data && (
-        <>
-          <div hidden={view !== "batch"}>
-            <BatchReview run={active.data} />
-          </div>
-          <div hidden={view !== "what-if"}>
-            <WhatIf key={active.data.policy_id} run={active.data} current={transaction} />
-          </div>
-        </>
+        <div hidden={view !== "what-if"}>
+          <WhatIf key={active.data.policy_id} run={active.data} current={transaction} />
+        </div>
       )}
 
       <div hidden={view !== "single"}>
-        {live && (active.error || !active.data) ? (
+        {!live ? (
+          <Card>
+            <p className="m-0 text-sm text-muted">
+              Single-transaction scoring runs against a published run. Switch the data source to
+              live, or open <strong className="text-ink">Batch review</strong> to score a CSV with
+              the dataset&apos;s own model.
+            </p>
+          </Card>
+        ) : active.error || !active.data ? (
           <ResourceState
             error={active.error}
             loading={active.isLoading}
@@ -195,7 +201,7 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
                   </fieldset>
                 )}
 
-                {live && !showDemoCases && (
+                {!showDemoCases && (
                   <p className="muted text-xs">
                     {active.data?.quantum_routing_enabled
                       ? "The built-in borderline case is available with the seed 42 hybrid policy."
@@ -204,44 +210,28 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
                 )}
 
                 <form onSubmit={submit} className="space-y-4">
-                  {live ? (
-                    <label>
-                      Transaction features as JSON
-                      <textarea
-                        required
-                        value={transaction}
-                        rows={11}
-                        spellCheck={false}
-                        aria-describedby="feature-instructions"
-                        onChange={(event) => setTransaction(event.target.value)}
-                      />
-                    </label>
-                  ) : (
-                    <label className="max-w-xs">
-                      Sample amount in INR
-                      <input
-                        required
-                        min="0"
-                        step="0.01"
-                        type="number"
-                        value={amount}
-                        onChange={(event) => setAmount(event.target.value)}
-                      />
-                    </label>
-                  )}
+                  <label>
+                    Transaction features as JSON
+                    <textarea
+                      required
+                      value={transaction}
+                      rows={11}
+                      spellCheck={false}
+                      aria-describedby="feature-instructions"
+                      onChange={(event) => setTransaction(event.target.value)}
+                    />
+                  </label>
 
-                  {live && (
-                    <p id="feature-instructions" className="muted text-xs m-0">
-                      Use ULB features V1 through V28 and Amount. The synthetic example fills the
-                      required fields.
-                    </p>
-                  )}
+                  <p id="feature-instructions" className="muted text-xs m-0">
+                    Use ULB features V1 through V28 and Amount. The synthetic example fills the
+                    required fields.
+                  </p>
 
                   <div className="actions">
                     <Button variant="primary" type="submit" disabled={busy}>
                       Score transaction
                     </Button>
-                    {live && !showDemoCases && (
+                    {!showDemoCases && (
                       <Button
                         variant="secondary"
                         disabled={busy}
@@ -261,11 +251,6 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
                         }
                       >
                         Use synthetic example
-                      </Button>
-                    )}
-                    {!live && (
-                      <Button variant="secondary" type="button" onClick={() => setAmount("5")}>
-                        Pick a sample
                       </Button>
                     )}
                   </div>
@@ -292,41 +277,41 @@ function ScoringForm({ mode }: { mode: "stub" | "live" }) {
             </div>
 
             <div className="space-y-5 lg:col-span-7">
-            <Card aria-live="polite">
-              {busy ? (
-                <p role="status" className="font-mono text-xs text-muted m-0">
-                  Scoring transaction…
-                </p>
-              ) : error ? (
-                <p role="alert" className="text-sm font-medium text-danger m-0">
-                  {error}
-                </p>
-              ) : result ? (
-                <>
-                  {caseError && (
-                    <p role="alert" className="mt-0 text-sm font-medium text-danger">
-                      This result was not added to the case queue. {caseError}
-                    </p>
-                  )}
-                  <ScoreTrace result={result} />
-                </>
-              ) : (
-                <div className="py-8 space-y-3">
-                  <span className="nc-eyebrow text-muted">Awaiting request</span>
-                  <p className="text-sm text-muted m-0 max-w-md">
-                    Submit a transaction on the left to inspect its payment trace card, threshold
-                    axis, stage latency breakdown, TreeSHAP feature drivers, and QSVM support
-                    matches.
+              <Card aria-live="polite">
+                {busy ? (
+                  <p role="status" className="font-mono text-xs text-muted m-0">
+                    Scoring transaction…
                   </p>
-                </div>
+                ) : error ? (
+                  <p role="alert" className="text-sm font-medium text-danger m-0">
+                    {error}
+                  </p>
+                ) : result ? (
+                  <>
+                    {caseError && (
+                      <p role="alert" className="mt-0 text-sm font-medium text-danger">
+                        This result was not added to the case queue. {caseError}
+                      </p>
+                    )}
+                    <ScoreTrace result={result} />
+                  </>
+                ) : (
+                  <div className="py-8 space-y-3">
+                    <span className="nc-eyebrow text-muted">Awaiting request</span>
+                    <p className="text-sm text-muted m-0 max-w-md">
+                      Submit a transaction on the left to inspect its payment trace card, threshold
+                      axis, stage latency breakdown, TreeSHAP feature drivers, and QSVM support
+                      matches.
+                    </p>
+                  </div>
+                )}
+              </Card>
+              {result && scoredInput && (
+                <TransactionVerdict
+                  key={result.request_id}
+                  item={{ ref: "This transaction", amount: scoredInput.Amount, transaction: scoredInput, result }}
+                />
               )}
-            </Card>
-            {live && result && scoredInput && (
-              <TransactionVerdict
-                key={result.request_id}
-                item={{ ref: "This transaction", amount: scoredInput.Amount, transaction: scoredInput, result }}
-              />
-            )}
             </div>
           </div>
         )}

@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
 COPY VERSION ./
 COPY ml/src ml/src
 COPY backend/app backend/app
+COPY ml/artifacts/ieee ml/artifacts/ieee
+COPY ml/artifacts/ulb ml/artifacts/ulb
 COPY backend/alembic.ini backend/alembic.ini
 COPY backend/migrations backend/migrations
 USER needlecast

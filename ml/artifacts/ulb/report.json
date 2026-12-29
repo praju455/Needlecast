@@ -1,0 +1,8 @@
+{
+  "test_rows": 56962,
+  "test_fraud": 75,
+  "average_precision": 0.7896,
+  "f1": 0.6667,
+  "caught": 60,
+  "reviews": 105
+}
