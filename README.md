@@ -20,6 +20,7 @@ Open [the dashboard](http://127.0.0.1:3000) or [the API documentation](http://12
 
 ## Contents
 
+- [Scoring any uploaded file](#scoring-any-uploaded-file)
 - [Problem and scope](#problem-and-scope)
 - [Proposed architecture](#proposed-architecture)
 - [End-to-end workflow](#end-to-end-workflow)
@@ -38,6 +39,63 @@ Open [the dashboard](http://127.0.0.1:3000) or [the API documentation](http://12
 - [Implementation roadmap](docs/roadmap/README.md)
 - [Research references](#research-references)
 - [License](#license)
+
+## Scoring any uploaded file
+
+The Scoring page works out what an uploaded CSV is from its whole set of columns, then uses only a model trained for that kind of file. Models decide. The language model only explains.
+
+| Upload | What happens |
+| --- | --- |
+| ULB (`V1`–`V28`, `Amount`) | **Batch review** runs the XGBoost and QSVM cascade. |
+| IEEE-CIS transactions | **Other datasets** scores them with a separate XGBoost model. |
+| IEEE-CIS identity only, PaySim | Recognized and not scored. |
+| Anything else | Not scored. **Ask AI what this file is** describes it from its column names. |
+
+An IEEE-CIS file is never passed to the ULB model, although both have columns named `V1`–`V28` with different meanings.
+
+### Filling in missing information
+
+- Names that differ only in case or punctuation (`v1`, `V_1`) are matched and listed.
+- You can choose which column holds the amount, and type the amount for a row that lacks it.
+- A ULB row missing a `V` value is skipped and listed for manual review. These anonymized values are never invented.
+- An IEEE-CIS file must carry at least 90% of the model's total split gain. Otherwise the page names the columns to add and returns no score. A single row with too few values is also refused.
+
+The batch upload needs live mode with an active ULB run. **Other datasets** needs only the API, with no database.
+
+### IEEE-CIS results
+
+The latest 20% of transactions by time are held out: 118,108 rows with 4,064 frauds. Thresholds allow a 1% false-positive rate on validation data.
+
+| Held-out measure | Frauds caught | Recall | Precision | Average precision |
+| --- | ---: | ---: | ---: | ---: |
+| XGBoost, both tables | 1,900 | 46.8% | 54.4% | 0.510 |
+| XGBoost, transaction file only | 1,795 | 44.2% | 55.8% | 0.500 |
+| XGBoost + QSVM, seeds 42–44 | 1,900 | 46.8% | 54.4% | 0.510 |
+
+**The QSVM added nothing on IEEE-CIS.** It re-scored a narrow uncertain band (3.9% of test rows) from eight principal components, and validation gave its score zero weight in every seed. IEEE-CIS uploads are therefore scored by XGBoost alone.
+
+Accuracy falls quickly as columns disappear. With only the strongest columns that hold 90% of split gain, recall is 31.8%, so treat a partial file with care. Full figures are in [`report.json`](ml/artifacts/ieee/report.json).
+
+### Reproduce the IEEE-CIS model
+
+Download `train_transaction.csv` and `train_identity.csv` from [Kaggle](https://www.kaggle.com/c/ieee-fraud-detection/data) into `datasets/ieee/`. The second directory receives per-row scores and a 30-row sample to upload. Do not commit either.
+
+```bash
+PYTHONPATH=ml/src .venv/bin/python scripts/train_ieee.py datasets/ieee datasets/ieee-scores
+PYTHONPATH=.:ml/src .venv/bin/python scripts/export_review_curves.py scores IEEE-CIS datasets/ieee-scores/seed-*.csv \
+  --max-budget 6000 --step 25 --output frontend/src/content/review-curves-ieee.json
+```
+
+### Turn on the AI explanations
+
+Copy `.env.example` to `.env`, then set these two lines. `.env` is ignored by Git.
+
+```
+LLM_MODEL=google_genai:gemini-3.8-flash
+LLM_API_KEY=your-key
+```
+
+Without a key, verdicts come from fixed rules and unknown files get a standard message. The file check sends column names only.
 
 ## Problem and scope
 
@@ -74,7 +132,7 @@ The system is designed to surface cases for analyst review. Its central question
 | Dataset or resource | Use in Needlecast |
 | --- | --- |
 | [ULB Credit Card Fraud](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | Primary quantum–classical benchmark. The 28 anonymized features have already undergone principal component analysis (PCA). Time and amount are separate inputs. [Dataset benchmark](https://github.com/amazon-science/fraud-dataset-benchmark) |
-| [IEEE-CIS Fraud](https://www.kaggle.com/c/ieee-fraud-detection) | Next independent detection benchmark. Train a fresh XGBoost baseline on richer transaction and identity data. The benchmark describes 590,540 labelled transactions with about 3.5% fraud. [Dataset benchmark](https://github.com/amazon-science/fraud-dataset-benchmark) |
+| [IEEE-CIS Fraud](https://www.kaggle.com/c/ieee-fraud-detection) | Second detection benchmark, with [its own model](#ieee-cis-results) on richer transaction and identity data. The benchmark describes 590,540 labelled transactions with about 3.5% fraud. [Dataset benchmark](https://github.com/amazon-science/fraud-dataset-benchmark) |
 | [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) | Synthetic mobile-money benchmark with a completed XGBoost batch baseline. End-to-end serving load tests are next. |
 | [Sparkov](https://github.com/namebrandon/Sparkov_Data_Generation) | Optional synthetic dataset for later throughput and memory tests. |
 | [Bank Account Fraud](https://github.com/feedzai/bank-account-fraud) | Future generalization study in a separate fraud domain. |
@@ -187,7 +245,7 @@ See the [experiment record](docs/ulb-benchmark.md#experiments-performed) for set
 
 ## Next benchmarks
 
-- **IEEE-CIS** is the next independent detection benchmark, pending approved data access. Train a fresh XGBoost baseline on chronological splits, fix the review workload, and compare QSVM and classical second-stage models on the same holdout. [IEEE-CIS handoff](docs/ieee-cis-handoff.md)
+- **IEEE-CIS** has a [first measured result](#ieee-cis-results). A stronger quantum comparison, with tuned features and routing, is still open.
 - **PaySim** is the synthetic scale benchmark. The completed XGBoost CPU batch run scored one million transactions in 0.6431 seconds median. Next, measure end-to-end API latency under load with a PaySim-specific model and feature schema. [PaySim scale results](docs/roadmap/M10-robustness-and-scale.md#paysim-scale-and-dataset-access)
 
 ## API and dashboard
@@ -202,6 +260,8 @@ The local backend runs at `http://127.0.0.1:8000`. Try requests in [Swagger UI](
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| POST | `/api/ieee/score` | Score up to 100 IEEE-CIS rows, or refuse rows with too little information. |
+| POST | `/api/assistant/identify` | Describe an unrecognized file from its column names. |
 | GET | `/health` | Return the API status and version. |
 | POST | `/api/score` | Validate transaction features and return the score, routing decision, and trace for the requested mode. |
 | GET | `/api/runs/{id}` | Read approved run metadata and the required feature schema. Use `active` for the current run. |

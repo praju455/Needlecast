@@ -33,10 +33,18 @@ export interface components {
     "Driver": { "cases": number; "feature": string; };
     "Error": { "code": string; "disclaimer"?: string | null; "message": string; "mode"?: "stub" | "live"; "request_id": string; };
     "Evidence": { "classical"?: Array<string>; "quantum"?: Array<string>; "shap"?: Array<components["schemas"]["FeatureContribution"]>; "support_similarities"?: Array<number>; };
+    "Explanation": { "model"?: string | null; "overview": string; "rules_reason"?: "not_configured" | "unavailable" | "rate_limited" | "failed_checks" | null; "source": "ai" | "rules"; };
     "FeatureContribution": { "feature": string; "margin_contribution": number; };
     "HQNN": { "gradient_variance": Array<components["schemas"]["Trend"]>; "loss": Array<components["schemas"]["Trend"]>; };
     "HTTPValidationError": { "detail"?: Array<components["schemas"]["ValidationError"]>; };
     "Health": { "disclaimer"?: string | null; "mode"?: "stub" | "live"; "status"?: "ok"; "version": string; };
+    "IdentifyRequest": { "columns": Array<string>; };
+    "IdentifyResponse": { "amount_column"?: string | null; "explanation": string; "model"?: string | null; "relation": "card_fraud" | "partly_related" | "unrelated" | "unknown"; "rules_reason"?: "not_configured" | "unavailable" | "rate_limited" | "failed_checks" | null; "source": "ai" | "rules"; };
+    "IeeeDriver": { "column": string; "contribution": number; };
+    "IeeeExplainRequest": { "filled"?: number; "lines": Array<number>; "result": components["schemas"]["IeeeResponse"]; };
+    "IeeeRequest": { "rows": Array<Record<string, string>>; };
+    "IeeeResponse": { "column_coverage": number; "genuine_flag_rate"?: number; "missing_columns": Array<string>; "model_id": string; "required_coverage": number; "results": Array<components["schemas"]["IeeeResult"]>; "threshold": number; };
+    "IeeeResult": { "blank"?: Array<string>; "coverage": number; "decision"?: "clear" | "review" | null; "drivers"?: Array<components["schemas"]["IeeeDriver"]>; "row": number; "score"?: number | null; "status": "scored" | "not_enough"; };
     "Job": { "disclaimer"?: string | null; "error_code"?: string | null; "id": string; "mode"?: "stub" | "live"; "progress"?: number; "published_run_id"?: string | null; "result_url"?: string | null; "status"?: "queued" | "running" | "succeeded" | "failed"; "status_url": string; };
     "JobRequest": { "dataset_id"?: string; "mode"?: "stub" | "live"; "preset": string; };
     "Kernel": { "alignment": number; "classes": Array<0 | 1>; "concentration": Array<components["schemas"]["Trend"]>; "matrix": Array<Array<number>>; "variance": number; };
@@ -89,6 +97,24 @@ export interface paths {
         200: { content: { "application/json": components["schemas"]["ChatResponse"] } };
         422: { content: { "application/json": components["schemas"]["Error"] } };
         503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/explain-ieee": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["IeeeExplainRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["Explanation"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/assistant/identify": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["IdentifyRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["IdentifyResponse"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
       };
     };
   };
@@ -286,6 +312,16 @@ export interface paths {
       };
     };
   };
+  "/api/ieee/score": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["IeeeRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["IeeeResponse"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+        503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
   "/api/jobs/run": {
     post: {
       requestBody: { content: { "application/json": components["schemas"]["JobRequest"] } };
@@ -364,6 +400,16 @@ export interface paths {
       requestBody: { content: { "application/json": components["schemas"]["ScoreRequest"] } };
       responses: {
         200: { content: { "application/json": components["schemas"]["ScoreResponse"] } };
+        422: { content: { "application/json": components["schemas"]["Error"] } };
+        503: { content: { "application/json": components["schemas"]["Error"] } };
+      };
+    };
+  };
+  "/api/ulb/score": {
+    post: {
+      requestBody: { content: { "application/json": components["schemas"]["IeeeRequest"] } };
+      responses: {
+        200: { content: { "application/json": components["schemas"]["IeeeResponse"] } };
         422: { content: { "application/json": components["schemas"]["Error"] } };
         503: { content: { "application/json": components["schemas"]["Error"] } };
       };

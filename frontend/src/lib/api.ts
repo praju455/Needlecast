@@ -70,6 +70,17 @@ function ask<T>(path: string, payload: unknown, timeout = assistantTimeout) {
   }, timeout);
 }
 
+export const identifyFile = (columns: string[]) => ask<Schemas["IdentifyResponse"]>("identify", { columns });
+export const explainIeee = (payload: Schemas["IeeeExplainRequest"]) =>
+  ask<Schemas["Explanation"]>("explain-ieee", payload);
+export const scoreIeee = (rows: Record<string, string>[]) =>
+  request<Schemas["IeeeResponse"]>("/api/ieee/score", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows }),
+  }, 30_000);
+export const scoreUlb = (rows: Record<string, string>[]) =>
+  request<Schemas["IeeeResponse"]>("/api/ulb/score", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows }),
+  }, 30_000);
 export const readAssistant = () => readApi("/api/assistant/status");
 export const requestVerdicts = (items: ScoredItem[]) =>
   ask<Schemas["VerdictResponse"]>("verdicts", { items }).then((response) => response.verdicts);

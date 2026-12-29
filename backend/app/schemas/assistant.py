@@ -6,6 +6,7 @@ from needlecast_ml.evaluation.artifacts import Record
 from pydantic import Field
 
 from backend.app.schemas.api import ScoreResponse
+from backend.app.schemas.ieee import IeeeResponse
 
 Action = Literal["likely_fraud", "needs_checks", "likely_legitimate"]
 Source = Literal["ai", "rules"]
@@ -129,3 +130,29 @@ class NoteList(Record):
 
 class Accepted(Record):
     accepted: Literal[True] = True
+
+
+class IdentifyRequest(Record):
+    columns: list[Annotated[str, Field(max_length=64)]] = Field(min_length=1, max_length=600)
+
+
+class IdentifyResponse(Record):
+    source: Literal["ai", "rules"]
+    model: str | None = None
+    rules_reason: RulesReason | None = None
+    relation: Literal["card_fraud", "partly_related", "unrelated", "unknown"]
+    explanation: str
+    amount_column: str | None = None
+
+
+class IeeeExplainRequest(Record):
+    result: IeeeResponse
+    lines: list[int] = Field(min_length=1, max_length=100)
+    filled: int = Field(default=0, ge=0, le=10_000)
+
+
+class Explanation(Record):
+    source: Source
+    model: str | None = None
+    rules_reason: RulesReason | None = None
+    overview: str

@@ -9,6 +9,10 @@ from backend.app.schemas.assistant import (
     AssistantStatus,
     ChatRequest,
     ChatResponse,
+    Explanation,
+    IdentifyRequest,
+    IdentifyResponse,
+    IeeeExplainRequest,
     NoteDelete,
     NoteList,
     NoteRequest,
@@ -42,6 +46,16 @@ def status(service: AssistantDep) -> AssistantStatus:
 @router.post("/verdicts", responses=INVALID)
 def verdicts(payload: VerdictRequest, service: AssistantDep) -> VerdictResponse:
     return VerdictResponse(verdicts=service.verdicts(payload.items))
+
+
+@router.post("/identify", responses=INVALID)
+def identify(payload: IdentifyRequest, service: AssistantDep) -> IdentifyResponse:
+    return service.identify(payload.columns)
+
+
+@router.post("/explain-ieee", responses=INVALID)
+def explain_ieee(payload: IeeeExplainRequest, service: AssistantDep) -> Explanation:
+    return service.explain_ieee(payload)
 
 
 @router.post("/summary", responses=INVALID)

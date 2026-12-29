@@ -1,7 +1,8 @@
 export const maxBatchRows = 100;
 export const maxCsvSize = 256_000;
+export const csvNumber = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 
-function fields(line: string, lineNumber: number): string[] {
+export function fields(line: string, lineNumber: number): string[] {
   const field = /(?:"((?:[^"]|"")*)"|([^",]*))(,|$)/gy;
   const values = [];
   for (;;) {
@@ -41,7 +42,7 @@ export function parseTransactions(csv: string, featureNames: string[], firstRows
     const transaction = Object.fromEntries(featureNames.map((name, i) => {
       const value = values[columns[i]];
       const number = Number(value);
-      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) || !Number.isFinite(number) || (name === "Amount" && number < 0)) {
+      if (!csvNumber.test(value) || !Number.isFinite(number) || (name === "Amount" && number < 0)) {
         throw new Error(`Line ${line} has an invalid ${name} value.`);
       }
       return [name, number];
