@@ -146,6 +146,14 @@ needlecast-ml run-diagnostics datasets/creditcard.csv \
 
 The circuit comparison uses IBM Qiskit and a synthetic bidirectional line at bandwidth 0.5. The report records the compiler seed, basis, layout, and optimization level. The eight SVG exports include the class-sorted heatmaps, sweep chart, and raw and compiled circuits. The report's circuit fidelity checks are ideal simulation results. [Diagnostics and compiler settings](roadmap/M05-quantum-diagnostics.md#ulb-diagnostics-results)
 
+These pictures show the three circuits before compiling, with θ for the payment being scored and φ for a stored example. The model uses Angle. The dashboard's Diagnostics page shows the same drawings.
+
+![Angle circuit with 8 qubits, 16 gates and no links between qubits](diagrams/img/angle-circuit.png)
+
+![ZZ circuit with 8 qubits, 46 gates and 14 links between neighbouring qubits](diagrams/img/zz-circuit.png)
+
+![IQP circuit with 8 qubits, 176 gates and 112 links between qubits](diagrams/img/iqp-circuit.png)
+
 ## M06 · Compare the HQNN and classical neural network
 
 ```bash
@@ -267,6 +275,28 @@ PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
   python scripts/evaluate_ulb_reranking.py datasets/creditcard.csv \
   artifacts/ulb-2013-kaggle-v3-splits.json artifacts/release-candidate-v0.1.0 \
   > artifacts/ulb-reranking-v1.json
+```
+
+### Four or eight qubits
+
+We repeated the hybrid with four PCA components instead of eight. Each width had the same QSVM tuning grid, routing band, and number of reviews. Validation chose the angle map for both. The eight-qubit run reproduces the published scores.
+
+| Measure | 4 qubits | 8 qubits |
+| --- | ---: | ---: |
+| Mean variance kept by PCA | 58.07% | 74.25% |
+| Mean validation AP, reducer check | 0.7101 | 0.7312 |
+| Mean validation AP, QSVM tuning rows | 0.7688 | 0.7761 |
+| Test frauds caught with the published blend, seeds 42–46 | 57, 57, 56, 56, 56 | 56, 56, 56, 56, 56 |
+| Test frauds caught with a refitted blend, seeds 42–46 | 56, 57, 56, 56, 56 | 56, 56, 56, 56, 56 |
+| Mean test AP with the published blend | 0.7975 | 0.7964 |
+
+The extra fraud is the same payment in both seeds. With the blend refitted for four qubits, it was caught only in seed 43. We keep eight components because validation selected them without using test results. The test window had already been viewed, so this comparison is exploratory. The small test difference does not show that either width catches more fraud.
+
+```bash
+PYTHONPATH=.:ml/src OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python scripts/evaluate_ulb_qubits.py datasets/creditcard.csv \
+  artifacts/ulb-2013-kaggle-v3-splits.json artifacts \
+  > frontend/src/content/qubits-ulb.json
 ```
 
 ### Score combiners for disagreement cases

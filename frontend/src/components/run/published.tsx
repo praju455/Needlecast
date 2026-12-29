@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -22,6 +23,8 @@ import {
   PipelineFlow,
   SplitTimeline,
 } from "@/components/dashboard/primitives";
+import { CircuitExplorer } from "@/components/run/circuit-explorer";
+import { QubitComparison } from "@/components/run/qubit-comparison";
 import { Badge, ModelBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -427,7 +430,8 @@ function Reduction({ data }: { data: RunEvidence }) {
         <Card className="lg:col-span-6">
           <CardTitle className="mb-2">{data.reducer.toUpperCase()} transformation</CardTitle>
           <p className="text-sm text-muted mb-3">
-            {data.run.feature_names.length} input features → {data.qubits.length} ordered circuit inputs
+            {data.run.feature_names.length} input features → {data.qubits.length} ordered circuit inputs. We also tried 4: see Circuits on the{" "}
+            <Link href="/diagnostics">Diagnostics page</Link>.
           </p>
           <TableScroll label="Reduced qubit mapping">
             <DataTable
@@ -683,7 +687,6 @@ function Comparison({ data }: { data: RunEvidence }) {
 
 function Diagnostics({ data }: { data: RunEvidence }) {
   const [topic, setTopic] = useState("Circuits");
-  const angleOverlap = data.circuits.find((row) => row.name === "angle" && row.depth === 2);
   return (
     <>
       <fieldset className="section-card bg-surface flex flex-wrap gap-2 items-center">
@@ -708,32 +711,13 @@ function Diagnostics({ data }: { data: RunEvidence }) {
       {topic === "Circuits" &&
         (data.circuits.length ? (
           <>
-            <KpiStrip
-              columns={3}
-              items={[
-                {
-                  label: "Compiled feature maps",
-                  value: data.circuits.length,
-                  hint: "Measured on synthetic line topology",
-                },
-                {
-                  label: "Angle overlap qubits",
-                  value: angleOverlap ? angleOverlap.width : data.qubits.length,
-                  accent: true,
-                  hint: "Hardware-light product state without entanglers",
-                },
-                {
-                  label: "Overlap raw gate count",
-                  value: angleOverlap ? 2 * angleOverlap.width : "—",
-                  hint: "One forward R_Y(θ) and one inverse R_Y(−φ) per wire",
-                },
-              ]}
-            />
+            <CircuitExplorer key={data.run.run_id} circuits={data.circuits} used={data.kernel?.name} />
+            {data.reducer === "pca" && data.run.feature_names.length === 29 && data.qubits.length === 8 && <QubitComparison />}
             <Card>
               <CardTitle className="mb-3">Circuit register</CardTitle>
               <Table
                 label="Circuit counts"
-                headers={["Map", "Qubits", "Raw depth", "Transpiled depth", "Two-qubit gates"]}
+                headers={["Map", "Qubits", "Raw depth", "Transpiled depth", "Two-qubit gates, transpiled"]}
                 rows={data.circuits.map((row) => [
                   circuitMapLabel(row.name),
                   row.width,
@@ -745,35 +729,6 @@ function Diagnostics({ data }: { data: RunEvidence }) {
               <div className="mt-3">
                 <CircuitLegend names={data.circuits.map((row) => row.name)} />
               </div>
-              {angleOverlap && (
-                <figure className="run-guidance mt-4 mb-0 border-t border-rule pt-4">
-                  <figcaption className="font-mono text-xs text-ink">
-                    <strong>Angle-map overlap circuit</strong> · {angleOverlap.width} qubits,{" "}
-                    {2 * angleOverlap.width} raw gates
-                  </figcaption>
-                  <p className="muted text-xs mt-1">
-                    Each wire is a qubit. Rᵧ is a rotation around the Y axis. θ encodes a feature
-                    from the transaction being scored, and −φ reverses the matching rotation for
-                    the support example.
-                  </p>
-                  <ol className="circuit-wires" aria-label="Qubit wires and their Y rotations">
-                    {Array.from({ length: angleOverlap.width }, (_, wire) => (
-                      <li key={wire}>
-                        <span>q{wire}</span>
-                        <span className="circuit-wire" />
-                        <span className="circuit-gate">
-                          R<sub>Y</sub>(θ<sub>{wire}</sub>)
-                        </span>
-                        <span className="circuit-wire" />
-                        <span className="circuit-gate">
-                          R<sub>Y</sub>(−φ<sub>{wire}</sub>)
-                        </span>
-                        <span className="circuit-wire" />
-                      </li>
-                    ))}
-                  </ol>
-                </figure>
-              )}
             </Card>
           </>
         ) : (

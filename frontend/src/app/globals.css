@@ -534,42 +534,6 @@ textarea {
   background: var(--nc-wash);
 }
 
-.circuit-wires {
-  display: grid;
-  gap: 0.35rem;
-  max-width: 26rem;
-  margin: 0.75rem 0;
-  padding: 0;
-  list-style: none;
-}
-
-.circuit-wires li {
-  display: flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.circuit-wire {
-  flex: 1 1 1rem;
-  border-top: 1.5px solid var(--nc-model-quantum);
-}
-
-.circuit-wires li > :first-child {
-  width: 2.4rem;
-  color: var(--nc-muted);
-}
-
-.circuit-gate {
-  min-width: 5.2rem;
-  text-align: center;
-  border: 1px solid var(--nc-model-quantum);
-  border-radius: var(--nc-radius-xs);
-  padding: 0.25rem 0.4rem;
-  background: color-mix(in srgb, var(--nc-model-quantum) 16%, var(--nc-surface));
-  color: var(--nc-accent);
-}
-
 .skeleton {
   color: var(--nc-muted);
   animation: nc-pulse 1.5s ease-in-out infinite alternate;
